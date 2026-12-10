@@ -1,11 +1,19 @@
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
-    hooks:
-      - id: ruff
-      - id: ruff-format
+  # ruff runs from uv.lock, so Renovate's lock updates keep it in step with CI
   - repo: local
     hooks:
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
       - id: pytest
         name: unit tests
         entry: uv run pytest tests/plugin/
