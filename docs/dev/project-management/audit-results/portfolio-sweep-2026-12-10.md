@@ -37,6 +37,15 @@ verified at 4de39ab. `strict` (up to date) cannot be read without admin; not che
 - Renovate onboarding PRs never merged, so Renovate is inactive: **claude-git-ferry** #2,
   **claude-plugins** #1, **claude-agoge** #1, **mcp-servers** #1, **ovcaq** #1.
 
+## Issues opened
+
+buvis/gems#347 (pre-commit ruff), buvis/gems#348 (required checks), buvis/gems#349 and
+buvis/engram#16 (tree-sitter v2), buvis/container-images#668 (required checks),
+buvis/container-images#669 (npm lockfiles), buvis/clusters#5118 (#4511),
+buvis/home#97 and buvis/feedback#11 (no CI), buvis/agent-plugins#31 (pinned-version test),
+buvis/claude-git-ferry#3, buvis/claude-plugins#2, buvis/claude-agoge#2, buvis/mcp-servers#2
+(onboarding), buvis/ovcaq#2 (Linux CI), buvis/agent-skills#54 (sweep-fix hidden files).
+
 ## Gaps
 
 - sweep-fix's `sweep.py` runs `rg` without `--hidden`, so it never reads `.github/` or
