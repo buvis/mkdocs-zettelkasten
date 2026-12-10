@@ -142,6 +142,8 @@ new features — those would compete with the safety work for the same hands.
    failure. Medium-high value; what it takes: build + test against v11, and if green widen
    to `>=10,<12`. **Compat status UNVERIFIED** — not tested against v11 in this assessment;
    PR #166 is the vehicle.
+   **Done 2026-12-10 (e0cf545):** widened to `>=10,<12`, locked 11.0.2; unit, e2e,
+   pyright and strict docs build pass. Superseded Renovate PR #177 (`>=11,<12`).
 
 ## Health metrics
 
