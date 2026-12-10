@@ -11,20 +11,24 @@ this repo was changed.
 | 1 | Legacy tz names (`US/Eastern` etc.) fail on ubuntu 26.04 runners | None. Only hits: copies of this session's CI logs in `cellar`'s `.claude` backup. |
 | 2 | ruff 0.17 findings under `select = ["ALL"]` block lock maintenance | None. No other repo selects ALL. |
 | 3 | `.pre-commit-config.yaml` pins ruff apart from `uv.lock` | **gems**: hook v0.16.3, lock 0.17.6. Same drift; fix as in 1a99c06. |
-| 5 | Test jobs not required, so bot PRs merge red | **container-images**: only `Test` required; #639, #652, #663 (lock maintenance) merged with `renovate/artifacts` failed. **gems**: only `test` required; `lint`, `lib`, `tools` jobs not required (no red bot merge in 60 days). **feedback**: protected, no required checks. |
+| 5 | Test jobs not required, so bot PRs merge red | **feedback**: protected, no required checks. (Corrected: **gems** `test` and **container-images** `Test` are gate jobs that already need every CI job. #639, #652, #663 merged with all builds green; only `renovate/artifacts` failed, see #669.) |
 
 Checks for #1 and #3: `sweep.py` (skill sweep-fix) and a `rg --hidden` pass. Sweep #1 control
 verified at 4de39ab. `strict` (up to date) cannot be read without admin; not checked.
 
 ## Stuck dependency PRs with other causes
 
-- **container-images** #516, #580, #585: `npm ci` fails, lock out of sync with `package.json`
+- **container-images** #516, #580: `npm ci` fails, lock out of sync with `package.json`
   for `exchanger` and `koolna-webui`. Renovate cannot regenerate `package-lock.json` there
-  (`renovate/artifacts`), and the red lock-maintenance merges above carried that forward.
+  (`renovate/artifacts`); lock maintenance PRs merge without those updates.
+- **container-images** #585 (Node 26): `koolna-node` lacks `libatomic.so.1`. Fixed on the
+  branch 2026-12-10.
 - **gems** #336, **engram** #15: tree-sitter-language-pack v2 changed `ProcessConfig`
   (`structure` argument); mypy and tests fail. Needs code changes.
 - **gems** #340 (Dependabot, cryptography): `uv.lock` not updated, `--locked` fails everywhere.
-- **gems** #342 (walkdir v3, Rust): `test` and `dot` tools fail; not analysed.
+  Relocked on the branch 2026-12-10. Dependabot's `pip` ecosystem never updates `uv.lock`.
+- **gems** #342 (walkdir v3, Rust): the `dot` failure was a Python 3.11 test bug that master
+  fixed in 48012561; master merged into the branch 2026-12-10. No walkdir change needed.
 - **agent-plugins** #15, #16, #17, #23: `test_ci_autopilot_wired_with_python312_and_complete_pinned_plugins_job`
   asserts pinned CI versions, so every bump fails it.
 - **ovcaq** #1 (onboarding): CI runs macOS-only code on Linux (`renameatx_np`).
@@ -39,12 +43,13 @@ verified at 4de39ab. `strict` (up to date) cannot be read without admin; not che
 
 ## Issues opened
 
-buvis/gems#347 (pre-commit ruff), buvis/gems#348 (required checks), buvis/gems#349 and
-buvis/engram#16 (tree-sitter v2), buvis/container-images#668 (required checks),
-buvis/container-images#669 (npm lockfiles), buvis/clusters#5118 (#4511),
+buvis/gems#347 (pre-commit ruff), buvis/gems#349 and
+buvis/engram#16 (tree-sitter v2), buvis/container-images#669 (npm lockfiles), buvis/clusters#5118 (#4511),
 buvis/home#97 and buvis/feedback#11 (no CI), buvis/agent-plugins#31 (pinned-version test),
 buvis/claude-git-ferry#3, buvis/claude-plugins#2, buvis/claude-agoge#2, buvis/mcp-servers#2
 (onboarding), buvis/ovcaq#2 (Linux CI), buvis/agent-skills#54 (sweep-fix hidden files).
+Closed as wrong: buvis/gems#348 and buvis/container-images#668 (required checks already gate
+every job).
 
 ## Gaps
 
