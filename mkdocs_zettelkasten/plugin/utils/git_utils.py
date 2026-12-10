@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import logging
 from pathlib import Path
 
@@ -13,12 +13,12 @@ logger = logging.getLogger(
 
 class GitUtil:
     @staticmethod
-    def get_revision_date_for_file(path: str) -> datetime.datetime | None:
+    def get_revision_date_for_file(path: str) -> dt.datetime | None:
         git = Git(working_dir=str(Path(path).parent))
         raw = git.log(path, n=1, format="%cI")
         if not raw:
             return None
-        return datetime.datetime.fromisoformat(raw)
+        return dt.datetime.fromisoformat(raw)
 
     @staticmethod
     def is_tracked(path: str) -> bool:

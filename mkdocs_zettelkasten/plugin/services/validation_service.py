@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import logging
 from collections import defaultdict
 from dataclasses import dataclass
@@ -161,9 +161,7 @@ class ValidationService:
         from mkdocs_zettelkasten.plugin.utils.date_utils import convert_string_to_date
 
         tz = self._timezone or ZoneInfo("UTC")
-        cutoff = datetime.datetime.now(tz=tz) - datetime.timedelta(
-            days=self._fleeting_stale_days
-        )
+        cutoff = dt.datetime.now(tz=tz) - dt.timedelta(days=self._fleeting_stale_days)
         for zettel in store.zettels:
             if zettel.note_type != TYPE_FLEETING:
                 continue

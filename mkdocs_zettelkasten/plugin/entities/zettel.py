@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import html
 import re
 from dataclasses import dataclass, field
@@ -119,8 +119,8 @@ class Zettel:
         rels: ZettelRelationships | None = None,
     ) -> Zettel:
         instance = object.__new__(cls)
-        instance._meta = meta  # noqa: SLF001
-        instance._rels = rels or ZettelRelationships()  # noqa: SLF001
+        instance._meta = meta
+        instance._rels = rels or ZettelRelationships()
         return instance
 
     def __hash__(self) -> int:
@@ -514,7 +514,7 @@ class Zettel:
         meta: dict,
         zettel_id: int,
         cfg: ZettelkastenConfig,
-    ) -> datetime.datetime:
+    ) -> dt.datetime:
         for key in [cfg.last_update_key, cfg.date_key]:
             if date := convert_string_to_date(meta.get(key, ""), tz=cfg.timezone):
                 return date
@@ -523,10 +523,10 @@ class Zettel:
         if id_date:
             return id_date
 
-        return datetime.datetime.now(tz=cfg.timezone)
+        return dt.datetime.now(tz=cfg.timezone)
 
     @staticmethod
-    def _get_revision_date(path: Path, tz: ZoneInfo) -> datetime.datetime:
+    def _get_revision_date(path: Path, tz: ZoneInfo) -> dt.datetime:
         if GitUtil.is_tracked(str(path)):
             git_date = GitUtil.get_revision_date_for_file(str(path))
             if git_date is not None:
@@ -535,6 +535,6 @@ class Zettel:
         return Zettel._get_mtime(path, tz)
 
     @staticmethod
-    def _get_mtime(path: Path, tz: ZoneInfo) -> datetime.datetime:
+    def _get_mtime(path: Path, tz: ZoneInfo) -> dt.datetime:
         st_mtime = path.stat().st_mtime
-        return datetime.datetime.fromtimestamp(st_mtime, tz=tz)
+        return dt.datetime.fromtimestamp(st_mtime, tz=tz)

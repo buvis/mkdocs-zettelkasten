@@ -248,9 +248,9 @@ class TestZettelkastenPlugin:
 
     def test_resolve_timezone_from_env(self) -> None:
         plugin = self._make_plugin()
-        with patch.dict(os.environ, {"ZETTELKASTEN_TZ": "US/Eastern"}):
+        with patch.dict(os.environ, {"ZETTELKASTEN_TZ": "America/New_York"}):
             tz = plugin._resolve_timezone()
-        assert tz == ZoneInfo("US/Eastern")
+        assert tz == ZoneInfo("America/New_York")
 
     def test_resolve_timezone_from_config(self) -> None:
         plugin = self._make_plugin()

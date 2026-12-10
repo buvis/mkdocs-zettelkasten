@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
@@ -21,7 +21,7 @@ def _mock_tz():
 @pytest.mark.usefixtures("_mock_tz")
 def test_convert_string_to_date_standard_format() -> None:
     result = convert_string_to_date("2024-04-23 12:34:56")
-    expected = datetime.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
+    expected = dt.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
 
     assert result == expected
 
@@ -29,7 +29,7 @@ def test_convert_string_to_date_standard_format() -> None:
 @pytest.mark.usefixtures("_mock_tz")
 def test_convert_string_to_date_compact_format() -> None:
     result = convert_string_to_date("20240423123456")
-    expected = datetime.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
+    expected = dt.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
 
     assert result == expected
 
@@ -37,7 +37,7 @@ def test_convert_string_to_date_compact_format() -> None:
 @pytest.mark.usefixtures("_mock_tz")
 def test_convert_string_to_date_iso_format() -> None:
     result = convert_string_to_date("2024-04-23T12:34:56")
-    expected = datetime.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
+    expected = dt.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
 
     assert result == expected
 
@@ -62,14 +62,14 @@ def test_convert_string_to_date_none() -> None:
 
 def test_convert_string_to_date_preserves_existing_timezone() -> None:
     result = convert_string_to_date(
-        "2024-04-23T12:34:56+00:00", tz=ZoneInfo("US/Eastern")
+        "2024-04-23T12:34:56+00:00", tz=ZoneInfo("America/New_York")
     )
     assert result is not None
-    assert result.tzinfo == datetime.timezone.utc
+    assert result.tzinfo == dt.timezone.utc
 
 
 def test_convert_string_to_date_applies_tz_to_naive_iso() -> None:
-    eastern = ZoneInfo("US/Eastern")
+    eastern = ZoneInfo("America/New_York")
     result = convert_string_to_date("2024-04-23T12:34:56", tz=eastern)
     assert result is not None
     assert result.tzinfo is eastern
@@ -77,7 +77,7 @@ def test_convert_string_to_date_applies_tz_to_naive_iso() -> None:
 
 @pytest.mark.usefixtures("_mock_tz")
 def test_convert_string_to_date_already_datetime() -> None:
-    dt = datetime.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
-    result = convert_string_to_date(dt)  # pyright: ignore[reportArgumentType]
+    value = dt.datetime(2024, 4, 23, 12, 34, 56, tzinfo=FIXED_TZ)
+    result = convert_string_to_date(value)  # pyright: ignore[reportArgumentType]
 
-    assert result == dt
+    assert result == value

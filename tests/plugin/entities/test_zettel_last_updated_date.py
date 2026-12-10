@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from collections.abc import Callable
 from pathlib import Path
 from unittest.mock import patch
@@ -41,7 +41,7 @@ title: Test with no ID
 
 def _ts(year: int, month: int = 1, day: int = 1) -> float:
     """Helper to create a UTC timestamp from a date."""
-    return datetime.datetime(year, month, day, tzinfo=UTC).timestamp()
+    return dt.datetime(year, month, day, tzinfo=UTC).timestamp()
 
 
 def test_last_update_from_frontmatter(
@@ -99,7 +99,7 @@ def test_custom_date_format(
 def test_uses_git_revision_date_when_tracked(tmp_path: Path) -> None:
     file_path = tmp_path / "test.md"
     file_path.write_text(ID_CONTENT)
-    git_date = datetime.datetime(2025, 6, 15, 12, 0, 0, tzinfo=datetime.timezone.utc)
+    git_date = dt.datetime(2025, 6, 15, 12, 0, 0, tzinfo=dt.timezone.utc)
 
     with (
         patch(
