@@ -1,0 +1,46 @@
+# Portfolio sweep 2026-12-10
+
+Read-only check of the 41 gita-registered repos for the issues fixed in this repo on
+2026-12-10 (4de39ab, 1a99c06, e0cf545, 1c52fd2, plus branch protection). Nothing outside
+this repo was changed.
+
+## Same causes as mkdocs-zettelkasten
+
+| # | Issue | Other repos |
+|---|-------|-------------|
+| 1 | Legacy tz names (`US/Eastern` etc.) fail on ubuntu 26.04 runners | None. Only hits: copies of this session's CI logs in `cellar`'s `.claude` backup. |
+| 2 | ruff 0.17 findings under `select = ["ALL"]` block lock maintenance | None. No other repo selects ALL. |
+| 3 | `.pre-commit-config.yaml` pins ruff apart from `uv.lock` | **gems**: hook v0.16.3, lock 0.17.6. Same drift; fix as in 1a99c06. |
+| 5 | Test jobs not required, so bot PRs merge red | **container-images**: only `Test` required; #639, #652, #663 (lock maintenance) merged with `renovate/artifacts` failed. **gems**: only `test` required; `lint`, `lib`, `tools` jobs not required (no red bot merge in 60 days). **feedback**: protected, no required checks. |
+
+Checks for #1 and #3: `sweep.py` (skill sweep-fix) and a `rg --hidden` pass. Sweep #1 control
+verified at 4de39ab. `strict` (up to date) cannot be read without admin; not checked.
+
+## Stuck dependency PRs with other causes
+
+- **container-images** #516, #580, #585: `npm ci` fails, lock out of sync with `package.json`
+  for `exchanger` and `koolna-webui`. Renovate cannot regenerate `package-lock.json` there
+  (`renovate/artifacts`), and the red lock-maintenance merges above carried that forward.
+- **gems** #336, **engram** #15: tree-sitter-language-pack v2 changed `ProcessConfig`
+  (`structure` argument); mypy and tests fail. Needs code changes.
+- **gems** #340 (Dependabot, cryptography): `uv.lock` not updated, `--locked` fails everywhere.
+- **gems** #342 (walkdir v3, Rust): `test` and `dot` tools fail; not analysed.
+- **agent-plugins** #15, #16, #17, #23: `test_ci_autopilot_wired_with_python312_and_complete_pinned_plugins_job`
+  asserts pinned CI versions, so every bump fails it.
+- **ovcaq** #1 (onboarding): CI runs macOS-only code on Linux (`renameatx_np`).
+- **home** #93, #96 and **feedback** #2-#7: green, "Automerge: Enabled", but the repos run no CI
+  checks. Renovate does not automerge without passing checks unless `ignoreTests` is set.
+- **clusters** #4511 (lock maintenance): green, auto-merge on, BEHIND since 2026-06-15. The
+  branch has two manual "Merge branch 'master'" commits (2026-05-06, 2026-06-09), so Renovate
+  treats it as edited and no longer rebases it. Do not use "Update branch" on Renovate
+  automerge PRs under a strict rule.
+- Renovate onboarding PRs never merged, so Renovate is inactive: **claude-git-ferry** #2,
+  **claude-plugins** #1, **claude-agoge** #1, **mcp-servers** #1, **ovcaq** #1.
+
+## Gaps
+
+- sweep-fix's `sweep.py` runs `rg` without `--hidden`, so it never reads `.github/` or
+  `.pre-commit-config.yaml`; sweep #3 returned 8 hits, all agent logs in gems. Fix belongs in
+  `buvis/agent-skills`.
+- Not on GitHub or no origin, so no PR/protection check: jink, calcard-mcp, agoge-gym,
+  codex-plugins, tower, mirror (GitLab). `tbouska/bobiste` does not resolve on GitHub.
