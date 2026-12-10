@@ -1,6 +1,6 @@
 # Backlog review - mkdocs-zettelkasten - 2026-12-10
 
-Verdict: NO-GO (18 Blocking open)
+Verdict: GO (0 Blocking open after the decision walk of 2026-12-10; the rewritten PRDs were checked by `check_links.py` and `ground_prd.py`, not by a fresh review pass). Was: NO-GO (18 Blocking open).
 
 Mode: report-only (steps 1-7). No PRD was edited, moved or renamed. Law read at runtime from `~/.agents/skills/create-prd/SKILL.md` and `assets/{minimal,standard,example_prd_rpg}.md`; budget and tier rules from the installed `autopilot` 0.10.0 `plan-tasks` skill (steps 4-4.7, 5.5).
 
@@ -8,19 +8,24 @@ Short form: eight of nine PRDs (00020-00090) are evolution-assessment briefs, no
 
 ## Map
 
+Map after the decision walk (2026-12-10). The map this review started from is in git history (commit 18f5a05); the Findings below describe that state.
+
 | # | PRD | template | lines | subsystems | depends on | verdict |
 |---|-----|----------|-------|------------|------------|---------|
-| 00020 | fail-loud-relationship-resolution | none (free-form brief) | 63 | `plugin/feature.py`, `services/zettel_store.py`, tests | none | FIX |
-| 00030 | rebuild-safety-regression-tests | none | 55 | `tests/plugin`, `tests/e2e` | none | FIX |
-| 00040 | fix-docs-and-cut-release | none | 52 | `README.md`, release (TestPyPI, PyPI, GitHub Release) | 00010 (done), 00030; inferred: 00091 plugin fixes | HOLD (split first) |
-| 00050 | extract-zettel-parser | none | 56 | `entities/zettel.py`, `services/zettel_parser.py`, tests | none | FIX |
-| 00060 | adopt-composition-delete-facade | none | 49 | `entities/zettel.py`, services, adapters, `themes/.../content.html`, `tests/plugin/conftest.py` | 00050; soft tie to 00090 | FIX |
-| 00070 | single-config-source | none | 54 | `plugin.py`, `config.py`, `entities/zettel.py`, `services/page_transformer.py` | 00050 | FIX |
-| 00080 | extract-add-file-helper | none | 43 | `pipeline_context.py`, 4 services, new `utils/` helper | none | FIX |
-| 00090 | type-clean-test-suite | none | 51 | `tests/`, `.github/workflows/pr-check.yml` | none (soft: after 00060) | FIX |
-| 00091 | real-vault-build-v1 | standard | 158 | this repo plugin + tests, `buvis/container-images`, `buvis/clusters`, private BIM vault | spike SPEC; published artifacts | RESHAPE |
+| 00020 | fail-loud-relationship-resolution-v1 | minimal | 79 | `plugin/feature.py`, `services/zettel_store.py`, tests | none | READY |
+| 00030 | rebuild-safety-regression-tests-v1 | minimal | 70 | `tests/plugin`, `tests/e2e` | none | READY |
+| 00035 | vault-compatibility-fixes-v1 (was 00091 Phase 0) | standard | 121 | `plugin.py`, `services/zettel_parser.py`, `services/unlinked_mention_service.py`, `adapters/page_links_to_zettels.py`, tests | none | READY |
+| 00040 | fix-docs-v1 (was fix-docs-and-cut-release) | minimal | 71 | `README.md` | none | READY |
+| 00050 | extract-zettel-parser-v1 | standard | 146 | `entities/zettel.py`, `services/zettel_parser.py`, tests | none | READY |
+| 00060 | adopt-composition-delete-facade-v1 | standard | 157 | `entities/zettel.py`, services, adapters, `AGENTS.md`, tests | 00050 | READY |
+| 00070 | single-config-source-v1 | standard | 154 | `plugin.py`, `config.py`, `entities/zettel.py`, `services/page_transformer.py`, tests | 00050 | READY |
+| 00080 | extract-add-file-helper-v1 | minimal | 70 | `pipeline_context.py`, 4 services, 3 features, new `utils/build_output.py` | none | READY |
+| 00090 | type-clean-test-suite-v1 | minimal | 67 | 14 test files, `pyproject.toml`, `.github/workflows/pr-check.yml`, `Makefile` | none (runs after 00020 and 00060, which touch some of the same tests) | READY |
+| 00092 | real-zettel-test-factory-v1 (new, from 00090 Scope item 2) | minimal | 60 | `tests/plugin/conftest.py` and 15 named test files | 00060 | READY |
+| hold/00093 | verify-real-vault-build-v1 (new, from 00091 Phase 2) | minimal | 59 | private BIM vault, Docker, `dev/bin/verify-bim-build`, buvis/clusters HelmRelease | 00035, container-images stall fix; Phase 1 after 00094 | HOLD (attended, `eligibility: /usr/bin/false`) |
+| hold/00094 | cut-release-v1 (new, from 00040 Scope items 3-4) | minimal | 64 | tags, TestPyPI, PyPI, GitHub Release | 00030, 00035, 00040, 00093 Phase 0 | HOLD (attended, `eligibility: /usr/bin/false`) |
 
-Context: `done/` holds 00010 only. `wip/`, `hold/`, `discovery/` and `intake/` do not exist. Sequence numbers are unique across what exists. No stray non-PRD file is in `backlog/`.
+Context: `done/` holds 00010 only. `hold/` was created on 2026-12-10. `wip/`, `discovery/` and `intake/` do not exist. Sequence numbers are unique across what exists. No stray non-PRD file is in `backlog/`. Old 00091 Phase 1 (sync-builder stall fix) is now a dated bullet under Gaps in `buvis/container-images` `docs/dev/project-management/audit-results/backlog-review-2026-12-10.md`.
 
 ## Findings
 
@@ -167,3 +172,22 @@ Applied 2026-12-10 by a follow-up pass. Scope: Blocking findings that need no au
 - Not touched (need the author): [00020] B, [00040] B, [00040] E, [00060] D/B, [00060] B, [00090] B/F, [00091] B (two), [00091] E. Non-blocking findings, Questions and Reshapes were not touched.
 
 Checks after the edits: `check_links.py` 0 findings, 0 scan errors. `ground_prd.py` on `backlog/`: 0 `missing`, 1 `unresolved` (`ConfigurationError` in 00020, part of the open [00020] B finding). No in-repo citation of the old file names exists outside this report.
+
+### Decision walk 2026-12-10
+
+The author's decisions, applied the same day. All 18 open Blocking findings are closed.
+
+1. Template rewrites: 00020, 00030, 00080, 00090 rewritten on `minimal.md`; 00050, 00060, 00070 on `standard.md`. Numbers, slugs, the author's Problem and the earlier citation fixes kept; every task line has an acceptance. Closes the seven lens A findings for those PRDs.
+2. [00020] B: pinned to raise. A missing or disabled dependency raises `mkdocs.exceptions.PluginError` (exists in the installed mkdocs 1.6.1; subclass of `BuildError`, which `mkdocs build` turns into a non-zero exit) with both feature names in the message. Warn branch and `ConfigurationError` deleted. The two existing tests that assert the silent skip are replaced, and an `on_config` test is added.
+3. [00060] D/B and B: `Zettel.meta` (frontmatter dict) stays; the dataclasses are exposed as `zettel.info` and `zettel.rels`; the "no call site" sentence corrected. The template surface is the flat properties `content.html` reads today, re-verified with `rg`: 13, not the 8 this review listed (also `id`, `is_moc`, `note_type`, `maturity`, `links`). Every other passthrough is deleted; a test asserts the exact list. `catchup: force` set.
+4. [00070] B: `test_config_scheme_defaults_match_dataclass` has one named exception, `timezone` (scheme `""`, resolved by `_resolve_timezone`; dataclass `ZoneInfo("UTC")`). `log_level` is not an exception: both defaults are `"INFO"` (checked by script over all 34 options); it differs in type only. The `rg 'self\.config\['` check allows `mkdocs_zettelkasten/plugin/plugin.py:163` (verified: `or self.config["timezone"]` inside `_resolve_timezone`) as the only raw read. `catchup: force` set.
+5. [00050]: `catchup: force` set. 00050, 00060, 00070 stay consecutive.
+6. [00030]: the "stop and escalate" Premise line kept.
+7. [00040] A, B, E: split. `00040-fix-docs-and-cut-release.md` renamed with `git mv` to `00040-fix-docs-v1.md` (it was tracked, not untracked) and rewritten on `minimal.md`: drop the dead `.local/testscripts/` reference (no replacement path exists in the checkout) and add the default vs opt-in table with each row's source. The release cut is the new attended `prds/hold/00094-cut-release-v1.md` (`eligibility: /usr/bin/false`) with exact commands for pre-flight, rc to TestPyPI, smoke test, bump choice, stable release and release-notes check. It depends on 00030, 00035, 00040 and 00093 Phase 0. It records a found defect: `publish.yml` picks the previous tag with `git tag --sort=-v:refname`, which sorts `v0.7.0rc1` above `v0.7.0`, so the stable release notes come out empty; task 12 checks and repairs them.
+8. [00091] B (two) and E: split in three. (a) `git mv` to `00035-vault-compatibility-fixes-v1.md`, plugin fixes only, so it runs before 00040 and 00050; the boundary is cited by symbol (`ZettelParser.parse_files`, `except ZettelFormatError`). The verifier script was dropped here (a synthetic run would still need Docker) and moved to 00093. (b) The sync-builder stall fix is a dated bullet under Gaps in `buvis/container-images` `docs/dev/project-management/audit-results/backlog-review-2026-12-10.md` (left uncommitted in that repo). (c) Paired verification, verifier run and HelmRelease pin are the attended `prds/hold/00093-verify-real-vault-build-v1.md` (`eligibility: /usr/bin/false`).
+9. [00090] B/F: split. 00090 keeps Scope items 1 and 3 plus the `Makefile` line; acceptance is `uv run pyright` exits 0 and both `pr-check.yml` and `Makefile` run `uv run pyright` (checked in the files). Re-measured: 68 errors in 14 files. The factory is the new `00092-real-zettel-test-factory-v1.md`, bounded to the 15 files that `rg` lists as `_make_zettel_mock` users (279 lines).
+10. `roadmap.md`: execution table and shape updated for 00035, 00040 (docs only), 00092 and the two hold PRDs; dependency sanity line rewritten. Its stale `dev/local/` pointers were not touched.
+
+Checks after the decision walk: `check_links.py` 0 findings, 0 scan errors. `ground_prd.py` on `backlog/` and `hold/`: 366 rows, 0 `missing`, 0 `unresolved`, exit 0.
+
+Still open (not Blocking): Question [00050] (does the `Zettel(...)` constructor stay as a thin delegate) is left to the design step. Question [00091] on `CHANGELOG.md` is moot for 00035 (the path was dropped; the repo auto-generates release notes), but the global changelog rule and this repo's practice still disagree. 00035 keeps one `(guess)` and 00093 one. Optional frontmatter from Frontmatter tuning (`lane`, `design: skip`, `catchup: skip`) was not applied. The `docs/dev/` tree, these PRDs included, is rendered into the public docs site.

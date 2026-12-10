@@ -1,18 +1,21 @@
-# 00030 — Prove rebuild safety with regression tests
+---
+default_model: sonnet
+model_tier_rationale: Test-only; both test files, both test names and the asserted fields are pinned, and the Premise tells the implementer to stop rather than change production code.
+---
 
-**Phase:** P1 (correctness) · **Depends on:** none · **Size:** S–M
+# Prove rebuild safety with regression tests
 
-## Problem (finding #7)
+## Problem
 
-The maintainer's specific fear — "the latest features feel out of control" — maps to one
+The maintainer's specific fear ("the latest features feel out of control", finding #7) maps to one
 untested behavior: **does running the plugin twice on the same store (as `mkdocs serve`
 does on every file save) stay correct?** The relationship features (backlinks, unlinked
 mentions, moc_parents, suggestions, sequence trees) all *append* to per-zettel lists
 during `on_files`. If any of that state is not reset on re-entry, a serve rebuild would
 accumulate duplicates.
 
-The current behavior is believed correct — `mkdocs_zettelkasten/plugin/plugin.py:182-190` rebuilds the pipeline
-context `_ctx` each `on_files` — but **no test proves it.** Separately, generated pages are
+The current behavior is believed correct (`mkdocs_zettelkasten/plugin/plugin.py:182-190` rebuilds the pipeline
+context `_ctx` each `on_files`), but **no test proves it.** Separately, generated pages are
 written to a gitignored `.build/` dir and added via mkdocs `File` objects (verified safe),
 but nothing guards against a regression that starts writing them into `docs/`.
 
@@ -20,39 +23,48 @@ Without these two tests, every new relationship feature is a fresh chance to rei
 rebuild-duplication bug that unit tests (single-pass) will never catch. That is the source
 of the "out of control" feeling, and it is closeable with tests.
 
-## Scope (one session)
+## Solution
 
-1. **Serve-rebuild idempotency test.** Drive the plugin through two full
-   `on_config → on_files → on_page_markdown` cycles against the same source set (mirroring
-   what serve does), then assert that a zettel's `backlinks`, `unlinked_mentions`,
-   `moc_parents`, `suggested_links`, and `sequence_children` have identical length and
-   content after cycle 2 as after cycle 1 — no duplication, no growth. Prefer a
-   plugin-level or service-chain test (see `tests/plugin/services/test_service_chains.py`
-   for the existing harness) over a full e2e for speed.
-2. **Docs-dir non-pollution test.** After a build, assert that no generated artifact
-   (`tags.md`, `outline.md`, `validation.md`, `workflow.md`, `graph.json`) has appeared
-   under the source `docs/` tree. An e2e-level check using the existing session-scoped
-   build fixture is the natural home.
+Add two guarantee tests that pass on the current code. The first drives the plugin through two full `on_config → on_files → on_page_markdown` cycles on one plugin instance and one source set, as `mkdocs serve` does, and compares the relationship lists after each cycle. The second builds the sites that produce every generated page and asserts that none of them landed under the source `docs/` tree. The tests protect the behavior; they do not change it. Out of scope: fixing any bug these tests reveal (see the Premise) and reworking the `.build/` output location.
 
-## Out of scope
+## Requirements
 
-- Fixing any bug these tests might reveal — see the Premise under Acceptance criteria (the
-  point of this PRD is the *guarantee*, established while the behavior is believed
-  correct).
-- Reworking the `.build/` output location.
+### Must have
+- Premise: both guarantees hold on the current code. If a new test fails against unmodified production code, stop and report the failing assertion; do not change production code.
+- `test_serve_rebuild_does_not_duplicate_backlinks` asserts that a zettel's `backlinks`, `unlinked_mentions`, `moc_parents`, `suggested_links` and `sequence_children` have the same length and content after cycle 2 as after cycle 1. The run enables suggestions, so `suggested_links` is not empty by default.
+- `test_generated_pages_never_written_to_docs_dir` asserts that no `tags.md`, `outline.md`, `validation.md`, `workflow.md` or `graph.json` exists anywhere under `docs/` after the default, workflow and graph sites are built.
+- No production file changes.
 
-## Acceptance criteria
+### Nice to have
+- None.
 
-- Both tests pass on current `master` (they encode a guarantee, not a bug fix — so they
-  pass green, and their value is preventing future regressions).
-- Premise: both guarantees hold on the current code. If a new test fails against
-  unmodified production code, stop and report the failing assertion; do not change
-  production code.
-- Tests are named for the rule they enforce (e.g.
-  `test_serve_rebuild_does_not_duplicate_backlinks`,
-  `test_generated_pages_never_written_to_docs_dir`).
-- New symbols: `test_serve_rebuild_does_not_duplicate_backlinks`, `test_generated_pages_never_written_to_docs_dir`
+## Implementation
 
-## Downstream impact
+### Module: Serve-rebuild idempotency test
+- **Location**: `tests/plugin/test_rebuild_idempotency.py`
+- **Responsibility**: Run two plugin cycles on one instance and compare the per-zettel relationship lists. Reuse the harness style of `tests/plugin/services/test_service_chains.py`.
+- **Exports**: none (test module)
+- New symbols: `test_serve_rebuild_does_not_duplicate_backlinks`
 
-None (test-only). Indirectly protects the docs site from a rebuild-duplication regression.
+### Module: Docs-dir non-pollution test
+- **Location**: `tests/e2e/test_docs_dir_not_polluted.py`
+- **Responsibility**: Use the session-scoped `default_site`, `workflow_site` and `graph_site` fixtures from `tests/e2e/conftest.py`, then search `docs/` for the five generated names.
+- **Exports**: none (test module)
+- New symbols: `test_generated_pages_never_written_to_docs_dir`
+
+### Dependencies
+- Serve-rebuild idempotency test: No dependencies (foundation)
+- Docs-dir non-pollution test: No dependencies (foundation)
+
+## Tasks
+
+### Phase 0: Foundation
+- [ ] Add the serve-rebuild idempotency test (no deps) - Acceptance: `uv run pytest tests/plugin/test_rebuild_idempotency.py -k test_serve_rebuild_does_not_duplicate_backlinks` passes with no production change. A failure on unmodified code is a Premise failure: stop and report the assertion.
+
+### Phase 1: Core
+- [ ] Add the docs-dir non-pollution test (no deps) - Acceptance: `uv run pytest tests/e2e/test_docs_dir_not_polluted.py -k test_generated_pages_never_written_to_docs_dir` passes with no production change. A failure on unmodified code is a Premise failure: stop and report the assertion.
+
+## Success Criteria
+
+- Both named tests pass on the current code. No file under `mkdocs_zettelkasten/` changes: `git diff --stat` from the PRD's base commit, limited to `mkdocs_zettelkasten`, is empty.
+- `make test` and `make test-e2e` pass.
