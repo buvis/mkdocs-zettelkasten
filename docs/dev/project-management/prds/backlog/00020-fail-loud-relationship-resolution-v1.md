@@ -54,7 +54,7 @@ A missing dependency stops the build. `resolve_features` raises mkdocs' own `mkd
 - New symbols: `test_missing_dependency_raises_plugin_error`, `test_disabled_dependency_raises_plugin_error`, `test_on_config_raises_plugin_error_for_missing_dependency`
 
 ### Module: Suffix index
-- **Location**: `mkdocs_zettelkasten/plugin/services/zettel_store.py`, `tests/plugin/services/test_zettel_store.py`
+- **Location**: `mkdocs_zettelkasten/plugin/services/zettel_store.py`, `tests/plugin/services/test_zettel_store.py`, `CHANGELOG.md`
 - **Responsibility**: Index zettels by filename tail and report each ambiguous tail.
 - **Exports**: `ZettelStore` (interface unchanged)
 - New symbols: `test_colliding_filename_tail_logs_warning`
@@ -70,7 +70,7 @@ A missing dependency stops the build. `resolve_features` raises mkdocs' own `mkd
 - [ ] Prove the error stops the plugin (no deps) - Acceptance: `uv run pytest tests/plugin/test_plugin.py -k test_on_config_raises_plugin_error_for_missing_dependency` passes. The test sets the plugin's feature list to a feature whose dependency is disabled, calls `on_config`, and asserts `mkdocs.exceptions.PluginError` with both names in the message.
 
 ### Phase 1: Core
-- [ ] Warn on a colliding filename tail (no deps) - Acceptance: `uv run pytest tests/plugin/services/test_zettel_store.py -k test_colliding_filename_tail_logs_warning` passes and failed once against the unchanged index build. Two zettels share the tail "intro". The test asserts a WARNING record that contains "intro" and both ids, and asserts that `get_by_partial_path("intro")` still returns the lower-id zettel.
+- [ ] Warn on a colliding filename tail (no deps) - Acceptance: `uv run pytest tests/plugin/services/test_zettel_store.py -k test_colliding_filename_tail_logs_warning` passes and failed once against the unchanged index build. Two zettels share the tail "intro". Attach the capture handler to the store logger so the assertion works with propagation disabled. Assert a WARNING that names "intro" and both ids, and that `get_by_partial_path("intro")` still returns the lower-id zettel. Record the user-visible diagnostics under Fixed in `CHANGELOG.md` in the fix commit.
 
 ## Success Criteria
 

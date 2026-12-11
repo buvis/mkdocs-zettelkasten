@@ -8,10 +8,9 @@ model_tier_rationale: Test-only; both test files, both test names and the assert
 ## Problem
 
 The maintainer's specific fear ("the latest features feel out of control", finding #7) maps to one
-untested behavior: **does running the plugin twice on the same store (as `mkdocs serve`
+untested behavior: **does running the plugin twice with the same plugin instance (as `mkdocs serve`
 does on every file save) stay correct?** The relationship features (backlinks, unlinked
-mentions, moc_parents, suggestions, sequence trees) all *append* to per-zettel lists
-during `on_files`. If any of that state is not reset on re-entry, a serve rebuild would
+mentions, moc_parents, suggestions, sequence trees) all populate per-zettel lists during `on_files`. If any of that state is not reset on re-entry, a serve rebuild would
 accumulate duplicates.
 
 The current behavior is believed correct (`mkdocs_zettelkasten/plugin/plugin.py:182-190` rebuilds the pipeline
@@ -25,13 +24,13 @@ of the "out of control" feeling, and it is closeable with tests.
 
 ## Solution
 
-Add two guarantee tests that pass on the current code. The first drives the plugin through two full `on_config → on_files → on_page_markdown` cycles on one plugin instance and one source set, as `mkdocs serve` does, and compares the relationship lists after each cycle. The second builds the sites that produce every generated page and asserts that none of them landed under the source `docs/` tree. The tests protect the behavior; they do not change it. Out of scope: fixing any bug these tests reveal (see the Premise) and reworking the `.build/` output location.
+Add two guarantee tests that pass on the current code. The first drives the plugin through two full `on_config → on_files → on_page_markdown` cycles on one plugin instance and one source set. Each cycle gets fresh MkDocs config, files and pages, as in `mkdocs serve`. Compare copies of the relationship data, since the second cycle may replace or mutate shared state. The second builds the sites that produce every generated page and asserts that none of them landed under the source `docs/` tree. The tests protect the behavior; they do not change it. Out of scope: fixing any bug these tests reveal (see the Premise) and reworking the `.build/` output location.
 
 ## Requirements
 
 ### Must have
 - Premise: both guarantees hold on the current code. If a new test fails against unmodified production code, stop and report the failing assertion; do not change production code.
-- `test_serve_rebuild_does_not_duplicate_backlinks` asserts that a zettel's `backlinks`, `unlinked_mentions`, `moc_parents`, `suggested_links` and `sequence_children` have the same length and content after cycle 2 as after cycle 1. The run enables suggestions, so `suggested_links` is not empty by default.
+- `test_serve_rebuild_does_not_duplicate_backlinks` asserts that a zettel's `backlinks`, `unlinked_mentions`, `moc_parents`, `suggested_links` and `sequence_children` have the same length and content after cycle 2 as after cycle 1. Enable suggestions and make every covered relation nonempty on at least one fixture note. Use explicit aliases for fixture wiki links so the test does not depend on the 00035 alias fix.
 - `test_generated_pages_never_written_to_docs_dir` asserts that no `tags.md`, `outline.md`, `validation.md`, `workflow.md` or `graph.json` exists anywhere under `docs/` after the default, workflow and graph sites are built.
 - No production file changes.
 

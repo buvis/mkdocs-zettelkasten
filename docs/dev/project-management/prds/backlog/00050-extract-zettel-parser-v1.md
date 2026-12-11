@@ -47,7 +47,7 @@ Turn a Markdown file into a populated zettel in the parser service; the entity h
 - **Description**: The parser service builds the `ZettelMeta` and hands it to the entity; the entity no longer parses itself in `__init__`.
 - **Inputs**: A documentation file's absolute path and source path, and a `ZettelkastenConfig`.
 - **Outputs**: A `Zettel` holding a fully populated `ZettelMeta` and an empty `ZettelRelationships`, or `ZettelFormatError` for a file that is not a valid zettel (unchanged).
-- **Behavior**: Move every staticmethod of the entity's parsing section into `mkdocs_zettelkasten/plugin/services/zettel_parser.py`: `_build_meta`, `_parse_yaml`, `_find_alt_title`, `_extract_links`, `_split_paragraphs`, `_make_snippet`, `_parse_core_metadata`, `_parse_optional_metadata`, `_generate_filename_title`, `_determine_last_update_date`, `_get_initial_candidate_date`, `_get_revision_date`, `_get_mtime`. The entity keeps data plus trivial derived properties (for example `is_moc`). Reuse `Zettel.from_parts` (`mkdocs_zettelkasten/plugin/entities/zettel.py:115-124`) as the hand-over seam. The design step decides whether `Zettel(abs_src_path, src_path, zettel_config=...)` stays as a thin delegate or every caller moves to the parser; either way all current callers keep working. No behavior change: same ids, titles, links, snippets, dates and log records.
+- **Behavior**: Move every staticmethod of the entity's parsing section into `mkdocs_zettelkasten/plugin/services/zettel_parser.py`: `_build_meta`, `_parse_yaml`, `_find_alt_title`, `_extract_links`, `_split_paragraphs`, `_make_snippet`, `_parse_core_metadata`, `_parse_optional_metadata`, `_generate_filename_title`, `_determine_last_update_date`, `_get_initial_candidate_date`, `_get_revision_date`, `_get_mtime`. The entity keeps data plus trivial derived properties (for example `is_moc`). Reuse `Zettel.from_parts` (`mkdocs_zettelkasten/plugin/entities/zettel.py:115-124`) as the hand-over seam. Keep `Zettel(abs_src_path, src_path, zettel_config=...)` as a thin delegate with its existing signature. No behavior change: same ids, titles, links, snippets, dates and log records.
 
 #### Feature: Preserve snippet HTML escaping
 - **Description**: Link snippets stay HTML-escaped before `<mark>` insertion; this is a security boundary for the `|safe` sinks in the theme.
@@ -109,7 +109,7 @@ No dependencies - built first.
 **Goal**: A baseline site build and the escaping guard exist before any code moves.
 
 **Tasks**:
-- [ ] Record the baseline build on unmodified code (no deps) - Acceptance: `uv run mkdocs build --strict --site-dir site/before` exits 0 before any production file changes.
+- [ ] Record the baseline Git ref and build on unmodified code (no deps) - Acceptance: The baseline ref is captured and `uv run mkdocs build --strict --site-dir site/before` exits 0 before any production file changes.
 - [ ] Add the `<script>` escaping test (no deps) - Acceptance: `uv run pytest tests/plugin/services/test_zettel_parser.py -k test_snippet_escapes_script_tag` passes. The test parses a note whose body holds `<script>alert(1)</script>` next to a link and asserts that the snippet contains `&lt;script&gt;` and no raw `<script>`.
 
 **Exit Criteria**: `site/before` exists and the escaping test passes on the current code.
@@ -118,8 +118,7 @@ No dependencies - built first.
 **Goal**: The parser service owns parsing; the entity holds data.
 
 **Tasks**:
-- [ ] Move the parsing staticmethods into `mkdocs_zettelkasten/plugin/services/zettel_parser.py` (depends on: Phase 0) - Acceptance: `uv run pytest tests/plugin/services/test_zettel_parser.py tests/plugin/entities` passes, `wc -l < mkdocs_zettelkasten/plugin/entities/zettel.py` prints at most 350, and `rg -n "import yaml|safe_load|parse_frontmatter|GitUtil" mkdocs_zettelkasten/plugin/entities/zettel.py` returns nothing.
-- [ ] Retarget the test patches of `GitUtil` (depends on: Phase 1 move). Premise: `rg -c "plugin\.entities\.zettel\.GitUtil" tests` counts 16 patch targets in 7 files, measured 2026-12-10: `tests/conftest.py`, `tests/plugin/entities/test_zettel.py`, `tests/plugin/entities/test_zettel_last_updated_date.py`, `tests/plugin/services/test_parallel_safety.py`, `tests/plugin/services/test_service_chains.py`, `tests/plugin/services/test_zettel_parser.py`, `tests/plugin/services/test_zettel_service.py`. If the count differs, retarget what exists and report the difference. Point each patch at the module that imports `GitUtil` after the move. Change no assertion. - Acceptance: `rg -n "plugin\.entities\.zettel\.GitUtil" tests` returns nothing, and `uv run pytest tests/plugin/entities tests/plugin/services/test_parallel_safety.py tests/plugin/services/test_service_chains.py tests/plugin/services/test_zettel_parser.py tests/plugin/services/test_zettel_service.py` passes.
+- [ ] Move the parsing staticmethods into `mkdocs_zettelkasten/plugin/services/zettel_parser.py` and retarget the `GitUtil` patches in the same task (depends on: Phase 0). Premise: `rg -c "plugin\.entities\.zettel\.GitUtil" tests` counts 16 patch targets in 7 files, measured 2026-12-10: `tests/conftest.py`, `tests/plugin/entities/test_zettel.py`, `tests/plugin/entities/test_zettel_last_updated_date.py`, `tests/plugin/services/test_parallel_safety.py`, `tests/plugin/services/test_service_chains.py`, `tests/plugin/services/test_zettel_parser.py`, `tests/plugin/services/test_zettel_service.py`. If the count differs, retarget what exists and report the difference. Point each patch at the module that imports `GitUtil` after the move. Change no assertion. - Acceptance: The entity file is at most 350 lines, and `rg -n "import yaml|safe_load|parse_frontmatter|GitUtil" mkdocs_zettelkasten/plugin/entities/zettel.py` returns nothing. `rg -n "plugin\.entities\.zettel\.GitUtil" tests` returns nothing, and `uv run pytest tests/plugin/entities tests/plugin/services/test_parallel_safety.py tests/plugin/services/test_service_chains.py tests/plugin/services/test_zettel_parser.py tests/plugin/services/test_zettel_service.py` passes.
 
 **Exit Criteria**: The entity holds no parsing code and the named tests pass.
 
@@ -128,7 +127,7 @@ No dependencies - built first.
 
 **Tasks**:
 - [ ] Compare the site with the baseline (depends on: Phase 1) - Acceptance: `uv run mkdocs build --strict --site-dir site/after` exits 0, and `diff -r -I 'Build Date UTC' -x dev -x search -x sitemap.xml -x sitemap.xml.gz -x validation.html site/before site/after` exits 0. The excluded paths render this repo's own `docs/dev/` tree, which the autopilot run itself changes.
-- [ ] Record the move in the deletion ledger (depends on: Phase 1) - Acceptance: the 00050 row of `docs/dev/project-management/audit-results/deletion-ledger.md` has an Actual value equal to the line count moved out of the entity (`git diff --numstat` on `mkdocs_zettelkasten/plugin/entities/zettel.py`).
+- [ ] Record the move in the deletion ledger (depends on: Phase 1) - Acceptance: the 00050 row of `docs/dev/project-management/audit-results/deletion-ledger.md` records the parser lines removed from the entity, measured against the Phase 0 baseline ref.
 
 **Exit Criteria**: `make test` and `uv run mkdocs build --strict` pass, and the site diff exits 0.
 
@@ -143,4 +142,4 @@ No dependencies - built first.
 
 - **Patch targets**: Tests patch `GitUtil` through the entity module; a missed one fails loudly with `AttributeError`, so the retarget task lists them.
 - **Hidden output change**: A moved helper could change a title, date or snippet. The site diff against the Phase 0 baseline catches it.
-- **Circular import**: The parser imports the entity. If the constructor stays as a delegate, the entity must not import the parser at module level.
+- **Circular import**: The parser imports the entity. The constructor delegate must avoid importing the parser at module level.

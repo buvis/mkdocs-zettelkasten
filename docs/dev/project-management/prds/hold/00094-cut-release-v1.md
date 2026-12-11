@@ -8,7 +8,7 @@ model_tier_rationale: Attended only; tag pushes publish to TestPyPI and PyPI, wh
 
 ## Problem
 
-Many commits sit unreleased since v0.6.1 (findings #11, #12), and users are stuck on a version that predates every feature in the 2026-07-09 assessment. BIM needs a release that carries the vault fixes (PRD 00035). The release cut used to share PRD 00040 with two README fixes; it was split out on 2026-12-10 because it publishes to TestPyPI and PyPI and needs a human to smoke-test and read the result. No loop runs it. This PRD runs after the 00035 plugin fixes, the 00030 rebuild-safety tests and the 00040 README fixes, and its stable step waits for the paired verification in PRD 00093 Phase 0.
+Many commits sit unreleased since v0.6.1 (findings #11, #12), and users are stuck on a version that predates every feature in the 2026-07-09 assessment. BIM needs a release that carries the vault fixes (PRD 00035). The release cut used to share PRD 00040 with two README fixes; it was split out on 2026-12-10 because it publishes to TestPyPI and PyPI and needs a human to smoke-test and read the result. No loop runs it. This PRD runs after the 00035 vault fixes, the 00036 page URL fixes, the 00030 rebuild-safety tests and the 00040 docs fixes, and its stable step waits for the paired verification in PRD 00093 Phase 0.
 
 ## Solution
 
@@ -34,12 +34,12 @@ Run the existing release flow by hand: pre-flight on a clean `master`, a release
 - **Exports**: tags `v0.7.0rc1` and `v0.7.0`
 
 ### Dependencies
-- Release flow: Depends on PRDs 00030, 00035 and 00040 (done) and on PRD 00093 Phase 0 (passed) for the stable step
+- Release flow: Depends on PRDs 00015, 00030, 00035, 00036 and 00040 (done) and on PRD 00093 Phase 0 (passed) for the stable step
 
 ## Tasks
 
 ### Phase 0: Foundation
-- [ ] 1. Make sure PRDs 00030, 00035 and 00040 are in `prds/done/`. - Acceptance: each file is there. If one is not, stop.
+- [ ] 1. Make sure PRDs 00015, 00030, 00035, 00036 and 00040 are in `prds/done/`. - Acceptance: each file is there. If one is not, stop.
 - [ ] 2. Update `master`: `git switch master`, then `git pull --ff-only`. - Acceptance: `git status --porcelain` prints nothing.
 - [ ] 3. Run the gates: `make check`, then `make test-e2e`, then `uv run mkdocs build --strict`. - Acceptance: all three exit 0. If one fails on a real bug, stop and file a fix PRD.
 - [ ] 4. Count the changes: `git log --no-merges --format=%s v0.6.1..HEAD | rg -c "^feat"`. - Acceptance: the count is 1 or more, so the bump is minor.

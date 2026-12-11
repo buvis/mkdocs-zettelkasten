@@ -29,8 +29,8 @@ Fix the mechanical type errors in the test files, then widen both type gates to 
 
 ### Must have
 - `uv run pyright` (whole repo, unscoped) exits 0.
-- Line 23 of `.github/workflows/pr-check.yml` reads `      - run: uv run pyright` (scope argument removed).
-- Line 20 of `Makefile` reads a tab followed by `uv run pyright` (scope argument removed).
+- The type-check step in `.github/workflows/pr-check.yml` reads `      - run: uv run pyright` (scope argument removed).
+- The `typecheck` target in `Makefile` reads a tab followed by `uv run pyright` (scope argument removed).
 - No new suppression comment (a pyright or mypy ignore marker) is added; fix the types instead.
 - No production file under `mkdocs_zettelkasten/` changes.
 

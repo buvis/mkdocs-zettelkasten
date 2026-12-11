@@ -39,13 +39,13 @@ Keep a real vault building when some notes are not valid zettels, use unusual Ma
 - **Description**: Preserve paragraph pairing during mention searches and assign link labels that can be rendered.
 - **Inputs**: A fenced block with whitespace-only lines, plain text after the fence, and wiki links with or without aliases.
 - **Outputs**: A mention snippet from the matching prose paragraph and the expected wiki link label and URL.
-- **Behavior**: Preserve whitespace and line boundaries in fenced text before splitting paragraphs. Retain strict pairing and HTML escaping. For an absent wiki alias, use the target title when resolved to a zettel and the target text otherwise. Preserve explicit labels and current resolution rules. See `mkdocs_zettelkasten/plugin/services/unlinked_mention_service.py:56-74` and `mkdocs_zettelkasten/plugin/adapters/page_links_to_zettels.py:38-63`.
+- **Behavior**: Preserve whitespace and line boundaries in fenced text before splitting paragraphs. Retain strict pairing and HTML escaping. For an absent wiki alias, use the target title when resolved to a zettel and the target text otherwise. Preserve explicit labels even when the alias equals the target text. Keep the current resolution rules. See `mkdocs_zettelkasten/plugin/services/unlinked_mention_service.py:56-74` and `mkdocs_zettelkasten/plugin/adapters/page_links_to_zettels.py:38-63`.
 
 #### Feature: Avoid a static asset and note output collision
 - **Description**: Preserve the original asset and render the colliding note at a distinct URL.
 - **Inputs**: Included MkDocs files with directory URLs enabled, including a static file that occupies the proposed parent directory of a note's index page.
 - **Outputs**: The original asset route, a flat HTML route for the note, and the original routes for all other pages.
-- **Behavior**: Resolve the collision before zettel features or MkDocs navigation consume URLs. For the colliding note only, use MkDocs' per-file flat URL mode. Keep the source URI stable so links to the note follow the new URL. If the flat destination is also occupied, report the conflicting paths and preserve the build failure (guess).
+- **Behavior**: Resolve the collision before zettel features or MkDocs navigation consume URLs. For the colliding note only, use MkDocs' per-file flat URL mode. Keep the source URI stable so inbound Markdown and wiki links follow the new URL. PRD 00036 covers relationship links and JSON exports. If the flat destination is already occupied by another included file, stop the build with an error naming both source paths.
 
 ## Structural Decomposition
 
@@ -57,6 +57,7 @@ mkdocs_zettelkasten/plugin/
 ├── services/unlinked_mention_service.py   # Maps to: Handle code fences and unaliased wiki links
 ├── services/zettel_parser.py              # Maps to: Recover from invalid zettel IDs (boundary kept)
 └── plugin.py                              # Maps to: Avoid a static asset and note output collision
+CHANGELOG.md
 tests/plugin/
 ├── adapters/test_page_links_to_zettels.py
 ├── services/test_unlinked_mention_service.py
@@ -77,10 +78,10 @@ No dependencies - built first.
 - **Plugin and regression fixtures**: No dependency on the sync builder or cluster configuration.
 
 ### Core Layer (Phase 1)
-- **Plugin and regression fixtures**: The fence and alias fixes touch other files than Phase 0; no code dependency.
+- Fence and alias fixes are independent of the invalid-note task.
 
 ### Integration Layer (Phase 2)
-- **Plugin and regression fixtures**: The collision fix in the files hook; no code dependency on Phases 0 and 1.
+- The collision fix is independent of the earlier tasks.
 
 ## Implementation Phases
 
@@ -88,7 +89,7 @@ No dependencies - built first.
 **Goal**: Invalid notes build as ordinary pages under normal MkDocs entry points.
 
 **Tasks**:
-- [ ] Preserve date-ID rejection, diagnostics, and ordinary Markdown output for invalid notes (no deps) - Acceptance: `uv run pytest tests/plugin/test_vault_compatibility.py -k invalid_zettel_renders_as_markdown`. Assert that the page and its path-based validation entry exist and that it is absent from zettel relationships.
+- [ ] Characterize date-ID rejection, diagnostics, and ordinary Markdown output for invalid notes (no deps) - Acceptance: `uv run pytest tests/plugin/test_vault_compatibility.py -k invalid_zettel_renders_as_markdown` passes with the existing parser boundary. Assert that the page and its path-based entry in `validation.html` exist and that it is absent from zettel relationships.
 
 **Exit Criteria**: The invalid-note regression passes.
 
@@ -104,9 +105,9 @@ No dependencies - built first.
 **Goal**: A static asset and a note that want the same output path both survive.
 
 **Tasks**:
-- [ ] Resolve the asset collision in the plugin's files hook (no deps) - Acceptance: `uv run pytest tests/plugin/test_vault_compatibility.py -k colliding_note`. Build a fixture site. Assert asset bytes, note output and inbound link, the other note's directory URL, and a clear failure if both output routes are occupied.
+- [ ] Resolve the asset collision in the plugin's files hook (no deps) - Acceptance: `uv run pytest tests/plugin/test_vault_compatibility.py -k colliding_note`. Build a fixture site with a canonical site URL and a valid colliding zettel. Assert asset bytes, note output, inbound Markdown and wiki links, the other note's directory URL, and a clear failure if both output routes are occupied.
 
-**Exit Criteria**: The named regressions pass, and `make check`, `make test-e2e` and `uv run mkdocs build --strict` for the public docs pass. Each fix lands as a conventional `fix(...)` commit.
+**Exit Criteria**: The named regressions pass, and `make check`, `make test-e2e` and `uv run mkdocs build --strict` for the public docs pass. Each conventional `fix(...)` commit includes a Fixed entry in `CHANGELOG.md`.
 
 ## Test Strategy
 

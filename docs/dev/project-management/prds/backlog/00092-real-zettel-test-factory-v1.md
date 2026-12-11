@@ -18,9 +18,10 @@ Add a factory, `_build_zettel`, beside the mock in `tests/plugin/conftest.py`. I
 
 ### Must have
 - `_build_zettel` in `tests/plugin/conftest.py` returns a real `Zettel` and accepts every keyword `_make_zettel_mock` accepts at the time this PRD runs.
-- These 15 files stop calling `_make_zettel_mock`: `tests/plugin/adapters/test_prev_next_page.py`, `tests/plugin/adapters/test_transclusion.py`, `tests/plugin/test_preview_exporter.py`, `tests/plugin/services/test_backlink_processor.py`, `tests/plugin/services/test_link_resolver.py`, `tests/plugin/services/test_zettel_store.py`, `tests/plugin/services/test_sequence_service.py`, `tests/plugin/services/test_zettel_service.py`, `tests/plugin/services/test_validation_service.py`, `tests/plugin/services/test_tags_service.py`, `tests/plugin/services/test_workflow_service.py`, `tests/plugin/services/test_suggestion_service.py`, `tests/plugin/services/test_unlinked_mention_service.py`, `tests/plugin/services/test_outline_service.py`, `tests/plugin/services/test_graph_exporter.py`.
+- Migrate every call that can use a real zettel in these 15 files: `tests/plugin/adapters/test_prev_next_page.py`, `tests/plugin/adapters/test_transclusion.py`, `tests/plugin/test_preview_exporter.py`, `tests/plugin/services/test_backlink_processor.py`, `tests/plugin/services/test_link_resolver.py`, `tests/plugin/services/test_zettel_store.py`, `tests/plugin/services/test_sequence_service.py`, `tests/plugin/services/test_zettel_service.py`, `tests/plugin/services/test_validation_service.py`, `tests/plugin/services/test_tags_service.py`, `tests/plugin/services/test_workflow_service.py`, `tests/plugin/services/test_suggestion_service.py`, `tests/plugin/services/test_unlinked_mention_service.py`, `tests/plugin/services/test_outline_service.py`, `tests/plugin/services/test_graph_exporter.py`.
+- Normalize a supplied path with `Path(path)`. Use `Path(rel_path)` when the caller omits it. Allow a caller to supply raw metadata at construction so tags tests can preserve read-only properties.
 - No `assert` line is removed or changed in a migrated file.
-- A test that needs `MagicMock` behavior from its zettel (a call assertion on it, an attribute the real `Zettel` does not have, or a write the real `Zettel` rejects) stays on the mock; the run reports each such test by name.
+- A test that needs `MagicMock` behavior from its zettel (a call assertion on it, an attribute the real `Zettel` does not have, or a write the real `Zettel` rejects that cannot move to factory setup) stays on the mock; the run reports each such test by name.
 - `_make_zettel_mock` is deleted only when `rg -l "_make_zettel_mock" tests` lists `tests/plugin/conftest.py` alone.
 
 ### Nice to have
@@ -35,18 +36,18 @@ Add a factory, `_build_zettel`, beside the mock in `tests/plugin/conftest.py`. I
 - New symbols: `_build_zettel`, `test_build_zettel_returns_populated_real_zettel`
 
 ### Module: Migrated tests
-- **Location**: the 15 files listed under Must have
+- **Location**: `tests/plugin/adapters/test_prev_next_page.py`, `tests/plugin/adapters/test_transclusion.py`, `tests/plugin/test_preview_exporter.py`, `tests/plugin/services/test_backlink_processor.py`, `tests/plugin/services/test_link_resolver.py`, `tests/plugin/services/test_zettel_store.py`, `tests/plugin/services/test_sequence_service.py`, `tests/plugin/services/test_zettel_service.py`, `tests/plugin/services/test_validation_service.py`, `tests/plugin/services/test_tags_service.py`, `tests/plugin/services/test_workflow_service.py`, `tests/plugin/services/test_suggestion_service.py`, `tests/plugin/services/test_unlinked_mention_service.py`, `tests/plugin/services/test_outline_service.py`, `tests/plugin/services/test_graph_exporter.py`
 - **Responsibility**: Use the factory instead of the mock; keep every assertion.
 - **Exports**: none (tests)
 
 ### Dependencies
-- Test factory: No dependencies (foundation)
+- Test factory: Depends on PRD 00060 for the real zettel surface and PRD 00090 for the whole-repo type gate.
 - Migrated tests: Depends on [Test factory]
 
 ## Tasks
 
 ### Phase 0: Foundation
-- [ ] Add `_build_zettel` and its test (no deps) - Acceptance: `uv run pytest tests/plugin/entities/test_zettel_composition.py -k test_build_zettel_returns_populated_real_zettel` passes. The test builds a zettel with every keyword set and asserts it is a `Zettel` (not a `MagicMock`) and that each value reads back through the real surface.
+- [ ] Add `_build_zettel` and its test (no deps) - Acceptance: `uv run pytest tests/plugin/entities/test_zettel_composition.py -k test_build_zettel_returns_populated_real_zettel` passes. The test builds a zettel with every keyword set and asserts it is a `Zettel` (not a `MagicMock`) and that each value reads back through the real surface, with path values normalized.
 
 ### Phase 1: Core
 - [ ] Migrate the adapter and plugin-level files (depends on: Phase 0). Premise: `rg -c "_make_zettel_mock"` gives 9, 16 and 14 lines for `tests/plugin/adapters/test_prev_next_page.py`, `tests/plugin/adapters/test_transclusion.py` and `tests/plugin/test_preview_exporter.py` (2026-12-10); if a count changed, migrate what exists and report the new count. - Acceptance: `rg -n "_make_zettel_mock" tests/plugin/adapters/test_prev_next_page.py tests/plugin/adapters/test_transclusion.py tests/plugin/test_preview_exporter.py` returns only the reported mock-dependent tests, `git diff -U0 --` on the three files shows no removed line that starts with `assert` after indentation, and `uv run pytest tests/plugin/adapters tests/plugin/test_preview_exporter.py` passes.
@@ -57,4 +58,4 @@ Add a factory, `_build_zettel`, beside the mock in `tests/plugin/conftest.py`. I
 ## Success Criteria
 
 - `make test` passes and `uv run pyright` exits 0.
-- Adding a field to `ZettelMeta` or `ZettelRelationships` needs a change in `_build_zettel` only, not in the 15 migrated files.
+- The migrated tests use the shared factory. The report names any remaining mock callers and why their setup needs the mock.

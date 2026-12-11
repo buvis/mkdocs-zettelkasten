@@ -48,7 +48,7 @@ Declare each option once, in the dataclass, and read it through the typed config
 - **Description**: `config_scheme` is built from the fields of `ZettelkastenConfig` (name, default, type).
 - **Inputs**: `ZettelkastenConfig` fields and two documented overrides.
 - **Outputs**: A `config_scheme` with the same 34 names, defaults and option types as today.
-- **Behavior**: Declaring a field in the dataclass is enough to add an option. Two overrides stay explicit, each with a one-line comment that gives its reason. `timezone`: the scheme keeps type `str` with default `""`, because `_resolve_timezone` turns that value (then `ZETTELKASTEN_TZ`, then the system zone, then UTC) into the `ZoneInfo` the dataclass holds; the dataclass default is `ZoneInfo("UTC")`. `log_level`: the scheme keeps `config_options.Choice` over the five level names; its default is `"INFO"` in both places (checked 2026-12-10), so it is a type override only, not a default exception.
+- **Behavior**: Declaring a field in the dataclass is enough to add an option. Two overrides stay explicit, each with a one-line comment that gives its reason. `timezone`: the scheme keeps type `str` with default `""`, because `_resolve_timezone` selects `ZETTELKASTEN_TZ` first, then the configured value, then the system zone, with UTC as the fallback; the dataclass default is `ZoneInfo("UTC")`. `log_level`: the scheme keeps `config_options.Choice` over the five level names; its default is `"INFO"` in both places (checked 2026-12-10), so it is a type override only, not a default exception.
 
 #### Feature: Remove the duplicated key and format fields
 - **Description**: `ZettelMeta` stops carrying copies of the config keys and `id_format`.
@@ -60,7 +60,7 @@ Declare each option once, in the dataclass, and read it through the typed config
 - **Description**: Plugin and service logic read options only through `zk_config` or `ctx.config`.
 - **Inputs**: `ZettelkastenConfig` built once in `on_config`.
 - **Outputs**: The same logger level and format, editor settings, icons, minify switch and transclusion heading behavior as today.
-- **Behavior**: Replace every `self.config[...]` read in `plugin.py` except the `timezone` read in `_resolve_timezone`, which must stay raw because `zk_config` is built from its result. `PageTransformer` reads `transclusion_strip_heading` from `ctx.config`. `config["extra"]` keeps only values that templates read at render time; Python logic never reads `extra`.
+- **Behavior**: Keep raw access only at configuration hydration. Unpack the option mapping there, keeping the `timezone` lookup in `_resolve_timezone` as the sole subscript read. `PageTransformer` reads `transclusion_strip_heading` from `ctx.config`. `config["extra"]` keeps only values that templates read at render time; Python logic never reads `extra`.
 
 ## Structural Decomposition
 
@@ -120,7 +120,7 @@ No dependencies - built first.
 
 **Tasks**:
 - [ ] Record the option surface on unmodified code (no deps) - Acceptance: `uv run python -c "from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin as P; print(sorted((k, repr(o.default), type(o).__name__) for k, o in P.config_scheme))"` writes 34 entries to `site/config-surface-before.txt` before any production change.
-- [ ] Generate `config_scheme` from `ZettelkastenConfig` with the two overrides (depends on: the surface record) - Acceptance: `uv run pytest tests/plugin/test_config.py` passes. `test_config_scheme_names_match_dataclass_fields` asserts that the scheme names equal the dataclass field names. `test_config_scheme_defaults_match_dataclass` asserts equal defaults for every name except a named exception list that holds only `timezone`. The same command as the record, written to `site/config-surface-after.txt`, gives a file that `diff site/config-surface-before.txt site/config-surface-after.txt` reports as identical. `rg -n "config_options\." mkdocs_zettelkasten/plugin` returns at most 3 lines (one generic declaration plus the two overrides).
+- [ ] Generate `config_scheme` from `ZettelkastenConfig` with the two overrides (depends on: the surface record) - Acceptance: `uv run pytest tests/plugin/test_config.py` passes. `test_config_scheme_names_match_dataclass_fields` asserts that the scheme names equal the dataclass field names. `test_config_scheme_defaults_match_dataclass` asserts equal defaults for every name except a named exception list that holds only `timezone`. Test that the environment zone wins when both timezone inputs are valid and differ. Also assert each MkDocs scalar validator accepts its original Python type and the log level validator accepts exactly the existing choices. The same command as the record, written to `site/config-surface-after.txt`, gives a file that `diff site/config-surface-before.txt site/config-surface-after.txt` reports as identical. `rg -n "config_options\." mkdocs_zettelkasten/plugin` returns at most 3 lines (one generic declaration plus the two overrides).
 
 **Exit Criteria**: One definition; identical surface.
 

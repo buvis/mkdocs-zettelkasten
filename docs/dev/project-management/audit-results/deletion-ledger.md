@@ -1,8 +1,7 @@
 # Deletion ledger — mkdocs-zettelkasten
 
-The measurable "we're paying down the tax" signal. There are no external downstream
-consumers, so this tracks **internal** LOC removed/relocated by the refactor PRDs. Update
-the "Actual" column as each PRD lands.
+Track internal lines removed or relocated and workarounds removed from known downstreams.
+Update Actual after each PRD lands.
 
 | PRD | What it removes/relocates | Est. LOC | Actual |
 |-----|---------------------------|----------|--------|
@@ -17,3 +16,11 @@ moves ~190 lines rather than deleting them, but frees the churn hotspot).
 Secondary signal — churn reduction: `entities/zettel.py` is the #1 churn file (25 non-dep
 commits since v0.6.1). Success for the P2 phase is that this file stops appearing at the
 top of `git log --name-only | sort | uniq -c | sort -rn` in the next assessment.
+
+## Downstream workarounds
+
+| PRD | Consumer | Workaround | Estimated removal | Actual |
+|---|---|---|---:|---|
+| 00035 | BIM verification spike | Local collision adapter in spike commit 8fbe289 | 23 lines in the adapter body | Pending. The adapter is a spike workaround. |
+| 00036 | BIM and Pages demo | Independent directory URL reconstruction in plugin renderers and exporters | Measure after implementation | Pending |
+| 00093 | buvis/container-images and buvis/clusters | Sync builder fix and deployment pin | 0 plugin-owned downstream lines | Image and deployment work stay in their repos |

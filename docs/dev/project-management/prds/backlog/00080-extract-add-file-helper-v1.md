@@ -27,8 +27,8 @@ Write one helper module, `mkdocs_zettelkasten/plugin/utils/build_output.py`, tha
 ## Requirements
 
 ### Must have
-- One module, `mkdocs_zettelkasten/plugin/utils/build_output.py`, holds the only `File(...)` construction in the plugin and the moved `export_json`.
-- The four service methods keep their names and their "configure() must be called first" guards; only the `File` construction moves.
+- One module, `mkdocs_zettelkasten/plugin/utils/build_output.py`, holds the only generated-file `File(...)` construction and the moved `export_json`.
+- The four service methods keep their names and their existing setup guards, where present; only the `File` construction moves.
 - `mkdocs_zettelkasten/plugin/pipeline_context.py` does no file I/O and no longer imports `json` or `File`.
 - `export_json` writes `json.dumps(data)` as UTF-8, as today; the three features that call it import it from the new module.
 - The deletion ledger records the net lines removed.
@@ -60,11 +60,11 @@ Write one helper module, `mkdocs_zettelkasten/plugin/utils/build_output.py`, tha
 - [ ] Add the helper module and its tests (no deps) - Acceptance: `uv run pytest tests/plugin/utils/test_build_output.py` passes. One test asserts the appended `File` has the source path, destination dir and `use_directory_urls=False` that the five copies use today; the other asserts that `export_json` writes the bytes of `json.dumps(data)` in UTF-8 and appends the file.
 
 ### Phase 1: Core
-- [ ] Replace the five copies with the helper and move `export_json` (depends on: Phase 0) - Acceptance: `rg -n "File\(" mkdocs_zettelkasten/plugin` returns one line, in `mkdocs_zettelkasten/plugin/utils/build_output.py` (five today). `rg -n "import json|write_text|File" mkdocs_zettelkasten/plugin/pipeline_context.py` returns nothing. `uv run pytest tests/plugin/services tests/plugin/test_pipeline_context.py tests/plugin/utils` passes.
+- [ ] Replace the five copies with the helper and move `export_json` (depends on: Phase 0) - Acceptance: Every generated-file registration uses the single `File` constructor in `mkdocs_zettelkasten/plugin/utils/build_output.py`. `rg -n "import json|write_text|File" mkdocs_zettelkasten/plugin/pipeline_context.py` returns nothing. `uv run pytest tests/plugin/services tests/plugin/test_pipeline_context.py tests/plugin/utils` passes.
 - [ ] Prove the output is unchanged and record the deletion (depends on: Phase 1 replace) - Acceptance: `uv run mkdocs build --strict --site-dir site/after` exits 0, and `diff -r -I 'Build Date UTC' -x dev -x search -x sitemap.xml -x sitemap.xml.gz -x validation.html site/before site/after` exits 0 (the excluded paths render this repo's own `docs/dev/` tree). The 00080 row of `docs/dev/project-management/audit-results/deletion-ledger.md` has an Actual value equal to the net lines removed.
 
 ## Success Criteria
 
-- One `File(...)` construction in the plugin; `pipeline_context.py` does no file I/O.
+- One `File(...)` construction for generated output; `pipeline_context.py` does no file I/O.
 - `make test` and `make test-e2e` pass; the e2e suite builds the graph, preview, suggestions and workflow sites that use `export_json` and the workflow page.
 - The site diff exits 0.

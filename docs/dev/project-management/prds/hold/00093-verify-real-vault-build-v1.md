@@ -38,13 +38,13 @@ Part 1, before the stable release: build the candidate plugin wheel, take the ca
 - **Exports**: none
 
 ### Dependencies
-- Verifier: Depends on PRD 00035 (done) and the sync-builder stall fix in buvis/container-images (merged, image built)
+- Verifier: Depends on PRDs 00035 and 00036 (done) and the sync-builder stall fix in buvis/container-images (merged, image built)
 - Deployment pin: Depends on [Verifier] and on the stable release in PRD 00094
 
 ## Tasks
 
 ### Phase 0: Foundation
-- [ ] Check the preconditions - Acceptance: PRD 00035 is in `prds/done/`; the container-images stall fix is merged and `$SYNC_IMAGE` names its digest; `$BIM_CHECKOUT` is at `$BIM_SNAPSHOT` (`git -C "$BIM_CHECKOUT" rev-parse HEAD` prints the snapshot ref).
+- [ ] Check the preconditions - Acceptance: PRDs 00035 and 00036 are in `prds/done/`; the container-images stall fix is merged and `$SYNC_IMAGE` names its digest; `$BIM_CHECKOUT` is at `$BIM_SNAPSHOT` (`git -C "$BIM_CHECKOUT" rev-parse HEAD` prints the snapshot ref).
 - [ ] Build the candidate wheel from `master` - Acceptance: `uv build --wheel` writes one `dist/mkdocs_zettelkasten-*.whl`, and `$PLUGIN_WHEEL` points at it.
 - [ ] Write or update the verifier and run it on the candidate pair (depends on: the two tasks above) - Acceptance: `dev/bin/verify-bim-build "$BIM_CHECKOUT" "$BIM_SNAPSHOT" "$PLUGIN_WHEEL" "$SYNC_IMAGE"` exits 0 and prints the exit status, peak memory, OOM count, page count and the URL-map result. Paste only those aggregates into this PRD before the stable release.
 

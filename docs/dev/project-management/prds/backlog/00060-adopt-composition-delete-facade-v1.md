@@ -120,7 +120,7 @@ No dependencies - built first.
 **Goal**: The new access path exists and the baseline build is recorded.
 
 **Tasks**:
-- [ ] Record the baseline build on unmodified code (no deps) - Acceptance: `uv run mkdocs build --strict --site-dir site/before` exits 0 before any production file changes.
+- [ ] Record the baseline Git ref and build on unmodified code (no deps) - Acceptance: The baseline ref is captured and `uv run mkdocs build --strict --site-dir site/before` exits 0 before any production file changes.
 - [ ] Add `info` and `rels` to `Zettel` (no deps) - Acceptance: `uv run pytest tests/plugin/entities/test_zettel_composition.py` passes with new cases asserting that `zettel.info` is the `ZettelMeta`, `zettel.rels` is the `ZettelRelationships`, and `zettel.meta` is still the frontmatter dict.
 
 **Exit Criteria**: Both access paths work side by side.
@@ -129,7 +129,7 @@ No dependencies - built first.
 **Goal**: Every Python consumer uses `info` and `rels`.
 
 **Tasks**:
-- [ ] Move the consumers in the tree to `info` and `rels`, and update `_make_zettel_mock` once to set `info` and `rels` (depends on: Phase 0) - Acceptance: `uv run pytest tests/plugin/adapters tests/plugin/services tests/plugin/entities` passes and `uv run pyright mkdocs_zettelkasten/` exits 0.
+- [ ] Move the consumers in the tree to `info` and `rels`. Update `_make_zettel_mock` and tests that read or assign removed properties on real zettels in the same phase (depends on: Phase 0) - Acceptance: `uv run pytest tests/plugin/adapters tests/plugin/services tests/plugin/entities` passes and `uv run pyright mkdocs_zettelkasten/` exits 0.
 
 **Exit Criteria**: No consumer needs a property that Phase 2 deletes.
 
@@ -138,7 +138,7 @@ No dependencies - built first.
 
 **Tasks**:
 - [ ] Delete the passthroughs that are not in the template contract, delete all setters, and add the property-list test (depends on: Phase 1) - Acceptance: `uv run pytest tests/plugin/entities/test_zettel_composition.py -k test_zettel_flat_properties_are_the_template_contract` passes. It asserts that the set of `property` names on `Zettel` equals the 16 names in the Feature "Keep the template contract, delete the rest" and that each has no setter.
-- [ ] Prove the rendered site is unchanged (depends on: Phase 2 delete) - Acceptance: `git diff --quiet -- mkdocs_zettelkasten/themes/zettelkasten/content.html` exits 0, `uv run mkdocs build --strict --site-dir site/after` exits 0, and `diff -r -I 'Build Date UTC' -x dev -x search -x sitemap.xml -x sitemap.xml.gz -x validation.html site/before site/after` exits 0. The excluded paths render this repo's own `docs/dev/` tree.
+- [ ] Prove the rendered site is unchanged (depends on: Phase 2 delete) - Acceptance: `git diff --quiet <baseline-ref> -- mkdocs_zettelkasten/themes/zettelkasten/content.html` exits 0, `uv run mkdocs build --strict --site-dir site/after` exits 0, and `diff -r -I 'Build Date UTC' -x dev -x search -x sitemap.xml -x sitemap.xml.gz -x validation.html site/before site/after` exits 0. The excluded paths render this repo's own `docs/dev/` tree.
 - [ ] Record the contract and the deletion (depends on: Phase 2 delete) - Acceptance: `rg -n "backlinks.*sequence_tree|template contract" AGENTS.md` finds the Invariants entry that lists the 13 names, and the 00060 row of `docs/dev/project-management/audit-results/deletion-ledger.md` has an Actual value equal to the net lines deleted from `mkdocs_zettelkasten/plugin/entities/zettel.py`.
 
 **Exit Criteria**: `make test`, `make test-e2e` and `uv run mkdocs build --strict` pass.

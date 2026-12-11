@@ -1,6 +1,6 @@
 # Project Capsule: mkdocs-zettelkasten
 
-Generated: 2026-04-04
+Generated: 2026-12-11
 
 ## Purpose
 
@@ -83,8 +83,8 @@ mkdocs_zettelkasten/
     fonts/, img/, locales/
 
 tests/
-  plugin/                    # Unit tests (~477 tests, ~0.4s)
-  e2e/                       # Playwright browser tests (~195 tests, ~35s)
+  plugin/                    # Plugin tests
+  e2e/                       # Playwright browser tests
     configs/                 # Config overlays (INHERIT-based)
   scripts/                   # Test helper scripts
 
@@ -111,34 +111,44 @@ docs/                        # Sample Zettelkasten content (used as test site)
 
 1. **on_config**: Plugin reads config, resolves features, initializes services
 2. **on_files**: ZettelService parses all markdown files → Zettel entities stored in ZettelStore; TagsService generates tag pages; BacklinkProcessor, SuggestionService, SequenceService, UnlinkedMentionService compute relationships; RelationshipMaterializer stamps results onto Zettel entities (all mutation happens here)
-3. **on_page_markdown**: Features read pre-materialized relationships from Zettel (read-only, parallel-safe)
-4. **on_page_content**: PageTransformer post-processes HTML (transclusion, link resolution)
-5. **on_post_build**: GraphExporter writes graph JSON; PreviewExporter writes preview data; JS minification
+3. **on_page_markdown**: PageTransformer expands links and transclusions from the prepared store. Templates read materialized relationships.
+4. **on_post_build**: Minifies site JavaScript outside serve mode. Graph and preview exports run in `on_files` before Markdown rendering.
 
 Theme renders via Jinja2 templates. `content.html` builds file header with metadata badges. `base.html` handles navbar, sidebar, modals. Client-side JS handles graph (D3), previews, copy buttons, settings.
 
 ## Active Work
 
-- No PRDs in wip or backlog
-- Recent focus: accessibility (graph keyboard nav, focus outlines, SVG ARIA attributes), theme fixes (classList toggling, CSS classes replacing inline styles, settings modal fallback), plugin config (threshold options exposed)
+- `master` matched `origin/master` at the brush baseline. No PRD is in progress.
+- The [roadmap](../audit-results/roadmap.md) owns order. Vault compatibility
+  and route correctness precede the attended release.
+- The local vault spike records synthetic fix directions and aggregate measurements.
+  Preserve its commits while candidate verification depends on them.
+
+## Related context
+
+No catchup topic. There is no active feature branch or single in-progress PRD.
 
 ## GitHub State
 
-- **Issues**: 0 open
-- **PRs**: 3 open, all Renovate dependency updates (#141 actions/deploy-pages v5, #140 lock file maintenance, #139 astral-sh/setup-uv digest)
-- **Active branches**: renovate/actions-deploy-pages-5.x, renovate/lock-file-maintenance
-- **Latest release**: v0.6.1 (2026-02-24) — **283 unreleased commits on master**
-- **CI**: Green. Last 5 link-check runs all passed. Mid-March failures were link checker flagging GitHub edit-page URLs redirecting to login (not a real issue).
+Checked 2026-12-11. Zero open issues and PRs. Latest release is v0.6.1
+(2026-02-24), with 376 commits since that tag at the brush baseline.
+Docs, CodeQL and the latest link check succeeded on their latest runs.
+The last recorded link-check failure included redirects from edit links to GitHub login.
 
 ## Project Health
 
-- CI green, no open issues, no stale PRs beyond Renovate.
-- 283 unreleased commits since v0.6.1 is significant - a release may be overdue.
-- No PRDs queued - project is in maintenance/polish mode.
+- `make check`, 493 plugin tests, 202 browser tests and the strict docs build passed.
+  Whole-repo pyright has 68 existing errors covered by PRD 00090.
+- The installed package and the real BIM pipeline have different gates.
+  Candidate verification needs both a plugin wheel and a corrected sync image.
+- Move URL handling to MkDocs's assigned routes. Flat URLs otherwise work for
+  ordinary navigation while relationship exports can still point at directory routes.
+- The docs workflow publishes the entire site output. Current navigation
+  hides development pages from the menu only. PRD 00015 tracks exclusion.
 
-## Deeper Docs
+## Project Memories
 
-- Memory files: `~/.claude/projects/.../memory/` (patterns.md, gotchas.md)
-- PRDs: `.local/prds/` (backlog/, wip/, done/)
-- Test configs: `tests/e2e/configs/`
-- Theme config: `mkdocs_zettelkasten/themes/zettelkasten/mkdocs_theme.yml`
+- A full serve rebuild gets fresh files and config around one plugin instance.
+  Test fresh objects against immutable snapshots of the materialized relationships.
+- Keep private vault files and raw logs outside the repository. Record aggregate
+  results in the spike or attended verification PRD.
