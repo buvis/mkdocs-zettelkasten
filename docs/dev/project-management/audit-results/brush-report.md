@@ -22,9 +22,9 @@ cleanup candidates or missing ignore patterns. The repo already inherits `fetch.
 Keep the spike branch while 00035 and 00093 refer to its evidence. The two
 branch actions are alternatives. Approve at most one.
 
-- [ ] BR-1 (branch-delete) sha=44b5de950736cb5c89a135b9a779a191cd1e22b9 age=3d - Unmerged `spike/real-vault-build` has no upstream. Delete only after the referenced evidence has a durable replacement. Restore with `git branch spike/real-vault-build 44b5de950736cb5c89a135b9a779a191cd1e22b9`. - cmd: `git branch -D spike/real-vault-build`
-- [ ] BR-2 (rebase) sha=44b5de950736cb5c89a135b9a779a191cd1e22b9 base=master behind=14 ahead=3 (before the hygiene commit) - Rebase only if the spike resumes. The current PRDs cite its existing commit. Apply must abort and mark FAILED on a conflict. - cmd: `git rebase master spike/real-vault-build`
-- [ ] BR-3 (config) maintenance_registered=false - Register this repository for scheduled Git maintenance. On-demand maintenance already succeeded. Undo with `git maintenance stop`. - cmd: `git maintenance start`
+- [ ] BR-1 (branch-delete) sha=44b5de950736cb5c89a135b9a779a191cd1e22b9 - Closed 2026-12-12. The user chose the rebase in BR-2.
+- [x] BR-2 (rebase) sha=44b5de950736cb5c89a135b9a779a191cd1e22b9 base=master - done 2026-12-12. Rebased onto `e40165a`. New tip `d29f7ef`. Original history and the cited spike commit are retained by `refs/brush/archive/real-vault-build-44b5de9`. - cmd: `git rebase master spike/real-vault-build`
+- [ ] BR-3 (config) maintenance_registered=false - Closed 2026-12-12. The user chose on-demand Git maintenance.
 
 Apply rechecks each SHA or current config. Changed items are stale and skipped.
 
