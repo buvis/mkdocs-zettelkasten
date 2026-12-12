@@ -76,7 +76,8 @@ jobs:
           tag="${{ github.ref_name }}"
           version="${tag#v}"
           date=$(git log -1 --format=%cs "$tag")
-          prev_tag=$(git tag --sort=-v:refname | grep '^v' | sed -n '2p')
+          # nearest earlier stable tag; version sort puts rc tags above their stable tag
+          prev_tag=$(git describe --tags --abbrev=0 --exclude='*rc*' "$tag^" 2>/dev/null || true)
           range="${prev_tag:+$prev_tag..}$tag"
           repo="${{ github.repository }}"
 
