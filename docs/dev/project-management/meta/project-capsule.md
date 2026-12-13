@@ -121,7 +121,7 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 ### Batch 202612131200
 
 - [x] 00015-exclude-development-docs-from-site-v1 (1 review cycle)
-- [ ] 00020-fail-loud-relationship-resolution-v1 (in wip: raise PluginError on missing dependency; warn on colliding filename tail)
+- [x] 00020-fail-loud-relationship-resolution-v1 (2 review cycles)
 - [ ] later backlog PRDs
 
 Observations: PRD 00015 also needed a plugin-level filter that drops

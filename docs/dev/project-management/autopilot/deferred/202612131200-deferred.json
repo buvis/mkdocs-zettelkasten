@@ -20,6 +20,26 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "prd": "00015-exclude-development-docs-from-site-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "PRD 00020 cycle-2 R1: the excluded-file restore guard (plugin.py:203-210, commit a70ea53) is correct but has no regression test. Add a test beside test_on_files_hides_excluded_files_from_services_only that builds Files with an excluded tags.md, has tags_service.process_files append a generated tags.md, and asserts files.src_uris[\"tags.md\"] is the generated file.",
+      "severity": "high",
+      "consensus": "2/4",
+      "file": "tests/plugin/test_plugin.py:194",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00020-fail-loud-relationship-resolution-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "PRD 00020 cycle-2 R2: the on_files restore loop skips an excluded source silently when a generated page claimed its src_uri; add one debug/info log line naming the skipped src_uri.",
+      "severity": "medium",
+      "consensus": "2/4",
+      "file": "mkdocs_zettelkasten/plugin/plugin.py:209",
+      "reason": "rework cap reached with this finding unresolved",
+      "prd": "00020-fail-loud-relationship-resolution-v1.md"
     }
   ]
 }
