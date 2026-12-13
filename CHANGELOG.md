@@ -10,3 +10,4 @@
 - **plugin**: stop an excluded source file from overriding a generated page with the same path
 - **unlinked mentions**: stop a whitespace-only line inside a fenced code block from crashing or misaligning mention detection
 - **link adapter**: stop an unaliased wiki link or empty-label Markdown link from crashing link resolution
+- **plugin**: flatten a note's output URL when it collides with a same-named static asset's directory, instead of failing the build

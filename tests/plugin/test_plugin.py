@@ -144,7 +144,7 @@ class TestZettelkastenPlugin:
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
         files = MagicMock()
         files.__len__ = lambda self: 5
-        config = {"extra": {}, "site_dir": "/tmp"}
+        config = {"extra": {}, "site_dir": "/tmp", "use_directory_urls": False}
 
         with (
             patch.object(plugin.zettel_service, "process_files") as mock_zs,
@@ -170,7 +170,7 @@ class TestZettelkastenPlugin:
         plugin._active_features = []
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
         files = self._make_files(tmp_path, levels)
-        config = {"extra": {}, "site_dir": "/tmp"}
+        config = {"extra": {}, "site_dir": "/tmp", "use_directory_urls": False}
         seen: dict[str, list[str]] = {}
 
         def _capture(key):
@@ -232,7 +232,7 @@ class TestZettelkastenPlugin:
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
         files = MagicMock()
         files.__len__ = lambda self: 5
-        config = {"extra": {}, "site_dir": "/tmp"}
+        config = {"extra": {}, "site_dir": "/tmp", "use_directory_urls": False}
 
         # Create a mock validation feature that sets the count
         mock_feature = MagicMock()
@@ -260,7 +260,7 @@ class TestZettelkastenPlugin:
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
         files = MagicMock()
         files.__len__ = lambda self: 5
-        config = {"extra": {}, "site_dir": "/tmp"}
+        config = {"extra": {}, "site_dir": "/tmp", "use_directory_urls": False}
 
         with (
             patch.object(plugin.zettel_service, "process_files"),
@@ -368,7 +368,11 @@ class TestZettelkastenPlugin:
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
         files = MagicMock()
         files.__len__ = lambda self: 1
-        config = {"extra": {}, "site_dir": str(tmp_path / "site")}
+        config = {
+            "extra": {},
+            "site_dir": str(tmp_path / "site"),
+            "use_directory_urls": False,
+        }
 
         # Create a mock graph feature that writes graph.json
         mock_feature = MagicMock()
@@ -399,7 +403,11 @@ class TestZettelkastenPlugin:
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
         files = MagicMock()
         files.__len__ = lambda self: 1
-        config = {"extra": {}, "site_dir": str(tmp_path / "site")}
+        config = {
+            "extra": {},
+            "site_dir": str(tmp_path / "site"),
+            "use_directory_urls": False,
+        }
 
         mock_feature = MagicMock()
         mock_feature.name = "preview"
@@ -572,7 +580,7 @@ class TestZettelkastenPlugin:
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
         files = MagicMock()
         files.__len__ = lambda self: 1
-        config = {"extra": {}, "site_dir": "/tmp"}
+        config = {"extra": {}, "site_dir": "/tmp", "use_directory_urls": False}
 
         mock_feature = MagicMock()
         mock_feature.name = "test"

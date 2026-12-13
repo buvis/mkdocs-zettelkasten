@@ -4,6 +4,7 @@ import io
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
+import pytest
 from mkdocs.commands.build import build
 from mkdocs.config import load_config
 from mkdocs.structure.files import File
@@ -173,3 +174,148 @@ class TestInvalidZettelRendersAsMarkdown:
             for ref in getattr(target, field):
                 assert ref["title"] != "Dated Note", field
                 assert "dated-id" not in ref["url"], field
+
+
+_COLLIDING_ASSET_BODY = "template asset body\n"
+
+_COLLIDING_NOTE = """---
+id: 20261107
+date: 2026-11-07
+title: Colliding Note
+---
+
+Body of the colliding note.
+"""
+
+_OTHER_NOTE = """---
+id: 20261108
+date: 2026-11-08
+title: Other Note
+---
+
+Links to [[foo.tpl|Colliding Note]].
+"""
+
+_CHILD_NOTE = """---
+id: 20261109
+date: 2026-11-09
+title: Child Note
+---
+
+Body of the child note.
+"""
+
+
+def _build_collision_config(
+    docs_dir: Path, site_dir: Path, config_path: Path
+) -> MkDocsConfig:
+    yaml_text = f"""
+site_name: fixture
+site_url: https://example.com/
+docs_dir: {docs_dir}
+site_dir: {site_dir}
+use_directory_urls: true
+theme:
+  name: mkdocs
+plugins:
+  - zettelkasten:
+      id_format: '{_PERMISSIVE_ID}'
+"""
+    return load_config(
+        config_file=io.StringIO(yaml_text), config_file_path=str(config_path)
+    )
+
+
+class TestCollidingNoteOutputFlattening:
+    def test_colliding_note_flattens_and_asset_and_links_survive(
+        self, tmp_path: Path
+    ) -> None:
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        (docs_dir / "foo.tpl").write_text(_COLLIDING_ASSET_BODY)
+        (docs_dir / "foo.tpl.md").write_text(_COLLIDING_NOTE)
+        (docs_dir / "other.md").write_text(_OTHER_NOTE)
+        site_dir = tmp_path / "site"
+        config = _build_collision_config(docs_dir, site_dir, tmp_path / "mkdocs.yml")
+
+        build(config)
+
+        asset_path = site_dir / "foo.tpl"
+        assert asset_path.is_file()
+        assert asset_path.read_text() == _COLLIDING_ASSET_BODY
+
+        flat_html = site_dir / "foo.tpl.html"
+        assert flat_html.is_file()
+        assert "Body of the colliding note" in flat_html.read_text()
+
+        other_html = (site_dir / "other" / "index.html").read_text()
+        assert "https://example.com/foo.tpl.html" in other_html
+
+        assert (site_dir / "other" / "index.html").is_file()
+
+    def test_colliding_note_space_in_filename_uses_dest_uri_not_url(
+        self, tmp_path: Path
+    ) -> None:
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        (docs_dir / "foo bar.tpl").write_text(_COLLIDING_ASSET_BODY)
+        (docs_dir / "foo bar.tpl.md").write_text(_COLLIDING_NOTE)
+        site_dir = tmp_path / "site"
+        config = _build_collision_config(docs_dir, site_dir, tmp_path / "mkdocs.yml")
+
+        build(config)
+
+        assert (site_dir / "foo bar.tpl").is_file()
+        assert (site_dir / "foo bar.tpl.html").is_file()
+
+    def test_colliding_note_both_flat_and_dir_routes_occupied_raises(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        from mkdocs.exceptions import Abort
+
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        (docs_dir / "foo.tpl").write_text(_COLLIDING_ASSET_BODY)
+        (docs_dir / "foo.tpl.md").write_text(_COLLIDING_NOTE)
+        (docs_dir / "foo.tpl.html.md").write_text(_OTHER_NOTE)
+        site_dir = tmp_path / "site"
+        config = _build_collision_config(docs_dir, site_dir, tmp_path / "mkdocs.yml")
+
+        with pytest.raises(Abort):
+            build(config)
+        assert "foo.tpl.md" in caplog.text
+        assert "foo.tpl.html.md" in caplog.text
+
+    def test_colliding_note_ancestor_directory_occupied_raises(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        from mkdocs.exceptions import Abort
+
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        (docs_dir / "foo.tpl").write_text(_COLLIDING_ASSET_BODY)
+        (docs_dir / "foo.tpl.md").write_text(_COLLIDING_NOTE)
+        child_dir = docs_dir / "foo.tpl.html"
+        child_dir.mkdir()
+        (child_dir / "child.md").write_text(_CHILD_NOTE)
+        site_dir = tmp_path / "site"
+        config = _build_collision_config(docs_dir, site_dir, tmp_path / "mkdocs.yml")
+
+        with pytest.raises(Abort):
+            build(config)
+        assert "foo.tpl.md" in caplog.text
+        assert "foo.tpl.html/child.md" in caplog.text
+
+    def test_unrelated_note_directory_url_unaffected(self, tmp_path: Path) -> None:
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        (docs_dir / "foo.tpl").write_text(_COLLIDING_ASSET_BODY)
+        (docs_dir / "foo.tpl.md").write_text(_COLLIDING_NOTE)
+        (docs_dir / "other.md").write_text(_OTHER_NOTE)
+        site_dir = tmp_path / "site"
+        config = _build_collision_config(docs_dir, site_dir, tmp_path / "mkdocs.yml")
+
+        build(config)
+
+        assert (site_dir / "other" / "index.html").is_file()
+        assert not (site_dir / "other.html").is_file()

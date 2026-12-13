@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
 import logging
 import os
+import posixpath
 from importlib.metadata import version
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -16,8 +17,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import colorlog
 import tzlocal
 from mkdocs.config import config_options
+from mkdocs.exceptions import PluginError
 from mkdocs.plugins import BasePlugin
-from mkdocs.structure.files import InclusionLevel
+from mkdocs.structure.files import File, InclusionLevel
 
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
 from mkdocs_zettelkasten.plugin.feature import Feature, resolve_features
@@ -181,6 +183,7 @@ class ZettelkastenPlugin(BasePlugin):
         for f in excluded:
             files.remove(f)
         try:
+            self._resolve_output_collisions(files, config)
             self.zettel_service.process_files(files, config)
             self.tags_service.process_files(files, store=self.zettel_service.store)
             link_map = self.zettel_service.link_map
@@ -209,6 +212,71 @@ class ZettelkastenPlugin(BasePlugin):
                 if f.src_uri not in generated_uris:
                     files.append(f)
         self.logger.info("Processed %d files in on_files hook.", len(files))
+
+    @staticmethod
+    def _required_dirs(dest_by_uri: dict[str, File]) -> set[str]:
+        required_dirs: set[str] = set()
+        for uri in dest_by_uri:
+            parent = posixpath.dirname(uri)
+            while parent:
+                required_dirs.add(parent)
+                parent = posixpath.dirname(parent)
+        return required_dirs
+
+    def _resolve_output_collisions(self, files: Files, config: MkDocsConfig) -> None:
+        """Flatten a colliding documentation page's URL to avoid a directory
+        clashing with a same-named static asset's output file."""
+        if not config["use_directory_urls"]:
+            return
+
+        dest_by_uri: dict[str, File] = {f.dest_uri: f for f in files}
+        required_dirs = self._required_dirs(dest_by_uri)
+
+        pages = [
+            f
+            for f in files
+            if f.is_documentation_page() and f.inclusion is not InclusionLevel.EXCLUDED
+        ]
+
+        for page in pages:
+            slug = posixpath.dirname(page.dest_uri)
+            asset = dest_by_uri.get(slug)
+            if asset is None or asset is page:
+                continue
+
+            flat_file = File(
+                path=page.src_path,
+                src_dir=page.src_dir,
+                dest_dir=page.dest_dir,
+                use_directory_urls=False,
+                inclusion=page.inclusion,
+            )
+
+            other = dest_by_uri.get(flat_file.dest_uri)
+            if other is None and flat_file.dest_uri in required_dirs:
+                ancestor_prefix = flat_file.dest_uri + "/"
+                other = next(
+                    (
+                        f
+                        for uri, f in dest_by_uri.items()
+                        if uri.startswith(ancestor_prefix)
+                    ),
+                    None,
+                )
+            if other is not None:
+                msg = (
+                    "Zettelkasten: output collision between "
+                    f"{flat_file.src_uri} and {other.src_uri} at "
+                    f"{flat_file.dest_uri}"
+                )
+                raise PluginError(msg)
+
+            files.remove(page)
+            files.append(flat_file)
+
+            del dest_by_uri[page.dest_uri]
+            dest_by_uri[flat_file.dest_uri] = flat_file
+            required_dirs = self._required_dirs(dest_by_uri)
 
     def on_page_markdown(
         self,
