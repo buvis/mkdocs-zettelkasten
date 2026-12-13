@@ -183,26 +183,31 @@ class ZettelkastenPlugin(BasePlugin):
         try:
             self.zettel_service.process_files(files, config)
             self.tags_service.process_files(files, store=self.zettel_service.store)
+            link_map = self.zettel_service.link_map
+            if link_map is None:
+                msg = "link_map not initialized; process_files must run first"
+                raise RuntimeError(msg)
+            self._ctx = PipelineContext(
+                config=self.zk_config,
+                store=self.zettel_service.store,
+                link_map=link_map,
+                invalid_files=self.zettel_service.invalid_files,
+                tags_metadata=self.tags_service.metadata,
+                tags_folder=self.tags_service.tags_folder,
+                site_dir=config["site_dir"],
+            )
+            for f in self._active_features:
+                f.compute(self._ctx)
+                f.export(self._ctx, files, config)
+            RelationshipMaterializer.materialize_all(self._ctx)
         finally:
+            # A generated page (e.g. tags.md) may now occupy the src_uri of an
+            # excluded source hidden above; restoring that source would shadow
+            # the generated page, so skip any src_uri a generated file claimed.
+            generated_uris = {f.src_uri for f in files}
             for f in excluded:
-                files.append(f)
-        link_map = self.zettel_service.link_map
-        if link_map is None:
-            msg = "link_map not initialized; process_files must run first"
-            raise RuntimeError(msg)
-        self._ctx = PipelineContext(
-            config=self.zk_config,
-            store=self.zettel_service.store,
-            link_map=link_map,
-            invalid_files=self.zettel_service.invalid_files,
-            tags_metadata=self.tags_service.metadata,
-            tags_folder=self.tags_service.tags_folder,
-            site_dir=config["site_dir"],
-        )
-        for f in self._active_features:
-            f.compute(self._ctx)
-            f.export(self._ctx, files, config)
-        RelationshipMaterializer.materialize_all(self._ctx)
+                if f.src_uri not in generated_uris:
+                    files.append(f)
         self.logger.info("Processed %d files in on_files hook.", len(files))
 
     def on_page_markdown(
