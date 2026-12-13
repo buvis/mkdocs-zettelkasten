@@ -2,3 +2,10 @@
 {"id":"3860de6e","kind":"tess","task":"1","queued_at":1797178071,"prompt_bytes":36790}
 {"id":"3860de6e","ended_at":1797178289,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797178289,"phase":"review","prd":"00015-exclude-development-docs-from-site-v1.md"}
+{"id":"727afeb6","kind":"bob","task":"review-20261213c1","queued_at":1797178467,"prompt_bytes":13396}
+{"id":"e4307980","kind":"carl","task":"review-20261213c1","queued_at":1797178467,"prompt_bytes":6627}
+{"id":"727afeb6","ended_at":1797178711,"elapsed_s":244,"outcome":"ok","detail":null}
+{"id":"e4307980","ended_at":1797178711,"elapsed_s":244,"outcome":"ok","detail":null}
+{"id":"727afeb6","ended_at":1797178785,"elapsed_s":318,"outcome":"ok","detail":null}
+{"id":"e4307980","ended_at":1797178785,"elapsed_s":318,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797178807,"phase":"done","prd":"00015-exclude-development-docs-from-site-v1.md"}
