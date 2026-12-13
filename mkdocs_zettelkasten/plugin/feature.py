@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
+from mkdocs.exceptions import PluginError
+
 if TYPE_CHECKING:
     from mkdocs.config.defaults import MkDocsConfig
     from mkdocs.structure.files import Files
@@ -60,11 +62,16 @@ def resolve_features(
             msg = f"Circular feature dependency: {name}"
             raise ValueError(msg)
         in_stack.add(name)
-        f = by_name.get(name)
-        if f is not None:
-            for dep in f.depends_on:
-                visit(dep)
-            order.append(f)
+        f = by_name[name]
+        for dep in f.depends_on:
+            if dep not in by_name:
+                msg = (
+                    f"Feature '{f.name}' depends on '{dep}', "
+                    "which is disabled or not registered"
+                )
+                raise PluginError(msg)
+            visit(dep)
+        order.append(f)
         visited.add(name)
         in_stack.discard(name)
 

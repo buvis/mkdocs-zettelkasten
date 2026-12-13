@@ -1,4 +1,5 @@
 import pytest
+from mkdocs.exceptions import PluginError
 
 from mkdocs_zettelkasten.plugin.feature import Feature, resolve_features
 
@@ -58,16 +59,24 @@ class TestResolveFeatures:
         names = [f.name for f in result]
         assert names.index("c") < names.index("b") < names.index("a")
 
-    def test_missing_dependency_ignored(self) -> None:
-        a = _StubFeature("a", depends_on=("nonexistent",))
-        result = resolve_features([a], None)
-        assert result == [a]
+    def test_missing_dependency_raises_plugin_error(self) -> None:
+        ok = _StubFeature("ok")
+        a = _StubFeature("alpha", depends_on=("nonexistent",))
+        with pytest.raises(PluginError) as exc_info:
+            resolve_features([ok, a], None)
+        message = str(exc_info.value)
+        assert "alpha" in message
+        assert "nonexistent" in message
 
-    def test_disabled_dependency_skipped(self) -> None:
-        a = _StubFeature("a", depends_on=("b",))
-        b = _StubFeature("b", enabled=False)
-        result = resolve_features([a, b], None)
-        assert result == [a]
+    def test_disabled_dependency_raises_plugin_error(self) -> None:
+        ok = _StubFeature("ok")
+        a = _StubFeature("beta", depends_on=("gamma",))
+        b = _StubFeature("gamma", enabled=False)
+        with pytest.raises(PluginError) as exc_info:
+            resolve_features([ok, a, b], None)
+        message = str(exc_info.value)
+        assert "beta" in message
+        assert "gamma" in message
 
     def test_circular_dependency_raises(self) -> None:
         a = _StubFeature("a", depends_on=("b",))
