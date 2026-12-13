@@ -1,0 +1,66 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`_resolve_output_collisions` is 54 lines and rebuilds the ancestor set after every replacement. After the exact-path lookup misses, scan the current destination map once for a path with the flat destination as its directory prefix. This removes the redundant index and preserves both collision checks.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:226",
+    "reason": "single-voice; the 50-line overrun it shares with the two-voice R3 is being fixed by R3's helper extraction, and the ancestor-set rebuild is a micro-optimisation with no measured cost"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Redundant assertion: `(site_dir / \"other\" / \"index.html\").is_file()` repeats the `read_text()` call two lines above, so it cannot fail independently. Remove it.",
+    "file": "tests/plugin/test_vault_compatibility.py:1222",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`files.append(flat_file)` moves the flattened note to the end of the `Files` list, which can change its position in auto-generated nav. The PRD says all other routes stay unchanged, and the design chose append, so this follows the spec. A replace-in-place splice would keep the order. Consider that, or note it as known behavior.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:736",
+    "reason": "single-voice; the reviewer who raised it states the append follows the approved design, so it is known behaviour, not a defect"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The flattened note is removed and appended at the end of `Files`. For a site without an explicit `nav`, this can change the auto-nav position of that one note, which the \"all other URLs unchanged\" claim does not cover. `File(...)` is also rebuilt from `src_path` only, so any content-backed (generated) file in `files` at that point would lose its content. This is low risk because generated pages are added after the hook, but nothing guards it.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:268",
+    "reason": "single-voice as an ordering concern; its content-loss half is being fixed under the two-voice R4 instead"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `or url` fallback also changes empty-label Markdown links (`[](note.md)`). The spec names only wiki aliases, and a test was added for this case. The change is small, but it goes beyond the stated contract.",
+    "file": "mkdocs_zettelkasten/plugin/adapters/page_links_to_zettels.py:40",
+    "reason": "single-voice; the reviewer confirms a test covers the behaviour and judges it small, and the PRD's URL-compatibility risk asks only that existing URLs survive, which an empty label did not produce before"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The changelog says empty-label Markdown links previously crashed. They previously stayed unresolved. Describe the wiki-link crash fix and the new Markdown resolution behavior.",
+    "file": "CHANGELOG.md:12",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Both invalid-note tests pass in the baseline replay as Phase 0 requires. They characterize the existing parser and full-build behavior. Changing production code to make them fail first is outside Task 1.",
+    "file": "tests/plugin/test_vault_compatibility.py:129",
+    "reason": "intentional characterization; PRD Phase 0 asks to keep the existing parse-and-skip behaviour, so these tests pin existing behaviour and must pass against pre-change code"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Six existing hook tests pass in the baseline replay after their config fixtures gained `use_directory_urls`. They cover existing hook behavior. Making them exercise collision resolution would change their purpose, which is outside Task 3.",
+    "file": "tests/plugin/test_plugin.py:140",
+    "reason": "config-only fixture change to existing behaviour tests; repurposing them to exercise collision resolution is out of Task 3's scope"
+  }
+]

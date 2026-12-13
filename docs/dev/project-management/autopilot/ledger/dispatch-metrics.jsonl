@@ -92,3 +92,11 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1797202675,"phase":"build","prd":"00035-vault-compatibility-fixes-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797202686,"phase":"build","prd":"00035-vault-compatibility-fixes-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797203327,"phase":"review","prd":"00035-vault-compatibility-fixes-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797203356,"phase":"review","prd":"00035-vault-compatibility-fixes-v1.md"}
+{"id":"00b45fbf","kind":"bob","task":"review-00035c1","queued_at":1797203408,"prompt_bytes":12839}
+{"id":"9157e4be","kind":"carl","task":"review-00035c1","queued_at":1797203408,"prompt_bytes":6618}
+{"id":"00b45fbf","ended_at":1797203755,"elapsed_s":347,"outcome":"ok","detail":null}
+{"id":"9157e4be","ended_at":1797203759,"elapsed_s":351,"outcome":"ok","detail":null}
+{"id":"00b45fbf","ended_at":1797203983,"elapsed_s":575,"outcome":"ok","detail":null}
+{"id":"9157e4be","ended_at":1797203983,"elapsed_s":575,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797204008,"phase":"review","prd":"00035-vault-compatibility-fixes-v1.md"}

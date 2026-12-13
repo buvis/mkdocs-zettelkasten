@@ -1,0 +1,16 @@
+[
+  {
+    "cycle": 1,
+    "finding": "Phase 2 exit evidence covers `make check`. Record the results of `make test-e2e` and `uv run mkdocs build --strict` for the reviewed revision.",
+    "file": null,
+    "command": "make test-e2e",
+    "source": "bob"
+  },
+  {
+    "cycle": 1,
+    "finding": "Phase 2 exit evidence covers `make check`. Record the results of `make test-e2e` and `uv run mkdocs build --strict` for the reviewed revision.",
+    "file": null,
+    "command": "uv run mkdocs build --strict",
+    "source": "bob"
+  }
+]
