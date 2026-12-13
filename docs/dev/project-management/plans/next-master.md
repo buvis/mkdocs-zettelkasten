@@ -11,6 +11,7 @@
 - [ ] Run attended PRD 00093 Phase 1 to pin the verified BIM deployment.
 - [ ] After release, run PRDs 00050, 00055, 00060, and 00070 in order for parser and config work.
 - [ ] Run PRDs 00080, 00090, and 00092 in order for build output and test cleanup.
-- [ ] Run the review gate for PRD 00015 in a fresh session (/autopilot:run-autopilot; state next_phase is review).
+- [x] Run the review gate for PRD 00015 in a fresh session (/autopilot:run-autopilot; state next_phase is review).
 - [ ] Confirm the plugin now ignores exclude_docs files for all vaults (commit 9d26a87); revert it if the PRD's other-vaults-unchanged rule must hold.
 - [ ] Decide whether to add a CHANGELOG.md; AGENTS.md requires entries for fix commits but the repo has none.
+- [ ] Fix review-1 test gaps for PRD 00015: assert exact page locations in tests/e2e/test_public_docs_scope.py, drop the empty-collection on_files test (deferred, single-voice).
