@@ -73,6 +73,61 @@ class TestAdaptPageLinksToZettels:
         )
         assert "[my text](nonexistent)" in result
 
+    def test_wiki_link_without_alias_resolved(self) -> None:
+        page, config = _make_context()
+        f = _make_file("target.md", "target/")
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        target = MagicMock()
+        target.title = "Target Title"
+        zettel_lookup = MagicMock(return_value=target)
+
+        result = adapt_page_links_to_zettels(
+            "see [[target]]", page, config, files, zettel_lookup
+        )
+        assert "[Target Title](https://example.com/target/)" in result
+
+    def test_wiki_link_without_alias_unresolved_does_not_raise(self) -> None:
+        page, config = _make_context()
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([])
+
+        zettel_lookup = MagicMock(return_value=None)
+
+        result = adapt_page_links_to_zettels(
+            "see [[target]]", page, config, files, zettel_lookup
+        )
+        assert "[target](target)" in result
+
+    def test_empty_label_md_link_resolves_like_unaliased_wiki_link(self) -> None:
+        page, config = _make_context()
+        f = _make_file("note.md", "note/")
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        target = MagicMock()
+        target.title = "Note Title"
+        zettel_lookup = MagicMock(return_value=target)
+
+        result = adapt_page_links_to_zettels(
+            "[](note.md)", page, config, files, zettel_lookup
+        )
+        assert "[Note Title](https://example.com/note/)" in result
+
+    def test_wiki_link_with_alias_still_preserved(self) -> None:
+        page, config = _make_context()
+        f = _make_file("target.md", "target/")
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        zettel_lookup = MagicMock()
+
+        result = adapt_page_links_to_zettels(
+            "see [[target|my alias]]", page, config, files, zettel_lookup
+        )
+        assert "[my alias](https://example.com/target/)" in result
+
     def test_md_link_substitutes_zettel_title(self) -> None:
         page, config = _make_context()
         f = _make_file("note.md", "note/")

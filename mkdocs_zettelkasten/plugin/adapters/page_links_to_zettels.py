@@ -37,7 +37,7 @@ def adapt_page_links_to_zettels(
 
     def process_match(m: Match) -> str:
         url = m.groupdict().get("url", "")
-        title = m.groupdict().get("title", url)
+        title = m.groupdict().get("title") or url
 
         for f in files:
             url_with_suffix = (

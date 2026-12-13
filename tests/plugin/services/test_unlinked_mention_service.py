@@ -301,6 +301,59 @@ class TestUnlinkedMentionDetection:
         )
         assert 1 not in mentions
 
+    def test_fence_whitespace_only_line_does_not_crash(self) -> None:
+        """A fenced block with a whitespace-only line must not break pairing
+        between orig_paragraphs and cleaned_paragraphs (ValueError under
+        zip(..., strict=True)), and mentions after the fence must still be
+        found."""
+        target = _make_zettel_mock(1, title="Epistemology", body="Body.")
+        source = _make_zettel_mock(
+            2,
+            title="Other",
+            body="```\ncode line\n   \n```\nThe study of epistemology continues.",
+        )
+        store = _make_store([target, source])
+
+        mentions = UnlinkedMentionService().find_unlinked_mentions(
+            store, _empty_resolved([target, source])
+        )
+        assert 1 in mentions
+        _, snippet = mentions[1][0]
+        assert "epistemology" in snippet.lower()
+
+    def test_fence_whitespace_only_line_no_other_mention_does_not_raise(self) -> None:
+        """No mention anywhere outside the fence: the loop must exhaust
+        without raising ValueError from the paragraph-count mismatch."""
+        target = _make_zettel_mock(1, title="Epistemology", body="Body.")
+        source = _make_zettel_mock(
+            2,
+            title="Other",
+            body="```\ncode\n   \n```\nSome unrelated text.",
+        )
+        store = _make_store([target, source])
+
+        mentions = UnlinkedMentionService().find_unlinked_mentions(
+            store, _empty_resolved([target, source])
+        )
+        assert 1 not in mentions
+
+    def test_snippet_escapes_html_special_chars_still_passes(self) -> None:
+        """Keep the existing snippet-escaping case passing unmodified."""
+        target = _make_zettel_mock(1, title="Epistemology", body="Body.")
+        source = _make_zettel_mock(
+            2, title="Other", body="If x < y & z > w then epistemology matters."
+        )
+        store = _make_store([target, source])
+
+        mentions = UnlinkedMentionService().find_unlinked_mentions(
+            store, _empty_resolved([target, source])
+        )
+        _, snippet = mentions[1][0]
+        assert "&lt;" in snippet
+        assert "&amp;" in snippet
+        assert "&gt;" in snippet
+        assert "<mark>" in snippet
+
     def test_custom_min_title_length_includes_short(self) -> None:
         """With min_title_len=2, a 2-char title 'AI' should be matched."""
         target = _make_zettel_mock(1, title="AI", body="Body.")
