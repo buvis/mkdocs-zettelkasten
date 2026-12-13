@@ -90,3 +90,5 @@
 {"id":"65400b17","kind":"tess","task":"1","queued_at":1797202260,"prompt_bytes":43154}
 {"id":"65400b17","ended_at":1797202675,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797202675,"phase":"build","prd":"00035-vault-compatibility-fixes-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797202686,"phase":"build","prd":"00035-vault-compatibility-fixes-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797203327,"phase":"review","prd":"00035-vault-compatibility-fixes-v1.md"}
