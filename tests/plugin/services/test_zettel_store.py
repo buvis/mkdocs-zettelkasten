@@ -1,5 +1,7 @@
+import logging
 from pathlib import Path
 
+from mkdocs_zettelkasten.plugin.services import zettel_store as zettel_store_module
 from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 from tests.plugin.conftest import _make_zettel_mock
 
@@ -65,3 +67,33 @@ class TestZettelStore:
         store = ZettelStore([z])
 
         assert store.get_by_partial_path("dir/foo.md") is None
+
+    def test_colliding_filename_tail_logs_warning(self) -> None:
+        low = _make_zettel_mock(7, path=Path("/docs/a/intro.md"))
+        high = _make_zettel_mock(12, path=Path("/docs/b/intro.md"))
+        near_miss = _make_zettel_mock(20, path=Path("/docs/c/intro-two.md"))
+        records: list[logging.LogRecord] = []
+
+        class _Capture(logging.Handler):
+            def emit(self, record: logging.LogRecord) -> None:
+                records.append(record)
+
+        handler = _Capture()
+        store_logger = logging.getLogger(zettel_store_module.logger.name)
+        previous_level = store_logger.level
+        store_logger.addHandler(handler)
+        store_logger.setLevel(logging.WARNING)
+        try:
+            store = ZettelStore([high, near_miss, low])
+        finally:
+            store_logger.setLevel(previous_level)
+            store_logger.removeHandler(handler)
+
+        warnings = [r for r in records if r.levelno == logging.WARNING]
+        assert len(warnings) == 1
+        message = warnings[0].getMessage()
+        assert "'intro'" in message
+        assert "7" in message
+        assert "12" in message
+        assert "intro-two" not in message
+        assert store.get_by_partial_path("intro") is low

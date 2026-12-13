@@ -45,6 +45,14 @@ class ZettelStore:
                 key = parts[i:]
                 if key not in suffix_index:
                     suffix_index[key] = z
+                else:
+                    logger.warning(
+                        "Ambiguous filename tail '%s': zettel %s and zettel %s share it; using zettel %s",
+                        "/".join(key),
+                        suffix_index[key].id,
+                        z.id,
+                        suffix_index[key].id,
+                    )
 
         self._path_index = path_index
         self._id_index = id_index
