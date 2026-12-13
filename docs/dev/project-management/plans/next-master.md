@@ -1,0 +1,13 @@
+# MkDocs Zettelkasten release plan
+>>> - [ ] Finish PRD 00015 in Autopilot and confirm development records are absent from the public site and search.
+- [ ] Run PRD 00020 to report ambiguous links and invalid dependencies.
+- [ ] Run PRD 00030 to test rebuild safety.
+- [ ] Run PRD 00035 to fix real vault build failures.
+- [ ] Run PRD 00036 to use MkDocs page URLs for links and exports.
+- [ ] Run PRD 00040 to correct setup, defaults, and release docs.
+- [ ] Confirm the corrected mkdocs-git-sync image is available by digest from buvis/container-images.
+- [ ] Run attended PRD 00093 Phase 0 to verify the candidate pair against the BIM vault.
+- [ ] Run attended PRD 00094 to release 0.7.0.
+- [ ] Run attended PRD 00093 Phase 1 to pin the verified BIM deployment.
+- [ ] After release, run PRDs 00050, 00055, 00060, and 00070 in order for parser and config work.
+- [ ] Run PRDs 00080, 00090, and 00092 in order for build output and test cleanup.
