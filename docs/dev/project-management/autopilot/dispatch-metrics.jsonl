@@ -71,3 +71,8 @@
 {"id":"32528128","ended_at":1797200089,"elapsed_s":557,"outcome":"ok","detail":null}
 {"id":"68a4db5b","ended_at":1797200089,"elapsed_s":557,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797200128,"phase":"review","prd":"00030-rebuild-safety-regression-tests-v1.md"}
+{"id":"ba625ffd","kind":"pat","task":"3","queued_at":1797200257,"prompt_bytes":5047}
+{"id":"ba625ffd","ended_at":1797200268,"elapsed_s":11,"outcome":"ok","detail":null}
+{"id":"c007bb53","kind":"pat","task":"4","queued_at":1797200356,"prompt_bytes":5804}
+{"id":"c007bb53","ended_at":1797200369,"elapsed_s":13,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797200501,"phase":"review","prd":"00030-rebuild-safety-regression-tests-v1.md"}

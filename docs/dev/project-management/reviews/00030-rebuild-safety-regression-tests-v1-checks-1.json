@@ -4,6 +4,7 @@
     "finding": "Confirm the e2e acceptance gate after rework — run `make test-e2e` and confirm `test_generated_pages_never_written_to_docs_dir` passes.",
     "file": null,
     "command": "make test-e2e",
-    "source": "bob"
+    "source": "bob",
+    "result": {"exit": 0}
   }
 ]
