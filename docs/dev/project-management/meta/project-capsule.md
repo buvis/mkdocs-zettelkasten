@@ -122,6 +122,7 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 
 - [x] 00015-exclude-development-docs-from-site-v1 (1 review cycle)
 - [x] 00020-fail-loud-relationship-resolution-v1 (2 review cycles)
+- [ ] 00030-rebuild-safety-regression-tests-v1 (in progress) — test-only PRD proving two guarantees already believed true: serve-rebuild does not duplicate per-zettel relationship lists, and generated pages never land under `docs/`. Premise: stop and report if either fails on unmodified code; do not fix production code in this PRD.
 - [ ] later backlog PRDs
 
 Observations: PRD 00015 also needed a plugin-level filter that drops
@@ -135,14 +136,18 @@ filter to the demo (hold stub 00095).
 
 ## Related context
 
-No catchup topic. There is no active feature branch or single in-progress PRD.
+Topic: "master Prove rebuild safety with regression tests" (PRD 00030's title; no feature branch — working on master).
+- `docs/dev/project-management/prds/backlog/00055-validate-frontmatter-types-v1.md:56-58` — adjacent backlog PRD, not blocking.
+- `~/.claude` memory `evolution-2026-07.md:10-39` — the roadmap entry that spawned 00030 (ship path: 00010 → 00030 → 00040).
+- No prior session's work on 00030 itself found (hits are the PRD file and roadmap context only).
+Portfolio staleness (`engram status --scope portfolio`): exit 1 — `discovery:mkdocs-zettelkasten` and `decision:mkdocs-zettelkasten` indexes are current for this repo; other repos' memory/transcript tables show scattered stale/dead rows, unrelated to this PRD.
 
 ## GitHub State
 
 Checked 2026-12-13. Zero open issues and PRs. CodeQL, link check and docs green on master. Latest release is v0.6.1
-(2026-02-24), with 376 commits since that tag at the brush baseline.
+(2026-02-24), with 379 commits since that tag.
 Docs, CodeQL and the latest link check succeeded on their latest runs.
-The last recorded link-check failure included redirects from edit links to GitHub login.
+The last recorded link-check failure (run 35851140188, 2026-09-23) was redirects from doc edit links to GitHub login — a lychee false positive on auth-walled edit URLs, not a real broken link.
 
 ## Project Health
 
