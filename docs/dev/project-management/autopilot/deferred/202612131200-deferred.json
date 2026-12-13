@@ -1,0 +1,25 @@
+{
+  "batch_id": "202612131200",
+  "items": [
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\ud83d\udfe0",
+      "file": "mkdocs_zettelkasten/plugin/plugin.py:180",
+      "issue": "The shared on_files hook removes excluded entries from every vault Files collection, so other MkDocs hooks can no longer look them up. The PRD limits the behavior change to the demo. Scope the filter to the demo and add a regression for a separate vault using exclude_docs.",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00015-exclude-development-docs-from-site-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "severity": "\ud83d\udfe1",
+      "file": "mkdocs_zettelkasten/plugin/plugin.py:177",
+      "issue": "Plugin behavior changes for every vault that uses exclude_docs, but the PRD Solution says to leave plugin behavior for other vaults unchanged. The design doc and task contract justify it as a bug fix, since config alone left dev paths in validation.html and the search index. The PRD text itself was never amended. Amend the PRD or record the deviation as a decision.",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00015-exclude-development-docs-from-site-v1.md"
+    }
+  ]
+}

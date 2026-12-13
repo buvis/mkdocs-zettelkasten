@@ -118,8 +118,15 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 
 ## Active Work
 
-- 2026-12-13: autopilot batch 202612131200 started on PRD 00015 (exclude
-  `docs/dev/` from site via `mkdocs.yml`; the single-source nav lists only 6 pages).
+### Batch 202612131200
+
+- [x] 00015-exclude-development-docs-from-site-v1 (1 review cycle)
+- [ ] 00020 and later backlog PRDs
+
+Observations: PRD 00015 also needed a plugin-level filter that drops
+MkDocs-EXCLUDED files at the top of `on_files`; `exclude_docs` alone left dev
+paths in `validation.html` and the search index. Review deferred scoping that
+filter to the demo (hold stub 00095).
 - The [roadmap](../audit-results/roadmap.md) owns order. Vault compatibility
   and route correctness precede the attended release.
 - The local vault spike records synthetic fix directions and aggregate measurements.
