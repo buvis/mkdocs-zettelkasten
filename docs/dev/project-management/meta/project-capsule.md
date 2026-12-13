@@ -118,7 +118,8 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 
 ## Active Work
 
-- `master` matched `origin/master` at the brush baseline. No PRD is in progress.
+- 2026-12-13: autopilot batch 202612131200 started on PRD 00015 (exclude
+  `docs/dev/` from site via `mkdocs.yml`; the single-source nav lists only 6 pages).
 - The [roadmap](../audit-results/roadmap.md) owns order. Vault compatibility
   and route correctness precede the attended release.
 - The local vault spike records synthetic fix directions and aggregate measurements.
@@ -130,7 +131,7 @@ No catchup topic. There is no active feature branch or single in-progress PRD.
 
 ## GitHub State
 
-Checked 2026-12-11. Zero open issues and PRs. Latest release is v0.6.1
+Checked 2026-12-13. Zero open issues and PRs. CodeQL, link check and docs green on master. Latest release is v0.6.1
 (2026-02-24), with 376 commits since that tag at the brush baseline.
 Docs, CodeQL and the latest link check succeeded on their latest runs.
 The last recorded link-check failure included redirects from edit links to GitHub login.

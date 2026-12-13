@@ -1,0 +1,4 @@
+{"kind":"handoff","site":"build","edge":"resume","at":1797177649,"phase":"build","prd":"00015-exclude-development-docs-from-site-v1.md"}
+{"id":"3860de6e","kind":"tess","task":"1","queued_at":1797178071,"prompt_bytes":36790}
+{"id":"3860de6e","ended_at":1797178289,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797178289,"phase":"review","prd":"00015-exclude-development-docs-from-site-v1.md"}
