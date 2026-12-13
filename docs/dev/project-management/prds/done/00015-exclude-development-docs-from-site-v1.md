@@ -15,6 +15,16 @@ navigation still renders those pages and adds them to site search.
 Exclude `/dev/` in the repository's `mkdocs.yml`. Keep source documents tracked
 and leave the plugin's behavior for other vaults unchanged.
 
+### Deviation (recorded 2026-12-13)
+
+Commit 9d26a87 also changed `ZettelkastenPlugin.on_files`, for every vault: the
+plugin hides `exclude_docs` files from its own services. `exclude_docs` alone left
+dev paths in `validation.html` and in the search index. The first version removed
+those files from the shared MkDocs `Files` collection for good. That broke MkDocs
+link validation, which looks excluded files up (`Page` logs a link to an excluded
+file at INFO, and a missing one as a warning). The plugin now removes them only
+while its services run, then puts them back. Hold stub 00095 is closed.
+
 ## Requirements
 
 ### Must have

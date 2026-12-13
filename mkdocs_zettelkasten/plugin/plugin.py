@@ -174,12 +174,18 @@ class ZettelkastenPlugin(BasePlugin):
             return ZoneInfo("UTC")
 
     def on_files(self, files: Files, /, *, config: MkDocsConfig) -> None:
-        # MkDocs keeps exclude_docs matches in Files; drop them so no service sees them.
+        # MkDocs keeps exclude_docs matches in Files, and its link validation looks them
+        # up. Hide them from our services only, then put them back.
         # Exactly EXCLUDED: is_excluded() also matches DRAFT, which serve still shows.
-        for excluded in [f for f in files if f.inclusion is InclusionLevel.EXCLUDED]:
-            files.remove(excluded)
-        self.zettel_service.process_files(files, config)
-        self.tags_service.process_files(files, store=self.zettel_service.store)
+        excluded = [f for f in files if f.inclusion is InclusionLevel.EXCLUDED]
+        for f in excluded:
+            files.remove(f)
+        try:
+            self.zettel_service.process_files(files, config)
+            self.tags_service.process_files(files, store=self.zettel_service.store)
+        finally:
+            for f in excluded:
+                files.append(f)
         link_map = self.zettel_service.link_map
         if link_map is None:
             msg = "link_map not initialized; process_files must run first"

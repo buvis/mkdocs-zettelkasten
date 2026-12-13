@@ -41,10 +41,10 @@ def test_generated_pages_do_not_list_dev_paths(built_site: Path) -> None:
 def test_install_guide_is_rendered_and_searchable(built_site: Path) -> None:
     assert (built_site / ZETTEL_INSTALL / "index.html").is_file()
     locations = [d["location"] for d in _search_docs(built_site)]
-    assert any(loc.startswith(f"{ZETTEL_INSTALL}/") for loc in locations)
+    assert f"{ZETTEL_INSTALL}/" in locations
 
 
 def test_feature_page_is_rendered_and_searchable(built_site: Path) -> None:
     assert (built_site / "features" / FEATURE_PAGE / "index.html").is_file()
     locations = [d["location"] for d in _search_docs(built_site)]
-    assert any(loc.startswith(f"features/{FEATURE_PAGE}/") for loc in locations)
+    assert f"features/{FEATURE_PAGE}/" in locations

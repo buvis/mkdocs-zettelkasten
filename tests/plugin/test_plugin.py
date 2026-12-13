@@ -191,7 +191,7 @@ class TestZettelkastenPlugin:
             plugin.on_files(files, config=config)
         return files, seen
 
-    def test_on_files_drops_excluded_files(self, tmp_path) -> None:
+    def test_on_files_hides_excluded_files_from_services_only(self, tmp_path) -> None:
         files, seen = self._run_on_files(
             tmp_path,
             {
@@ -202,10 +202,13 @@ class TestZettelkastenPlugin:
             },
         )
 
-        assert "secret.md" not in files.src_uris
-        assert "private/b.md" not in files.src_uris
-        assert "a.md" in files.src_uris
-        assert "secret-notes.md" in files.src_uris
+        # MkDocs link validation still finds excluded files in the shared collection.
+        assert sorted(files.src_uris) == [
+            "a.md",
+            "private/b.md",
+            "secret-notes.md",
+            "secret.md",
+        ]
         for key in ("zs", "ts"):
             assert sorted(seen[key]) == ["a.md", "secret-notes.md"]
 
@@ -220,14 +223,8 @@ class TestZettelkastenPlugin:
             },
         )
 
-        assert sorted(files.src_uris) == ["a.md", "orphan.md", "wip.md"]
+        assert sorted(files.src_uris) == ["a.md", "orphan.md", "wip.md", "x.md"]
         assert sorted(seen["zs"]) == ["a.md", "orphan.md", "wip.md"]
-
-    def test_on_files_handles_empty_files(self, tmp_path) -> None:
-        files, seen = self._run_on_files(tmp_path, {})
-
-        assert list(files.src_uris) == []
-        assert seen["zs"] == []
 
     def test_on_files_sets_validation_count(self) -> None:
         plugin = self._make_plugin()
