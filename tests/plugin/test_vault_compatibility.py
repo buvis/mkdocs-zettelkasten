@@ -306,6 +306,42 @@ class TestCollidingNoteOutputFlattening:
         assert "foo.tpl.md" in caplog.text
         assert "foo.tpl.html/child.md" in caplog.text
 
+    def test_colliding_note_preserves_in_memory_content_from_earlier_plugin(
+        self, tmp_path: Path
+    ) -> None:
+        from mkdocs.structure.files import Files
+
+        from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin
+
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        site_dir = tmp_path / "site"
+        config = _build_collision_config(docs_dir, site_dir, tmp_path / "mkdocs.yml")
+
+        (docs_dir / "foo.tpl").write_text(_COLLIDING_ASSET_BODY)
+        asset = File(
+            "foo.tpl",
+            src_dir=str(docs_dir),
+            dest_dir=str(site_dir),
+            use_directory_urls=config.use_directory_urls,
+        )
+        generated_page = File(
+            "foo.tpl.md",
+            src_dir=None,
+            dest_dir=str(site_dir),
+            use_directory_urls=config.use_directory_urls,
+        )
+        generated_page.content_string = "Body supplied in memory, no file on disk.\n"
+        files = Files([asset, generated_page])
+
+        plugin = ZettelkastenPlugin()
+        plugin._resolve_output_collisions(files, config)
+
+        flattened = next(f for f in files if f.src_uri == "foo.tpl.md")
+        assert flattened.dest_uri == "foo.tpl.html"
+        assert flattened.src_dir is None
+        assert flattened.content_string == "Body supplied in memory, no file on disk.\n"
+
     def test_unrelated_note_directory_url_unaffected(self, tmp_path: Path) -> None:
         docs_dir = tmp_path / "docs"
         docs_dir.mkdir()

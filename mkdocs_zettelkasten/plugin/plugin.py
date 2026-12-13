@@ -223,6 +223,25 @@ class ZettelkastenPlugin(BasePlugin):
                 parent = posixpath.dirname(parent)
         return required_dirs
 
+    @staticmethod
+    def _find_occupant(
+        flat_file: File, dest_by_uri: dict[str, File], required_dirs: set[str]
+    ) -> File | None:
+        other = dest_by_uri.get(flat_file.dest_uri)
+        if other is not None:
+            return other
+        if flat_file.dest_uri in required_dirs:
+            ancestor_prefix = flat_file.dest_uri + "/"
+            return next(
+                (
+                    f
+                    for uri, f in dest_by_uri.items()
+                    if uri.startswith(ancestor_prefix)
+                ),
+                None,
+            )
+        return None
+
     def _resolve_output_collisions(self, files: Files, config: MkDocsConfig) -> None:
         """Flatten a colliding documentation page's URL to avoid a directory
         clashing with a same-named static asset's output file."""
@@ -251,18 +270,13 @@ class ZettelkastenPlugin(BasePlugin):
                 use_directory_urls=False,
                 inclusion=page.inclusion,
             )
+            if page.src_dir is None:
+                # A plugin that ran earlier (e.g. a generated page) may have
+                # attached in-memory content with no file on disk; rebuilding
+                # the File above drops it unless we copy it across.
+                flat_file.content_bytes = page.content_bytes
 
-            other = dest_by_uri.get(flat_file.dest_uri)
-            if other is None and flat_file.dest_uri in required_dirs:
-                ancestor_prefix = flat_file.dest_uri + "/"
-                other = next(
-                    (
-                        f
-                        for uri, f in dest_by_uri.items()
-                        if uri.startswith(ancestor_prefix)
-                    ),
-                    None,
-                )
+            other = self._find_occupant(flat_file, dest_by_uri, required_dirs)
             if other is not None:
                 msg = (
                     "Zettelkasten: output collision between "
