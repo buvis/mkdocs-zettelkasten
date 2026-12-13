@@ -46,5 +46,61 @@
     "issue": "A filename tail can contain line breaks or terminal control characters. The warning renders them verbatim, which can split or obscure the diagnostic.",
     "file": "mkdocs_zettelkasten/plugin/services/zettel_store.py:49",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Prior finding D1 (excluded file restored over a generated page with the same `src_uri`) is fixed in code but has no regression test. The diff touches no test function, so reverting the `if f.src_uri not in generated_uris` guard breaks nothing. Add a test beside `test_on_files_hides_excluded_files_from_services_only` that builds `Files` with an excluded `tags.md`, has `tags_service.process_files` append a generated `tags.md`, and asserts `files.src_uris[\"tags.md\"]` is the generated file.",
+    "file": "tests/plugin/test_plugin.py:194",
+    "reason": "rework cap reached (cycle 2 of 2) with this finding unresolved; cap-check found no regression, so it is deferred to batch end rather than reworked"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The `on_files` restore loop drops an excluded source without a log line. A user who excludes `tags.md` and also has the tags feature on gets no hint that the excluded file was shadowed by a generated page. The project fail-loud principle favors one `self.logger.debug` or `info` naming the skipped `src_uri`.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:209",
+    "reason": "rework cap reached with this finding unresolved; deferred to batch end with R1, which touches the same code path"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`generated_uris` copies every URI in `Files` and includes ordinary source files. Check each excluded URI directly against `files.src_uris`.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:207",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Colliding zettels sharing a multi-segment tail (e.g. x/a/intro.md and y/a/intro.md) log one WARNING per shared suffix level (\"intro\" and \"a/intro\"), so one pair can produce several warnings. This matches the spec's \"each time a filename tail is already held\", but it may add noise in the dogfood vault.",
+    "file": "mkdocs_zettelkasten/plugin/services/zettel_store.py:44",
+    "reason": "single-voice; the finding itself states the behavior matches the spec"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The test for the collision warning only checks a single-segment tail (\"intro\"). It does not cover the per-level multi-warning behaviour or a repeat rebuild.",
+    "file": "tests/plugin/services/test_zettel_store.py:71",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The branch history for plugin.py includes unrelated excluded-file restore changes (commits 8a8c74a and a70ea53). They are outside this PRD's scope, but I found no PRD-20 code in them.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:125",
+    "reason": "single-voice; scope observation already settled as cycle-1 R6, no action required"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Both dispatch metrics files record two completions with different durations for each of the same two reviewer IDs, making the recorded duration ambiguous.",
+    "file": "docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl:34",
+    "reason": "single-voice; targets autopilot telemetry files, not this PRD's product code"
   }
 ]
