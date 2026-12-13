@@ -3,6 +3,8 @@ import os
 from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
 
+from mkdocs.structure.files import File, Files, InclusionLevel
+
 from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin
 from mkdocs_zettelkasten.plugin.services.link_resolver import LinkMap
 
@@ -130,6 +132,80 @@ class TestZettelkastenPlugin:
 
         mock_zs.assert_called_once_with(files, config)
         mock_ts.assert_called_once_with(files, store=plugin.zettel_service.store)
+
+    @staticmethod
+    def _make_files(tmp_path, levels: dict[str, InclusionLevel]) -> Files:
+        files = []
+        for name, level in levels.items():
+            f = File(name, str(tmp_path / "src"), str(tmp_path / "dest"), True)
+            f.inclusion = level
+            files.append(f)
+        return Files(files)
+
+    def _run_on_files(self, tmp_path, levels):
+        plugin = self._make_plugin()
+        plugin.zk_config = MagicMock()
+        plugin._active_features = []
+        plugin.zettel_service.link_map = _EMPTY_LINK_MAP
+        files = self._make_files(tmp_path, levels)
+        config = {"extra": {}, "site_dir": "/tmp"}
+        seen: dict[str, list[str]] = {}
+
+        def _capture(key):
+            def _inner(passed, *_a, **_k):
+                assert passed is files
+                seen[key] = list(passed.src_uris)
+
+            return _inner
+
+        with (
+            patch.object(
+                plugin.zettel_service, "process_files", side_effect=_capture("zs")
+            ),
+            patch.object(
+                plugin.tags_service, "process_files", side_effect=_capture("ts")
+            ),
+        ):
+            plugin.on_files(files, config=config)
+        return files, seen
+
+    def test_on_files_drops_excluded_files(self, tmp_path) -> None:
+        files, seen = self._run_on_files(
+            tmp_path,
+            {
+                "a.md": InclusionLevel.INCLUDED,
+                "secret.md": InclusionLevel.EXCLUDED,
+                "secret-notes.md": InclusionLevel.INCLUDED,
+                "private/b.md": InclusionLevel.EXCLUDED,
+            },
+        )
+
+        assert "secret.md" not in files.src_uris
+        assert "private/b.md" not in files.src_uris
+        assert "a.md" in files.src_uris
+        assert "secret-notes.md" in files.src_uris
+        for key in ("zs", "ts"):
+            assert sorted(seen[key]) == ["a.md", "secret-notes.md"]
+
+    def test_on_files_keeps_not_in_nav_files(self, tmp_path) -> None:
+        files, seen = self._run_on_files(
+            tmp_path,
+            {
+                "a.md": InclusionLevel.INCLUDED,
+                "orphan.md": InclusionLevel.NOT_IN_NAV,
+                "wip.md": InclusionLevel.DRAFT,
+                "x.md": InclusionLevel.EXCLUDED,
+            },
+        )
+
+        assert sorted(files.src_uris) == ["a.md", "orphan.md", "wip.md"]
+        assert sorted(seen["zs"]) == ["a.md", "orphan.md", "wip.md"]
+
+    def test_on_files_handles_empty_files(self, tmp_path) -> None:
+        files, seen = self._run_on_files(tmp_path, {})
+
+        assert list(files.src_uris) == []
+        assert seen["zs"] == []
 
     def test_on_files_sets_validation_count(self) -> None:
         plugin = self._make_plugin()

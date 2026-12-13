@@ -17,6 +17,7 @@ import colorlog
 import tzlocal
 from mkdocs.config import config_options
 from mkdocs.plugins import BasePlugin
+from mkdocs.structure.files import InclusionLevel
 
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
 from mkdocs_zettelkasten.plugin.feature import Feature, resolve_features
@@ -173,6 +174,10 @@ class ZettelkastenPlugin(BasePlugin):
             return ZoneInfo("UTC")
 
     def on_files(self, files: Files, /, *, config: MkDocsConfig) -> None:
+        # MkDocs keeps exclude_docs matches in Files; drop them so no service sees them.
+        # Exactly EXCLUDED: is_excluded() also matches DRAFT, which serve still shows.
+        for excluded in [f for f in files if f.inclusion is InclusionLevel.EXCLUDED]:
+            files.remove(excluded)
         self.zettel_service.process_files(files, config)
         self.tags_service.process_files(files, store=self.zettel_service.store)
         link_map = self.zettel_service.link_map
