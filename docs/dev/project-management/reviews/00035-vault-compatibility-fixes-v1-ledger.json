@@ -62,5 +62,77 @@
     "issue": "Six existing hook tests pass in the baseline replay after their config fixtures gained `use_directory_urls`. They cover existing hook behavior. Making them exercise collision resolution would change their purpose, which is outside Task 3.",
     "file": "tests/plugin/test_plugin.py:140",
     "reason": "config-only fixture change to existing behaviour tests; repurposing them to exercise collision resolution is out of Task 3's scope"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The Markdown-link rendering change has no CHANGELOG entry. Rework commit 53730f4 is a `fix(adapters)` commit, and the user-visible effect on `[x](x.md)` links is unrecorded.",
+    "file": "CHANGELOG.md:12",
+    "reason": "single-voice; the CHANGELOG wording depends on how the two-voice R2 regression is resolved, so it is folded into that decision rather than fixed separately"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The old double-collision fixture and the nested-child fixture now cover the same directory-conflict branch. Keep the nested-child fixture for ancestor coverage and the static HTML fixture for the exact-file branch.",
+    "file": "tests/plugin/test_vault_compatibility.py:284",
+    "reason": "single-voice; both branches are covered today, so this is fixture tidiness with no coverage loss"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `content_bytes` copy rebuilds a generated `File` without `generated_by`. For an `abs_src_path`-backed generated file it also reads the file eagerly. This is minor. Copying `generated_by` would keep the file's metadata.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:277",
+    "reason": "single-voice; subsumed by the two-voice R3 content-preservation decision"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The flattened replacement `File` is rebuilt from `src_path`, `src_dir`, `dest_dir` and `inclusion` only. For a page generated in memory (no `src_dir`), only `content_bytes` is copied, so other file attributes such as `generated_by` are dropped. This is only reachable when an earlier plugin generates a colliding page, and no spec scenario requires it.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:266",
+    "reason": "single-voice; subsumed by the R3 content-preservation decision"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The collision check only treats a `dest_uri` that exactly matches a documentation page's directory-URL slug as a collision, and the flat-mode fallback applies only to documentation pages. This matches the \"verified collision class\" limit in the spec. Occupancy of the flat route by an excluded file is not checked, which is correct because excluded files are hidden at that point. I found no defect here.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:245",
+    "reason": "single-voice, and the reviewer states no defect was found"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "I could not verify `make check`, `make test-e2e` and `uv run mkdocs build --strict` myself. The test gate gave no counts, only exit 0.",
+    "file": "N/A",
+    "reason": "single-voice reviewer-tooling note; Carl ran all three commands this cycle and the gate log records 514 passed at exit 0"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The fence escaping test passes against the cycle-1 baseline because that revision already contains the fence fix. This revision adds a preservation check, and changing the established escaping behavior is outside Task 6.",
+    "file": "tests/plugin/services/test_unlinked_mention_service.py:304",
+    "reason": "intentional preservation test; the reviewer himself files it as KNOWN and out of task scope"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The collision happy-path and exact-file tests pass against the cycle-1 baseline. They fill coverage gaps for behavior already present in that revision, and changing the collision behavior to make them fail first is outside Task 7.",
+    "file": "tests/plugin/test_vault_compatibility.py:239",
+    "reason": "intentional coverage-gap tests requested by cycle-1 R1; the reviewer files them as KNOWN and out of task scope"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The dispatch log records two completion times for each of the same Bob and Carl dispatch IDs. Correcting duplicate completion records belongs to the Autopilot telemetry workflow, outside this plugin PRD.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:98",
+    "reason": "single-voice and outside this PRD's scope; it concerns autopilot telemetry, not the plugin"
   }
 ]

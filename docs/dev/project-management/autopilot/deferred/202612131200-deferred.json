@@ -40,6 +40,48 @@
       "file": "mkdocs_zettelkasten/plugin/plugin.py:209",
       "reason": "rework cap reached with this finding unresolved",
       "prd": "00020-fail-loud-relationship-resolution-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R2 53730f4; R3 0682661",
+      "op_id": "3d610faa046d",
+      "prd": "00035-vault-compatibility-fixes-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R2: The R2 fix also changes existing Markdown link behavior. `has_explicit_label` now stops title substitution for every Markdown link with a non-empty label, so `[note.md](note.md)` and `[note](note.md)` keep their label instead of being rewritten to the zettel title. The PRD scopes label preservation to wiki aliases and says to keep the current resolution rules. The rework deleted `test_md_link_substitutes_zettel_title` and replaced it with `test_md_link_label_equal_to_target_preserved`, which asserts the opposite. Restrict the fix to WIKI_LINK matches and restore the old test, or record the Markdown change deliberately in the PRD and the CHANGELOG. (mkdocs_zettelkasten/plugin/adapters/page_links_to_zettels.py:50)",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "regression": true,
+      "regression_commit": "53730f4",
+      "cycle": 2,
+      "prd": "00035-vault-compatibility-fixes-v1.md",
+      "op_id": "3d610faa046d-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R3: Collision handling still drops Markdown supplied by an earlier plugin when it sets `content_string` on a disk-backed `File`. The replacement copies content only when `src_dir` is None. Preserve the source content override independently of `src_dir` and add a full-build regression with an earlier plugin overriding a disk-backed note. (mkdocs_zettelkasten/plugin/plugin.py:273)",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "regression": true,
+      "regression_commit": "0682661",
+      "cycle": 2,
+      "prd": "00035-vault-compatibility-fixes-v1.md",
+      "op_id": "3d610faa046d-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R1: The new exact-file collision test asserts `\"foo.tpl.html\" in caplog.text`. The error message already contains the flat destination `at foo.tpl.html`, so the assert passes even if `other.src_uri` were not named. It does not prove both source paths are reported. Assert the full `between foo.tpl.md and foo.tpl.html` phrase. (tests/plugin/test_vault_compatibility.py:317)",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "regression": false,
+      "cycle": 2,
+      "prd": "00035-vault-compatibility-fixes-v1.md",
+      "op_id": "3d610faa046d-dd2"
     }
   ]
 }
