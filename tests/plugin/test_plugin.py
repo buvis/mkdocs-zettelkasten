@@ -3,6 +3,8 @@ import os
 from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
 
+import pytest
+from mkdocs.exceptions import PluginError
 from mkdocs.structure.files import File, Files, InclusionLevel
 
 from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin
@@ -81,6 +83,26 @@ class TestZettelkastenPlugin:
             plugin.on_config(config)
 
         assert plugin.logger.level == logging.WARNING
+
+    def test_on_config_raises_plugin_error_for_missing_dependency(self) -> None:
+        def feature(name: str, depends_on: tuple[str, ...], enabled: bool) -> MagicMock:
+            f = MagicMock()
+            f.name = name
+            f.depends_on = depends_on
+            f.is_enabled.return_value = enabled
+            return f
+
+        plugin = self._make_plugin()
+        plugin._features = [
+            feature("alpha", ("gamma",), True),
+            feature("gamma", (), False),
+        ]
+
+        with pytest.raises(PluginError) as exc_info:
+            plugin.on_config(MagicMock())
+
+        assert "alpha" in str(exc_info.value)
+        assert "gamma" in str(exc_info.value)
 
     def test_on_config_passes_zettel_config(self) -> None:
         plugin = self._make_plugin()
