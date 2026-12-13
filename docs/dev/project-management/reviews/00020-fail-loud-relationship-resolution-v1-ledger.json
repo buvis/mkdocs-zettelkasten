@@ -1,0 +1,50 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The collision test checks ID substrings and the lookup result, so it still passes if the warning reports the wrong winner. Assert the full warning message or its ordered arguments.",
+    "file": "tests/plugin/services/test_zettel_store.py:94",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The id assertions in the warning test are bare substring checks (`\"7\" in message`, `\"12\" in message`). An implementation that swapped the held and new ids, or named the wrong zettel in \"using zettel\", would still pass. Assert the record args or the full message, for example `warnings[0].args[1:] == (7, 12, 7)`.",
+    "file": "tests/plugin/services/test_zettel_store.py:516",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The test looks up the store logger by the name of the logger it already imports. Use `zettel_store_module.logger` directly.",
+    "file": "tests/plugin/services/test_zettel_store.py:82",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The new `try/finally` in `on_files` restores excluded files when `process_files` raises, but no test covers that path. Add one test with a service that raises, then assert `files.src_uris` still holds the excluded entries.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:183",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Scope: the diff range also carries the earlier `exclude_docs` fix. That is the `on_files` hide-then-restore change, the tightened e2e assertions, the third CHANGELOG bullet, the PRD 00015 deviation note, and the removal of hold stub 00095. None of it traces to PRD 00020. It is coherent and documented, so no action is needed beyond keeping it out of the 00020 acceptance scope.",
+    "file": "N/A",
+    "reason": "single-voice; the finding itself states no action is needed"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A filename tail can contain line breaks or terminal control characters. The warning renders them verbatim, which can split or obscure the diagnostic.",
+    "file": "mkdocs_zettelkasten/plugin/services/zettel_store.py:49",
+    "reason": "single-voice"
+  }
+]

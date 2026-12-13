@@ -25,7 +25,9 @@ All edits to existing files; no new files.
 Behavior: while visiting an enabled feature `f`, for each `dep` in `f.depends_on`, if `dep not in by_name` (disabled or not registered) raise
 
 ```python
-PluginError(f"Feature '{f.name}' depends on '{dep}', which is disabled or not registered")
+PluginError(
+    f"Feature '{f.name}' depends on '{dep}', which is disabled or not registered"
+)
 ```
 
 The `if f is not None` guard in `visit` is removed: `visit` is only entered for enabled names, or for deps already checked against `by_name`. Circular dependencies still raise `ValueError("Circular feature dependency: <name>")` unchanged.
@@ -35,7 +37,10 @@ The `if f is not None` guard in `visit` is removed: `visit` is only entered for 
 ```python
 logger.warning(
     "Ambiguous filename tail '%s': zettel %s and zettel %s share it; using zettel %s",
-    "/".join(key), suffix_index[key].id, z.id, suffix_index[key].id,
+    "/".join(key),
+    suffix_index[key].id,
+    z.id,
+    suffix_index[key].id,
 )
 ```
 

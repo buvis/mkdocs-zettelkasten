@@ -1,0 +1,9 @@
+[
+  {
+    "cycle": 1,
+    "finding": "The evidence reports 497 passing checks and clean lint and type checks. It supplies no exit result for the required strict site build.",
+    "file": "docs/dev/project-management/prds/wip/00020-fail-loud-relationship-resolution-v1.md:79",
+    "command": "uv run mkdocs build --strict",
+    "source": "bob"
+  }
+]
