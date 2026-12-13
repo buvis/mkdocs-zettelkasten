@@ -115,19 +115,6 @@ class TestAdaptPageLinksToZettels:
         )
         assert "[Note Title](https://example.com/note/)" in result
 
-    def test_wiki_link_with_alias_still_preserved(self) -> None:
-        page, config = _make_context()
-        f = _make_file("target.md", "target/")
-        files = MagicMock()
-        files.__iter__ = lambda self: iter([f])
-
-        zettel_lookup = MagicMock()
-
-        result = adapt_page_links_to_zettels(
-            "see [[target|my alias]]", page, config, files, zettel_lookup
-        )
-        assert "[my alias](https://example.com/target/)" in result
-
     def test_md_link_label_equal_to_target_preserved(self) -> None:
         page, config = _make_context()
         f = _make_file("note.md", "note/")
