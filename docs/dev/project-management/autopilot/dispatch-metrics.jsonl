@@ -12,3 +12,4 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1797179215,"phase":"build","prd":"00015-exclude-development-docs-from-site-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797179221,"phase":"done","prd":"00015-exclude-development-docs-from-site-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797179267,"phase":"build","prd":"00015-exclude-development-docs-from-site-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797186668,"phase":"build","prd":"00020-fail-loud-relationship-resolution-v1.md"}
