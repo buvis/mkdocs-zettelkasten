@@ -128,7 +128,7 @@ class TestAdaptPageLinksToZettels:
         )
         assert "[my alias](https://example.com/target/)" in result
 
-    def test_md_link_substitutes_zettel_title(self) -> None:
+    def test_md_link_label_equal_to_target_preserved(self) -> None:
         page, config = _make_context()
         f = _make_file("note.md", "note/")
         files = MagicMock()
@@ -141,4 +141,34 @@ class TestAdaptPageLinksToZettels:
         result = adapt_page_links_to_zettels(
             "[note.md](note.md)", page, config, files, zettel_lookup
         )
-        assert "[Zettel Title](https://example.com/note/)" in result
+        assert "[note.md](https://example.com/note/)" in result
+
+    def test_wiki_link_alias_equal_to_target_preserved(self) -> None:
+        page, config = _make_context()
+        f = _make_file("target.md", "target/")
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        target = MagicMock()
+        target.title = "Target Title"
+        zettel_lookup = MagicMock(return_value=target)
+
+        result = adapt_page_links_to_zettels(
+            "see [[target|target]]", page, config, files, zettel_lookup
+        )
+        assert "[target](https://example.com/target/)" in result
+
+    def test_wiki_link_alias_equal_to_target_with_suffix_preserved(self) -> None:
+        page, config = _make_context()
+        f = _make_file("target.md", "target/")
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        target = MagicMock()
+        target.title = "Target Title"
+        zettel_lookup = MagicMock(return_value=target)
+
+        result = adapt_page_links_to_zettels(
+            "see [[target|target.md]]", page, config, files, zettel_lookup
+        )
+        assert "[target.md](https://example.com/target/)" in result

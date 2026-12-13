@@ -37,7 +37,9 @@ def adapt_page_links_to_zettels(
 
     def process_match(m: Match) -> str:
         url = m.groupdict().get("url", "")
-        title = m.groupdict().get("title") or url
+        raw_title = m.groupdict().get("title")
+        has_explicit_label = bool(raw_title)
+        title = raw_title or url
 
         for f in files:
             url_with_suffix = (
@@ -45,9 +47,7 @@ def adapt_page_links_to_zettels(
             )
 
             if url_with_suffix in f.src_path:
-                if f.page and (
-                    title == url_with_suffix or title + file_suffix == url_with_suffix
-                ):
+                if f.page and not has_explicit_label:
                     target_zettel = zettel_lookup(url_with_suffix)
                     title = target_zettel.title if target_zettel else url
                 new_url = config["site_url"] + f.url
