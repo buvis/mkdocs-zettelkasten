@@ -146,9 +146,9 @@ def test_serve_rebuild_does_not_duplicate_backlinks(tmp_path: Path) -> None:
     for field in fields:
         assert any(cycle1[zid][field] for zid in cycle1), f"{field} empty in cycle1"
 
+    assert cycle1.keys() == cycle2.keys()
+
     for zid in cycle1:
-        if zid not in cycle2:
-            continue
         for field in fields:
             assert len(cycle1[zid][field]) == len(cycle2[zid][field])
             assert cycle1[zid][field] == cycle2[zid][field]
