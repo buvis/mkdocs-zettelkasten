@@ -63,3 +63,11 @@
 {"id":"f5052b1b","ended_at":1797199453,"elapsed_s":91,"outcome":"ok","detail":"closed-by: commit 41272a3ed0ac6b815700bd7d9e085f39e86ef7f2"}
 {"id":"2e1156b1","ended_at":1797199453,"elapsed_s":74,"outcome":"ok","detail":"closed-by: commit 41272a3ed0ac6b815700bd7d9e085f39e86ef7f2"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797199453,"phase":"review","prd":"00030-rebuild-safety-regression-tests-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797199477,"phase":"review","prd":"00030-rebuild-safety-regression-tests-v1.md"}
+{"id":"32528128","kind":"bob","task":"review-00030c1","queued_at":1797199532,"prompt_bytes":13441}
+{"id":"68a4db5b","kind":"carl","task":"review-00030c1","queued_at":1797199532,"prompt_bytes":6618}
+{"id":"32528128","ended_at":1797199885,"elapsed_s":353,"outcome":"ok","detail":null}
+{"id":"68a4db5b","ended_at":1797199889,"elapsed_s":357,"outcome":"ok","detail":null}
+{"id":"32528128","ended_at":1797200089,"elapsed_s":557,"outcome":"ok","detail":null}
+{"id":"68a4db5b","ended_at":1797200089,"elapsed_s":557,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797200128,"phase":"review","prd":"00030-rebuild-safety-regression-tests-v1.md"}

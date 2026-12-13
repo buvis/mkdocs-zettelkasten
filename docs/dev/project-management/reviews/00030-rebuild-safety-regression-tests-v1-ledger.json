@@ -1,0 +1,98 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The rebuild test skips missing IDs, so it can pass if cycle 2 loses all five notes. Assert the fixture IDs in both snapshots before comparing relationships.",
+    "file": "tests/plugin/test_rebuild_idempotency.py:149",
+    "reason": "single-voice as its own row; it is the same defect as R2 (2/4), which carries the fix task this cycle, so fixing R2 closes it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Redundant length assertion and loose membership guard can mask dropped zettels across rebuild cycles; replace with direct dict comparison",
+    "file": "tests/plugin/test_rebuild_idempotency.py:149",
+    "reason": "single-voice as its own row; it is the same defect as R2 (2/4), which carries the fix task this cycle, so fixing R2 closes it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "List equality already checks length and order. Remove the separate length assertion and include the note ID and field in the equality assertion's failure message.",
+    "file": "tests/plugin/test_rebuild_idempotency.py:153",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The in-memory config registers an unused plugin instance in MkDocs' process-wide cache. Set `plugins: []` for the direct-hook test and update the design's conflicting cache explanations.",
+    "file": "tests/plugin/test_rebuild_idempotency.py:87",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Per-file loop assertion lacks path context in failure message; replace with list comprehension check",
+    "file": "tests/e2e/test_docs_dir_not_polluted.py:24",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The return value of `plugin.load_config({...})` (errors, warnings) is discarded. An invalid option would be silently ignored. The cycle-1 nonempty assertions catch the practical cases, but an `assert not errors` is cheap.",
+    "file": "tests/plugin/test_rebuild_idempotency.py:130",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`docs_dir` and `site_dir` are interpolated unquoted into the YAML f-string. A tmp path with `:`, `#` or a leading special character would break parsing. Quote the values, for example with `json.dumps`.",
+    "file": "tests/plugin/test_rebuild_idempotency.py:83",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The non-pollution test passes vacuously if `DOCS_DIR` is missing or empty (`rglob` yields nothing), and the assert gives no failure message. Add `assert DOCS_DIR.is_dir()` and a message naming the offending path.",
+    "file": "tests/e2e/test_docs_dir_not_polluted.py:25",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`project-capsule.md` also gets unrelated edits (the \"GitHub State\" commit count and the lychee failure wording). They are outside this PRD's scope but harmless.",
+    "file": "docs/dev/project-management/meta/project-capsule.md:150",
+    "reason": "single-voice; the reviewer itself calls the edits out of scope and harmless, and the capsule is autopilot-maintained state, not PRD work"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The docs-dir test has no positive control showing that the five generated names are produced somewhere (for example under `.build/`). It proves only that the names are absent from `docs/`. That is what the spec asks for, but a build that quietly produced nothing would pass too. The sibling e2e tests likely cover that.",
+    "file": "tests/e2e/test_docs_dir_not_polluted.py:24",
+    "reason": "single-voice; the reviewer states this is exactly what the spec asks for, and a positive control is out of the PRD's stated scope"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "1 touched test(s) pass against the pre-change code: test_generated_pages_never_written_to_docs_dir",
+    "file": "tests/e2e/test_docs_dir_not_polluted.py",
+    "reason": "premise-gated regression test: the PRD's Premise requires this guarantee to already hold on unmodified production code and forbids any production change, so passing against the base commit is the specified outcome, not unpinned behavior"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "1 touched test(s) pass against the pre-change code: test_serve_rebuild_does_not_duplicate_backlinks",
+    "file": "tests/plugin/test_rebuild_idempotency.py",
+    "reason": "premise-gated regression test: the PRD's Premise requires this guarantee to already hold on unmodified production code and forbids any production change, so passing against the base commit is the specified outcome, not unpinned behavior. Alice additionally showed the test DOES fail when cross-cycle state leaks (she patched ZettelParser.parse_files to cache Zettel objects and got an AssertionError), so it is not tautological."
+  }
+]
