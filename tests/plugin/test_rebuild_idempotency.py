@@ -15,13 +15,8 @@ if TYPE_CHECKING:
     from mkdocs.config.defaults import MkDocsConfig
 
 
-def _write_fixture_notes(docs_dir: Path) -> None:
-    """Five notes wired so every covered relation is nonempty after one
-    cycle, each pair chosen so it does not collide with another relation's
-    exclusion rule.
-    """
-    (docs_dir / "1.md").write_text(
-        """---
+_FIXTURE_NOTES = {
+    "1.md": """---
 id: 1
 date: 2024-01-01
 tags: [zettelkasten]
@@ -29,10 +24,8 @@ title: Note A
 ---
 
 See [[2|Note B]] for details. Note D is also relevant here.
-"""
-    )
-    (docs_dir / "2.md").write_text(
-        """---
+""",
+    "2.md": """---
 id: 2
 date: 2024-01-02
 tags: [zettelkasten]
@@ -40,10 +33,8 @@ title: Note B
 ---
 
 Content of note B.
-"""
-    )
-    (docs_dir / "3.md").write_text(
-        """---
+""",
+    "3.md": """---
 id: 3
 date: 2024-01-03
 role: moc
@@ -51,10 +42,8 @@ title: Note C
 ---
 
 Parent referencing [[1|Note A]].
-"""
-    )
-    (docs_dir / "4.md").write_text(
-        """---
+""",
+    "4.md": """---
 id: 4
 date: 2024-01-04
 tags: [zettelkasten]
@@ -62,10 +51,8 @@ title: Note D
 ---
 
 Content of note D.
-"""
-    )
-    (docs_dir / "5.md").write_text(
-        """---
+""",
+    "5.md": """---
 id: 5
 date: 2024-01-05
 sequence: 1
@@ -73,8 +60,17 @@ title: Note E
 ---
 
 Content of note E.
-"""
-    )
+""",
+}
+
+
+def _write_fixture_notes(docs_dir: Path) -> None:
+    """Five notes wired so every covered relation is nonempty after one
+    cycle, each pair chosen so it does not collide with another relation's
+    exclusion rule.
+    """
+    for name, content in _FIXTURE_NOTES.items():
+        (docs_dir / name).write_text(content)
 
 
 def _build_config(docs_dir: Path, site_dir: Path, config_path: Path) -> MkDocsConfig:
