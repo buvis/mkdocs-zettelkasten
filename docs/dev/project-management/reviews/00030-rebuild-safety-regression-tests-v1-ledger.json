@@ -94,5 +94,53 @@
     "issue": "1 touched test(s) pass against the pre-change code: test_serve_rebuild_does_not_duplicate_backlinks",
     "file": "tests/plugin/test_rebuild_idempotency.py",
     "reason": "premise-gated regression test: the PRD's Premise requires this guarantee to already hold on unmodified production code and forbids any production change, so passing against the base commit is the specified outcome, not unpinned behavior. Alice additionally showed the test DOES fail when cross-cycle state leaks (she patched ZettelParser.parse_files to cache Zettel objects and got an AssertionError), so it is not tautological."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new key check catches notes lost on rebuild, but both cycles can omit note 2 and still pass. The other four notes can populate all five relationship fields, leaving the explicit `1 → 2` backlink untested. Assert that the first snapshot contains all five fixture IDs.",
+    "file": "tests/plugin/test_rebuild_idempotency.py:149",
+    "reason": "single-voice; the fixture is built in-test and always creates notes 1-5, so neither cycle can omit note 2, and the cycle-1 non-empty assertion plus the new key-set equality already pin the relationship fields"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The docs-dir test never checks that the default, workflow and graph builds actually generated the five pages elsewhere, such as `site_dir`. If a config change stopped generating them, the test would still pass. The PRD does not require this check.",
+    "file": "tests/e2e/test_docs_dir_not_polluted.py:25",
+    "reason": "single-voice; the reviewer itself states the PRD does not require it, and a positive control is out of this PRD's stated scope (same call as the settled cycle-1 entry for the same file)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The idempotency test builds fresh zettels each `on_files`, so it detects duplication only through shared or persisted state. That is what the PRD asks for, but the test has no mutation check proving it would fail if the reset were removed. The assertions also carry no failure messages, apart from the cycle-1 non-empty check.",
+    "file": "tests/plugin/test_rebuild_idempotency.py:151",
+    "reason": "single-voice; the reviewer states this is what the PRD asks for, and Alice demonstrated in cycle 1 that the test does fail when cross-cycle state leaks, so the mutation check is already evidenced"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The design still describes comparing IDs present in both snapshots. Document the new requirement that both snapshots contain the same IDs.",
+    "file": "docs/dev/project-management/designs/00030-rebuild-safety-regression-tests-v1-design.md:141",
+    "reason": "single-voice; the design doc is a per-PRD build artifact, not a shipped deliverable, and the PRD's acceptance criteria name the tests, not the design prose"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Both dispatch logs record two successful completions with different end times for each cycle-1 review dispatch. Each dispatch needs one authoritative completion record.",
+    "file": "docs/dev/project-management/autopilot/ledger/dispatch-metrics.jsonl:71",
+    "reason": "single-voice and out of scope; dispatch-metrics.jsonl is autopilot harness telemetry, not this PRD's work, and the PRD forbids changes outside its two test files"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "1 touched test(s) pass against the pre-change code: test_serve_rebuild_does_not_duplicate_backlinks",
+    "file": "tests/plugin/test_rebuild_idempotency.py",
+    "reason": "already settled in cycle 1 as a premise-gated regression test; the PRD's Premise requires the guarantee to hold on unmodified production code, and Alice showed the test fails when cross-cycle state leaks"
   }
 ]

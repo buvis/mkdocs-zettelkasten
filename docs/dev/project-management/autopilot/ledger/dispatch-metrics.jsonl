@@ -76,3 +76,11 @@
 {"id":"c007bb53","kind":"pat","task":"4","queued_at":1797200356,"prompt_bytes":5804}
 {"id":"c007bb53","ended_at":1797200369,"elapsed_s":13,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797200501,"phase":"review","prd":"00030-rebuild-safety-regression-tests-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797200585,"phase":"review","prd":"00030-rebuild-safety-regression-tests-v1.md"}
+{"id":"4a87154e","kind":"bob","task":"review-00030-c2","queued_at":1797200641,"prompt_bytes":29303}
+{"id":"54397f44","kind":"carl","task":"review-00030-c2","queued_at":1797200641,"prompt_bytes":22389}
+{"id":"4a87154e","ended_at":1797200919,"elapsed_s":278,"outcome":"ok","detail":null}
+{"id":"54397f44","ended_at":1797200922,"elapsed_s":281,"outcome":"ok","detail":null}
+{"id":"4a87154e","ended_at":1797201025,"elapsed_s":384,"outcome":"ok","detail":null}
+{"id":"54397f44","ended_at":1797201025,"elapsed_s":384,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797201103,"phase":"done","prd":"00030-rebuild-safety-regression-tests-v1.md"}
