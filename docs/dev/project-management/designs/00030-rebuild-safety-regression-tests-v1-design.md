@@ -153,7 +153,13 @@ def test_serve_rebuild_does_not_duplicate_backlinks(tmp_path: Path) -> None:
 ```python
 from pathlib import Path
 
-GENERATED_NAMES = {"tags.md", "outline.md", "validation.md", "workflow.md", "graph.json"}
+GENERATED_NAMES = {
+    "tags.md",
+    "outline.md",
+    "validation.md",
+    "workflow.md",
+    "graph.json",
+}
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
 
 
