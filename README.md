@@ -10,6 +10,20 @@ For more information, head on over to [the documentation](https://buvis.github.i
 pip install mkdocs-zettelkasten
 ```
 
+## Features: default vs opt-in
+
+| Feature | Default | Switch |
+|---------|---------|--------|
+| Zettel cards, tags page, maps of content (MOC) | always on | none |
+| Backlinks, unlinked mentions, sequences, outline page | always on | none |
+| Validation page | on | plugin option `validation_enabled` |
+| Knowledge graph | off | plugin option `graph_enabled` |
+| Hover previews | off | plugin option `preview_enabled` |
+| Link suggestions | off | plugin option `suggestions_enabled` |
+| Workflow dashboard | off | plugin option `workflow_enabled` |
+| In-browser editor | off | plugin option `editor_enabled` |
+| Math rendering | off | theme option `math_support` |
+
 ## Development
 
 ```bash
