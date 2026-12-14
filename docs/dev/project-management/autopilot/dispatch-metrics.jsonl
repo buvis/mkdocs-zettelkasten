@@ -232,3 +232,11 @@
 {"id":"4d0ce1d1","ended_at":1797224076,"elapsed_s":607,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797224118,"phase":"review","prd":"00070-single-config-source-v1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797224651,"phase":"review","prd":"00070-single-config-source-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797224681,"phase":"review","prd":"00070-single-config-source-v1.md"}
+{"id":"b0117660","kind":"bob","task":"review-00070c2","queued_at":1797224725,"prompt_bytes":34593}
+{"id":"19976373","kind":"carl","task":"review-00070c2","queued_at":1797224725,"prompt_bytes":28116}
+{"id":"b0117660","ended_at":1797225003,"elapsed_s":278,"outcome":"ok","detail":null}
+{"id":"19976373","ended_at":1797225006,"elapsed_s":281,"outcome":"ok","detail":null}
+{"id":"b0117660","ended_at":1797225146,"elapsed_s":421,"outcome":"ok","detail":null}
+{"id":"19976373","ended_at":1797225146,"elapsed_s":421,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797225234,"phase":"review","prd":"00070-single-config-source-v1.md"}

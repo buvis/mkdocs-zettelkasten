@@ -110,5 +110,77 @@
     "issue": "`_build_config_scheme` is typed `tuple[tuple[str, typing.Any], ...]`. The design contract uses `config_options.BaseConfigOption`. The file also has both `import typing` and `from typing import TYPE_CHECKING, cast`.",
     "file": "mkdocs_zettelkasten/plugin/plugin.py:49",
     "reason": "merged into R11, which carries the same BaseConfigOption annotation fix and is queued"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new test sets `plugin.config[\"editor_repo\"]` but never asserts it reaches `zk_config`. It also does not assert that `config[\"extra\"]` lacks `transclusion_strip_heading`, and it does not run any hook (`on_page_markdown`, `on_post_build`). It covers only part of the config-to-hook coverage R10 asked for.",
+    "file": "tests/plugin/test_plugin.py:164",
+    "reason": "single-voice; the same coverage gap is raised with two voices nowhere this cycle, and the swept R1 fix rewrites the same test module"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The log level test is weaker than the PRD asks. It rejects one value (\"TRACE\") and accepts one (\"DEBUG\"). The PRD says the validator must accept exactly the existing five choices. The scalar-validator test only feeds each option its dataclass default, not \"its original Python type\" in general.",
+    "file": "tests/plugin/test_config.py:33",
+    "reason": "single-voice; the PRD's acceptance is the surface-parity check, which two reviewers independently verified at 34 options this cycle"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new non-default settings test uses a dict in place of loaded MkDocs config and stops at `on_config`. It sets `editor_repo` without checking the page metadata and leaves the resolved timezone untested after `dataclasses.replace`. Load a representative `mkdocs.yml` with a non-UTC timezone, check the final typed config, and exercise the editor hook.",
+    "file": "tests/plugin/test_plugin.py:164",
+    "reason": "single-voice; a full mkdocs.yml fixture is new test machinery beyond this PRD's behavior-preserving scope"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The validator test still calls `pre_validation` with a bare dict, although its assertions exercise `run_validation` and the option class directly. Remove the unused pre-validation call.",
+    "file": "tests/plugin/test_config.py:36",
+    "reason": "single-voice; a harmless extra call, no behavior or coverage effect"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The CHANGELOG \"Fixed\" entry describes a regression that never shipped. The reorder was introduced and reverted within the same Unreleased work, so no user saw the timezone warning disappear. The entry is misleading as a user-visible fix.",
+    "file": "CHANGELOG.md:16",
+    "reason": "single-voice low; the entry documents the ordering guarantee users rely on, which is accurate even though the regression never reached a release"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "I could not find the surface-record artifacts `site/config-surface-before.txt` and `site/config-surface-after.txt` that Phase 0 requires. They would be untracked build output, so this may be harmless. I confirmed surface identity myself instead, against commit 21b65c1.",
+    "file": "site/",
+    "reason": "single-voice low; already settled in cycle 1 for the same reason - `site/` is gitignored and both reviewers recomputed the 34-option surface and matched it"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`on_config` (plugin.py:109-111) has a comment saying it uses `.items()` to avoid matching the acceptance grep. The code is correct and matches the PRD's \"unpack the option mapping\", but a comment that tells readers how it dodges a verification grep is noise.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:109",
+    "reason": "single-voice low, comment wording only - already settled in cycle 1 for the same reason"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`on_config` no longer writes `config[\"extra\"][\"transclusion_strip_heading\"]`, which the old code did. No template or Python code reads that key, so this fits the PRD's rule that `extra` holds only template-read values. A user template that read `extra.transclusion_strip_heading` would break, which is an unlikely corner.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:137",
+    "reason": "single-voice low, and the reviewer closed it himself: removing the key is exactly what the PRD asks for"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The edited logger example still resolves the timezone before attaching the handler, and the surrounding text says the lost output is expected. The rework restores the opposite order. Update the example and mark the regression analysis as superseded.",
+    "file": "docs/dev/project-management/designs/00070-single-config-source-v1-design.md:65",
+    "reason": "single-voice low; the design doc is a historical record of this PRD's design pass, not a live contract - same reason the cycle-1 design-doc findings were settled"
   }
 ]
