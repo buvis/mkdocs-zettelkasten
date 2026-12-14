@@ -162,3 +162,11 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1797212892,"phase":"build","prd":"00040-fix-docs-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797212905,"phase":"build","prd":"00050-extract-zettel-parser-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797214364,"phase":"review","prd":"00050-extract-zettel-parser-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797214392,"phase":"review","prd":"00050-extract-zettel-parser-v1.md"}
+{"id":"62e661c5","kind":"bob","task":"review-00050-c1","queued_at":1797214452,"prompt_bytes":13634}
+{"id":"3fdad885","kind":"carl","task":"review-00050-c1","queued_at":1797214452,"prompt_bytes":6621}
+{"id":"62e661c5","ended_at":1797214798,"elapsed_s":346,"outcome":"ok","detail":null}
+{"id":"3fdad885","ended_at":1797214801,"elapsed_s":349,"outcome":"ok","detail":null}
+{"id":"62e661c5","ended_at":1797214940,"elapsed_s":488,"outcome":"ok","detail":null}
+{"id":"3fdad885","ended_at":1797214940,"elapsed_s":488,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797215010,"phase":"review","prd":"00050-extract-zettel-parser-v1.md"}
