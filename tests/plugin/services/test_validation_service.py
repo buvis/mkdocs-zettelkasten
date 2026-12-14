@@ -180,6 +180,7 @@ class TestValidationService:
 
         broken = [i for i in vs.get_issues("a.md") if i.check == "broken_sequence"]
         assert len(broken) == 0
+        store.get_by_id.assert_any_call(2)
 
     def test_empty_store_produces_zero_issues(self, tmp_path: Path) -> None:
         store = self._make_store([])
