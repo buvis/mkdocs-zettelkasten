@@ -32,3 +32,12 @@
 - Ivan: wrapped a renamed call in parentheses in `build_meta` because the line went past the length limit after renaming - a format-only change.
 - Ivan (style-gate fix): the per-function line limit is 50 lines (not stated in the task); split `build_meta` to 46 lines via two new private helpers.
 - Ivan (style-gate fix): passing config fields via `**dict` unpacking is equivalent to explicit keyword arguments, since `ZettelMeta` receives the same keyword names and values either way.
+
+## 00080: Extract add-file helper
+### Task 2: Add the build-output helper module and its tests
+- Ivan: typed `ctx`/`config` in `export_json` as `Any` instead of `PipelineContext`/`MkDocsConfig` - could not resolve the exact import without reading `pipeline_context.py`, which was outside his file allowlist for this task; functionally equivalent.
+
+### Task 3: Replace the five copies with the helper and move export_json
+- Ivan: `add_generated_file_to_build` returns the appended File - the contract implies this through `new_file.src_path`, and tests pass.
+- Ivan: no change was needed to `tests/plugin/test_pipeline_context.py` - it has no `export_json` tests and no `url_for` tests, only 6 dataclass-default tests.
+- Ivan: import placement follows isort order (utils after services, `build_output` first among utils) - the contract named the line but not its position.
