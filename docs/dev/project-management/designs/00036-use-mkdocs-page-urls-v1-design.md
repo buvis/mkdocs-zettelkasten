@@ -61,7 +61,9 @@ class PipelineContext:
         """
         if rel_path in self.url_by_rel_path:
             return self.url_by_rel_path[rel_path]
-        logger.warning("No File.url for rel_path %s; falling back to directory-URL guess", rel_path)
+        logger.warning(
+            "No File.url for rel_path %s; falling back to directory-URL guess", rel_path
+        )
         return rel_path.removesuffix(self.config.file_suffix) + "/"
 ```
 
@@ -191,12 +193,22 @@ def adapt_transclusion(
     def _process(text: str) -> str:
         return EMBED_LINK.sub(
             lambda m: _resolve_embed(
-                m, zettel_lookup, files, page, site_url, file_suffix,
-                strip_heading, max_embed_depth, _depth, _embed_stack or frozenset(),
+                m,
+                zettel_lookup,
+                files,
+                page,
+                site_url,
+                file_suffix,
+                strip_heading,
+                max_embed_depth,
+                _depth,
+                _embed_stack or frozenset(),
             ),
             text,
         )
+
     return process_outside_code_blocks(markdown, _process)
+
 
 def _resolve_embed(
     m: Match,
@@ -256,13 +268,36 @@ markdown = _run(
 
 ```python
 # mkdocs_zettelkasten/plugin/services/relationship_materializer.py
-def materialize_backlinks(zettel: Zettel, backlinks: dict[int, list[Zettel]], url_for: Callable[[str], str]) -> None:
+def materialize_backlinks(
+    zettel: Zettel, backlinks: dict[int, list[Zettel]], url_for: Callable[[str], str]
+) -> None:
     ...
-    backlink: LinkRef = {"url": url_for(source.rel_path), "title": source.title, "snippet": snippet}
+    backlink: LinkRef = {
+        "url": url_for(source.rel_path),
+        "title": source.title,
+        "snippet": snippet,
+    }
 
-def materialize_sequences(zettel: Zettel, sequence_children: dict[int, list[int]], store: ZettelStore, url_for: Callable[[str], str]) -> None: ...
-def materialize_unlinked_mentions(zettel: Zettel, unlinked_mentions: dict[int, list[tuple[int, str]]], store: ZettelStore, url_for: Callable[[str], str]) -> None: ...
-def materialize_suggestions(zettel: Zettel, suggestions: dict[int, list[dict]], store: ZettelStore, url_for: Callable[[str], str]) -> None: ...
+
+def materialize_sequences(
+    zettel: Zettel,
+    sequence_children: dict[int, list[int]],
+    store: ZettelStore,
+    url_for: Callable[[str], str],
+) -> None: ...
+def materialize_unlinked_mentions(
+    zettel: Zettel,
+    unlinked_mentions: dict[int, list[tuple[int, str]]],
+    store: ZettelStore,
+    url_for: Callable[[str], str],
+) -> None: ...
+def materialize_suggestions(
+    zettel: Zettel,
+    suggestions: dict[int, list[dict]],
+    store: ZettelStore,
+    url_for: Callable[[str], str],
+) -> None: ...
+
 
 class RelationshipMaterializer:
     @staticmethod
@@ -271,7 +306,9 @@ class RelationshipMaterializer:
         for zettel in store.zettels:
             materialize_backlinks(zettel, ctx.backlinks, ctx.url_for)
             materialize_sequences(zettel, ctx.sequence_children, store, ctx.url_for)
-            materialize_unlinked_mentions(zettel, ctx.unlinked_mentions, store, ctx.url_for)
+            materialize_unlinked_mentions(
+                zettel, ctx.unlinked_mentions, store, ctx.url_for
+            )
             materialize_suggestions(zettel, ctx.suggestions, store, ctx.url_for)
 ```
 
@@ -310,7 +347,13 @@ class GraphExporter:
 ```python
 # mkdocs_zettelkasten/plugin/services/preview_exporter.py
 class PreviewExporter:
-    def export(self, store: ZettelStore, url_for: Callable[[str], str], *, max_excerpt_length: int = 200) -> dict:
+    def export(
+        self,
+        store: ZettelStore,
+        url_for: Callable[[str], str],
+        *,
+        max_excerpt_length: int = 200,
+    ) -> dict:
         ...
         url = url_for(z.rel_path)
 ```
