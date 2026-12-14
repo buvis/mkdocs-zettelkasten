@@ -98,7 +98,7 @@ def _parse(file_objs: list) -> tuple[list, list]:
     files = MagicMock()
     files.__iter__ = lambda self: iter(file_objs)
     with patch(
-        "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+        "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
         return_value=False,
     ):
         return ZettelParser.parse_files(

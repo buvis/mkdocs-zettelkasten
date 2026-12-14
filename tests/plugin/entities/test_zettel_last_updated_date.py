@@ -103,11 +103,11 @@ def test_uses_git_revision_date_when_tracked(tmp_path: Path) -> None:
 
     with (
         patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
             return_value=True,
         ),
         patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.get_revision_date_for_file",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.get_revision_date_for_file",
             return_value=git_date,
         ),
     ):
@@ -122,11 +122,11 @@ def test_falls_back_to_mtime_when_git_returns_none(tmp_path: Path) -> None:
 
     with (
         patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
             return_value=True,
         ),
         patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.get_revision_date_for_file",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.get_revision_date_for_file",
             return_value=None,
         ),
     ):

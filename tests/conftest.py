@@ -27,7 +27,7 @@ def zettel_factory(tmp_path: Path) -> Callable[..., Zettel]:
         with (
             patch.object(Path, "stat", return_value=mock_stat),
             patch(
-                "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+                "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
                 return_value=False,
             ),
         ):

@@ -171,7 +171,7 @@ def _make_zettel(
     with (
         patch.object(Path, "stat", return_value=mock_stat),
         patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
             return_value=False,
         ),
     ):
@@ -225,7 +225,7 @@ class TestZettelInit:
             patch.object(Path, "read_text", side_effect=OSError("disk failure")),
             patch.object(Path, "stat", return_value=Mock(st_mtime=0)),
             patch(
-                "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+                "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
                 return_value=False,
             ),
             pytest.raises(ZettelFormatError, match="read error"),
@@ -264,7 +264,7 @@ class TestTitleFallback:
         with (
             patch.object(Path, "stat", return_value=mock_stat),
             patch(
-                "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+                "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
                 return_value=False,
             ),
         ):

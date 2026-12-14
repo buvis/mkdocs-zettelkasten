@@ -162,7 +162,7 @@ def _build_service(docs_dir: Path, file_map: dict[str, str]):
     svc = ZettelService()
     svc.configure(PERMISSIVE_CONFIG)
     with patch(
-        "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+        "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
         return_value=False,
     ):
         svc.process_files(files, config)

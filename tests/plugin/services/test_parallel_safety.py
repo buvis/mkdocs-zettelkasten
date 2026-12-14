@@ -59,7 +59,7 @@ def _build_service(tmp_path: Path, file_map: dict[str, str]) -> ZettelService:
         ]
     )
     with patch(
-        "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+        "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
         return_value=False,
     ):
         svc.process_files(files, MagicMock(spec=dict))

@@ -30,7 +30,7 @@ class TestZettelParser:
         files.__iter__ = lambda self: iter([f])
 
         with patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
             return_value=False,
         ):
             valid, invalid = ZettelParser.parse_files(
@@ -50,7 +50,7 @@ class TestZettelParser:
         files.__iter__ = lambda self: iter([f])
 
         with patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
             return_value=False,
         ):
             valid, invalid = ZettelParser.parse_files(
@@ -85,7 +85,7 @@ class TestZettelParser:
         files.__iter__ = lambda self: iter([f])
 
         with patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
             return_value=False,
         ):
             valid, invalid = ZettelParser.parse_files(
@@ -122,7 +122,7 @@ class TestZettelParser:
         files.__iter__ = lambda self: iter([f])
 
         with patch(
-            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
             return_value=False,
         ):
             valid, _ = ZettelParser.parse_files(
