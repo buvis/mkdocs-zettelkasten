@@ -145,6 +145,24 @@ class TestAdaptPageLinksToZettels:
         )
         assert "[target](https://example.com/target/)" in result
 
+    def test_no_site_url_percent_encodes_question_mark_in_relative_url(self) -> None:
+        page, config = _make_context(site_url="")
+        page.file.src_uri = "current.md"
+        f = _make_file("notes/a?b.md", "notes/a?b/")
+        f.src_uri = "notes/a?b.md"
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        zettel_lookup = MagicMock()
+
+        result = adapt_page_links_to_zettels(
+            "[my link](notes/a?b)", page, config, files, zettel_lookup
+        )
+
+        url_portion = result.split("](", 1)[1].rstrip(")")
+        assert "%3F" in url_portion
+        assert "?" not in url_portion
+
     def test_wiki_link_alias_equal_to_target_with_suffix_preserved(self) -> None:
         page, config = _make_context()
         f = _make_file("target.md", "target/")
