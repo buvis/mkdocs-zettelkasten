@@ -91,11 +91,20 @@ class TestZettelkastenPlugin:
         plugin.config["timezone"] = "Not/A_Real_Zone"
         config = MagicMock()
 
-        with (
-            patch.object(plugin.tags_service, "configure"),
-            caplog.at_level(logging.ERROR, logger="mkdocs.plugins.zettelkasten"),
-        ):
-            plugin.on_config(config)
+        # `plugin.logger` has propagate=False, so pytest's caplog handler
+        # only reaches it when the logger already existed in
+        # logging.Logger.manager.loggerDict before this test's setup ran
+        # (see _pytest.logging.catching_logs.__enter__). Attach the handler
+        # directly instead of relying on that registration order.
+        plugin.logger.addHandler(caplog.handler)
+        try:
+            with (
+                patch.object(plugin.tags_service, "configure"),
+                caplog.at_level(logging.ERROR, logger="mkdocs.plugins.zettelkasten"),
+            ):
+                plugin.on_config(config)
+        finally:
+            plugin.logger.removeHandler(caplog.handler)
 
         assert any("Invalid timezone" in r.message for r in caplog.records)
 
@@ -150,6 +159,37 @@ class TestZettelkastenPlugin:
 
         mock_tags.assert_called_once_with(
             config, tags_key="tags", file_suffix=".md", role_key="role"
+        )
+
+    def test_on_config_with_non_default_settings_enables_features_and_logs(
+        self, caplog
+    ) -> None:
+        plugin = self._make_plugin()
+        plugin.config["log_level"] = "DEBUG"
+        plugin.config["graph_enabled"] = True
+        plugin.config["editor_enabled"] = True
+        plugin.config["editor_repo"] = "https://example.invalid/repo.git"
+        plugin.config["timezone"] = "UTC"
+        config = {"extra": {}}
+
+        plugin.logger.addHandler(caplog.handler)
+        try:
+            with (
+                patch.object(plugin.tags_service, "configure"),
+                caplog.at_level(logging.INFO, logger="mkdocs.plugins.zettelkasten"),
+            ):
+                plugin.on_config(config)
+        finally:
+            plugin.logger.removeHandler(caplog.handler)
+
+        assert plugin.zk_config.log_level == "DEBUG"
+        assert plugin.zk_config.graph_enabled is True
+        assert any(f.extra_key == "graph_enabled" for f in plugin._active_features)
+        assert config["extra"]["graph_enabled"] is True
+        assert config["extra"]["editor_enabled"] is True
+        assert any(
+            "Configured ZettelkastenPlugin with MkDocs config." in r.message
+            for r in caplog.records
         )
 
     def test_on_files_delegates(self) -> None:
