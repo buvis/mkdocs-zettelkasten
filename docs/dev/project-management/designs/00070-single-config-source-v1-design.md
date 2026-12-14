@@ -65,15 +65,18 @@ changes only its `transclusion_strip_heading` read, not its `ctx.config` reads
     ```python
     def on_config(self, config: MkDocsConfig) -> None:
         tz = self._resolve_timezone()
-        raw = {k: v for k, v in self.config.items() if k in ZettelkastenConfig.__dataclass_fields__ and k != "timezone"}
+        raw = {
+            k: v
+            for k, v in self.config.items()
+            if k in ZettelkastenConfig.__dataclass_fields__ and k != "timezone"
+        }
         self.zk_config = ZettelkastenConfig(
             **raw,
             timezone=tz,
         )
         self.logger.setLevel(self.zk_config.log_level)
         if not any(
-            isinstance(h, logging.StreamHandler)
-            and not isinstance(h, logging.NullHandler)
+            isinstance(h, logging.StreamHandler) and not isinstance(h, logging.NullHandler)
             for h in self.logger.handlers
         ):
             self.logger.addHandler(self._create_logging_handler())
@@ -113,6 +116,7 @@ changes only its `transclusion_strip_heading` read, not its `ctx.config` reads
 
 # Module-level helper (new), used once at class-body evaluation time.
 _LOG_LEVEL_CHOICES = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
 
 def _build_config_scheme() -> tuple[tuple[str, config_options.BaseConfigOption], ...]:
     """Derive the mkdocs config_scheme from ZettelkastenConfig's fields.
@@ -158,6 +162,7 @@ as the expected type, breaking validation silently. The contract is therefore:
 import typing
 
 _HINTS = typing.get_type_hints(ZettelkastenConfig)
+
 
 def _build_config_scheme() -> tuple[tuple[str, config_options.BaseConfigOption], ...]:
     overrides = {...}  # as above
@@ -252,7 +257,7 @@ page.meta["icons"] = {
 
 ```python
 # mkdocs_zettelkasten/plugin/services/page_transformer.py, replacing line 69
-strip_heading=ctx.config.transclusion_strip_heading,
+strip_heading = (ctx.config.transclusion_strip_heading,)
 ```
 
 (`ctx.config` is the `ZettelkastenConfig` already threaded through
@@ -314,6 +319,7 @@ return ZettelMeta(
 ```python
 # tests/plugin/test_config.py
 
+
 def test_config_scheme_names_match_dataclass_fields() -> None:
     scheme_names = {name for name, _ in ZettelkastenPlugin.config_scheme}
     dataclass_names = set(ZettelkastenConfig.__dataclass_fields__)
@@ -321,7 +327,9 @@ def test_config_scheme_names_match_dataclass_fields() -> None:
 
 
 def test_config_scheme_defaults_match_dataclass() -> None:
-    exceptions = {"timezone"}  # dataclass default is ZoneInfo("UTC"); scheme default is ""
+    exceptions = {
+        "timezone"
+    }  # dataclass default is ZoneInfo("UTC"); scheme default is ""
     for name, option in ZettelkastenPlugin.config_scheme:
         if name in exceptions:
             continue
