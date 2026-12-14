@@ -49,14 +49,14 @@ def materialize_backlinks(
             "title": source.info.title,
             "snippet": snippet,
         }
-        zettel.backlinks.append(backlink)
+        zettel.rels.backlinks.append(backlink)
         if source.is_moc:
-            zettel.moc_parents.append(backlink)
+            zettel.rels.moc_parents.append(backlink)
 
-    if zettel.backlinks:
+    if zettel.rels.backlinks:
         logger.debug(
             "Materialized %d backlinks for %s",
-            len(zettel.backlinks),
+            len(zettel.rels.backlinks),
             zettel.info.rel_path,
         )
 
@@ -147,7 +147,7 @@ def materialize_sequences(
     for child_id in sequence_children.get(zettel.id, []):
         child = store.get_by_id(child_id)
         if child:
-            zettel.sequence_children.append(
+            zettel.rels.sequence_children.append(
                 {
                     "url": url_for(child.info.rel_path),
                     "title": child.info.title,
@@ -165,8 +165,8 @@ def materialize_sequences(
         "Sequence for %s: parent=%s, children=%d, depth=%d",
         zettel.info.rel_path,
         zettel.info.sequence_parent_id,
-        len(zettel.sequence_children),
-        len(zettel.sequence_breadcrumb),
+        len(zettel.rels.sequence_children),
+        len(zettel.rels.sequence_breadcrumb),
     )
 
 
@@ -180,7 +180,7 @@ def materialize_unlinked_mentions(
         source = store.get_by_id(src_id)
         if not source:
             continue
-        zettel.unlinked_mentions.append(
+        zettel.rels.unlinked_mentions.append(
             {
                 "url": url_for(source.info.rel_path),
                 "title": source.info.title,
@@ -188,10 +188,10 @@ def materialize_unlinked_mentions(
             }
         )
 
-    if zettel.unlinked_mentions:
+    if zettel.rels.unlinked_mentions:
         logger.debug(
             "Materialized %d unlinked mentions for %s",
-            len(zettel.unlinked_mentions),
+            len(zettel.rels.unlinked_mentions),
             zettel.info.rel_path,
         )
 
@@ -212,12 +212,12 @@ def materialize_suggestions(
             "reason": sugg["reason"],
             "confidence": f"{int(sugg['confidence'] * 100)}%",
         }
-        zettel.suggested_links.append(entry)
+        zettel.rels.suggested_links.append(entry)
 
-    if zettel.suggested_links:
+    if zettel.rels.suggested_links:
         logger.debug(
             "Materialized %d suggestions for %s",
-            len(zettel.suggested_links),
+            len(zettel.rels.suggested_links),
             zettel.info.rel_path,
         )
 
