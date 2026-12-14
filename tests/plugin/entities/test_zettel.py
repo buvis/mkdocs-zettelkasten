@@ -63,16 +63,6 @@ BOM_CONTENT = (
 
 INVALID_YAML = '---\nkey: "unclosed string\n---\nBody\n'
 
-EXTRA_DIVIDER = """---
-id: 20240101120000
-title: Extra divider
-date: 2024-01-01
----
-Body before third divider
----
-Content after third divider
-"""
-
 HR_WITH_LINKS = """---
 id: 20240101120000
 title: HR with links
