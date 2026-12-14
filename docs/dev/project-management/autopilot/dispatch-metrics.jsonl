@@ -208,3 +208,5 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1797218287,"phase":"build","prd":"00055-validate-frontmatter-types-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797218295,"phase":"done","prd":"00055-validate-frontmatter-types-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797218367,"phase":"build","prd":"00055-validate-frontmatter-types-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797218380,"phase":"build","prd":"00060-adopt-composition-delete-facade-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797220416,"phase":"review","prd":"00060-adopt-composition-delete-facade-v1.md"}

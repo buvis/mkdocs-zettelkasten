@@ -128,7 +128,8 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 - [x] 00050-extract-zettel-parser-v1 (1 review cycle) — moved parsing staticmethods from the `Zettel` entity into `services/zettel_parser.py` (`ZettelParser.build_meta` + 12 helpers); entity trimmed to 350 lines, byte-stable site build, deletion ledger updated.
 - [ ] 00035-vault-compatibility-fixes-v1 (parked, `prds/hold/`) — plugin fixes split from old PRD 00091: invalid-zettel-ID recovery, fenced/unaliased wiki-link fixes, static-asset/note output collision fallback. Stalled; awaits attended un-park.
 - [x] 00055-validate-frontmatter-types-v1 (1 review cycle) — frontmatter type validation hardened in `zettel_parser.py`/`tags_service.py`; malformed `tags:` no longer crashes the build. Other raw-`tags_metadata` consumers (`suggestion_service.py`, `graph_exporter.py`) still crash on malformed tags — deferred (hold stub candidate).
-- [ ] 00060-adopt-composition-delete-facade-v1, 00070-single-config-source-v1, 00080-extract-add-file-helper-v1, 00090-type-clean-test-suite-v1, 00092-real-zettel-test-factory-v1 (backlog)
+- [ ] 00060-adopt-composition-delete-facade-v1 (wip, in progress)
+- [ ] 00070-single-config-source-v1, 00080-extract-add-file-helper-v1, 00090-type-clean-test-suite-v1, 00092-real-zettel-test-factory-v1 (backlog)
 
 Observations: PRD 00015 also needed a plugin-level filter that drops
 MkDocs-EXCLUDED files at the top of `on_files`; `exclude_docs` alone left dev
