@@ -118,6 +118,14 @@
       "action": "deferred",
       "reason": "deferred by review-close",
       "prd": "00055-validate-frontmatter-types-v1.md"
+    },
+    {
+      "cycle": 1,
+      "issue": "AGENTS.md invariant 1 still says `[GAP -> 00070]` although the raw reads are now gone. Flip it to `[HOLDS]` when the PRD closes.",
+      "severity": "low",
+      "file": "AGENTS.md:33",
+      "type": "deferred_decision",
+      "prd": "00070-single-config-source-v1.md"
     }
   ]
 }
