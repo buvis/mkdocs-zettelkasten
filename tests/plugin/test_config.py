@@ -34,7 +34,11 @@ def test_each_scheme_validator_accepts_its_dataclass_default() -> None:
     for name, option in ZettelkastenPlugin.config_scheme:
         default = option.default
         option.pre_validation({name: default}, name)
-        option.run_validation(default)
+        assert option.run_validation(default) == default, name
+        if name == "log_level":
+            assert isinstance(option, config_options.Choice)
+        else:
+            assert isinstance(option, config_options.Type)
 
 
 def test_log_level_choice_rejects_invalid_value() -> None:
