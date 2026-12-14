@@ -430,7 +430,7 @@ def relationship_site(
 
 
 def _zettel(ctx: Any, rel: str) -> Any:
-    matches = [z for z in ctx.store.zettels if z.rel_path == rel]
+    matches = [z for z in ctx.store.zettels if z.info.rel_path == rel]
     assert len(matches) == 1, f"zettel {rel} not in store"
     return matches[0]
 
@@ -500,8 +500,8 @@ class TestRelationshipRoutesUseResolvedUrls:
             _expected(ctx, rel, use_directory_urls=udu) for rel in rels
         )
         parent, child, grand = (_zettel(ctx, rel) for rel in rels)
-        assert child.sequence_parent["url"] == foo
-        assert grand.sequence_parent["url"] == child_url
+        assert child.rels.sequence_parent["url"] == foo
+        assert grand.rels.sequence_parent["url"] == child_url
         # Breadcrumbs list every ancestor, root first.
         assert _urls(child.sequence_breadcrumb) == [foo]
         assert _urls(grand.sequence_breadcrumb) == [foo, child_url]
@@ -515,8 +515,8 @@ class TestRelationshipRoutesUseResolvedUrls:
                     owner is parent,
                     [(child_url, owner is child, [(grand_url, owner is grand, [])])],
                 )
-            ], owner.rel_path
-        assert _zettel(ctx, "notes/plain.md").sequence_parent is None
+            ], owner.info.rel_path
+        assert _zettel(ctx, "notes/plain.md").rels.sequence_parent is None
 
     def test_relationship_routes_unlinked_mentions_use_source_page_url(
         self, relationship_site: tuple[Any, Path, bool]
@@ -603,7 +603,7 @@ def relationship_ctx(tmp_path: Path) -> Any:
 
 
 def _fake_routes(ctx: Any, prefix: str) -> dict[str, str]:
-    return {z.rel_path: f"{prefix}/{z.id}.page" for z in ctx.store.zettels}
+    return {z.info.rel_path: f"{prefix}/{z.id}.page" for z in ctx.store.zettels}
 
 
 class TestRelationshipRoutesExportersUseUrlFor:
@@ -617,7 +617,7 @@ class TestRelationshipRoutesExportersUseUrlFor:
             ctx.store, ctx.tags_metadata, ctx.backlinks, routes.__getitem__
         )
         got = {node["id"]: node["url"] for node in data["nodes"]}
-        assert got == {str(z.id): routes[z.rel_path] for z in ctx.store.zettels}
+        assert got == {str(z.id): routes[z.info.rel_path] for z in ctx.store.zettels}
 
     @pytest.mark.parametrize("prefix", ["route-a", "route-b"])
     def test_relationship_routes_preview_exporter_uses_passed_url_for(
@@ -627,7 +627,7 @@ class TestRelationshipRoutesExportersUseUrlFor:
         routes = _fake_routes(ctx, prefix)
         data = PreviewExporter().export(ctx.store, routes.__getitem__)
         got = {zid: entry["url"] for zid, entry in data.items()}
-        assert got == {str(z.id): routes[z.rel_path] for z in ctx.store.zettels}
+        assert got == {str(z.id): routes[z.info.rel_path] for z in ctx.store.zettels}
 
     def test_relationship_routes_exporters_surface_url_for_errors(
         self, relationship_ctx: Any

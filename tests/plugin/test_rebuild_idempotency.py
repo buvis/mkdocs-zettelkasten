@@ -104,7 +104,7 @@ def _run_cycle(
     plugin.on_files(files, config=config)
 
     for zettel in plugin.zettel_service.store.zettels:
-        file_obj = files.get_file_from_path(zettel.rel_path)
+        file_obj = files.get_file_from_path(zettel.info.rel_path)
         page = Page(title=None, file=file_obj, config=config)
         page.read_source(config)
         plugin.on_page_markdown(page.markdown, page=page, config=config, files=files)

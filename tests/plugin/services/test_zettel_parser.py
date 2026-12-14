@@ -97,7 +97,7 @@ class TestZettelParser:
 
         assert len(invalid) == 0
         assert len(valid) == 1
-        snippet = valid[0].link_snippets["20240101000000"]
+        snippet = valid[0].info.link_snippets["20240101000000"]
 
         # Whole-paragraph line is "# Title " + prefix_raw + link + suffix_raw.
         expected_prefix = html.escape("# Title " + prefix_raw)
@@ -199,7 +199,7 @@ class TestMalformedFrontmatter:
 
         assert invalid == []
         assert len(valid) == 1
-        assert valid[0].title == "Alt Title"
+        assert valid[0].info.title == "Alt Title"
 
     def test_malformed_frontmatter_missing_title_falls_back_to_alt_title(
         self, tmp_path: Path
@@ -210,7 +210,7 @@ class TestMalformedFrontmatter:
 
         assert invalid == []
         assert len(valid) == 1
-        assert valid[0].title == "Another Alt"
+        assert valid[0].info.title == "Another Alt"
 
     def test_malformed_frontmatter_nonnumeric_sequence_is_invalid_note(
         self, tmp_path: Path
@@ -237,8 +237,8 @@ class TestMalformedFrontmatter:
         assert invalid == []
         assert len(valid) == 1
         assert valid[0].id == 6
-        assert valid[0].title == "Good Note"
-        assert valid[0].sequence_parent_id == 7
+        assert valid[0].info.title == "Good Note"
+        assert valid[0].info.sequence_parent_id == 7
 
     def test_malformed_frontmatter_infinite_sequence_is_invalid_note(
         self, tmp_path: Path
@@ -299,7 +299,7 @@ class TestMalformedFrontmatter:
 
         assert invalid == []
         assert len(valid) == 1
-        assert valid[0].sequence_parent_id == 1
+        assert valid[0].info.sequence_parent_id == 1
 
 
 class TestParseYaml:

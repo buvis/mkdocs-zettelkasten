@@ -264,7 +264,7 @@ class TestSequenceChain:
     def test_root_has_no_parent(self) -> None:
         root = self.svc.get_zettel_by_id(10)
         assert root is not None
-        assert root.sequence_parent_id is None
+        assert root.info.sequence_parent_id is None
 
 
 # -- Tests: Export chains -----------------------------------------------------
@@ -443,7 +443,7 @@ class TestPageTransformerChain:
         assert isinstance(result_md, str)
         assert page.meta["is_zettel"] is True
         assert page.meta["zettel"].id == 1
-        assert page.meta["zettel"].title == "Alpha Note"
+        assert page.meta["zettel"].info.title == "Alpha Note"
 
     def test_transform_non_zettel_page(self, tmp_path: Path) -> None:
         svc = _build_service(tmp_path, {"1.md": ZETTEL_A})
@@ -511,5 +511,5 @@ class TestPageTransformerChain:
         transformer.transform(ZETTEL_SEQ_CHILD, page, config, files, svc, features, ctx)
 
         zettel = page.meta["zettel"]
-        assert zettel.sequence_parent is not None
+        assert zettel.rels.sequence_parent is not None
         assert len(zettel.sequence_children) > 0

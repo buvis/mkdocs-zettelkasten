@@ -112,7 +112,7 @@ class TestZettelFacade:
     def test_from_parts(self, sample_meta: ZettelMeta) -> None:
         zettel = Zettel.from_parts(sample_meta)
         assert zettel.id == sample_meta.id
-        assert zettel.title == sample_meta.title
+        assert zettel.info.title == sample_meta.title
         assert zettel.backlinks == []
         assert zettel.is_moc is True
 
@@ -128,7 +128,7 @@ class TestZettelFacade:
         with pytest.raises(AttributeError):
             zettel.id = 99  # type: ignore[misc]
         with pytest.raises(AttributeError):
-            zettel.title = "Changed"  # type: ignore[misc]
+            zettel.maturity = "Changed"  # type: ignore[misc]
 
     def test_relationship_properties_writable(self, sample_meta: ZettelMeta) -> None:
         zettel = Zettel.from_parts(sample_meta)
@@ -137,12 +137,12 @@ class TestZettelFacade:
         zettel.backlinks.append({"url": "b/", "title": "B", "snippet": None})
         assert len(zettel.backlinks) == 1
 
-        # Direct assignment
-        zettel.sequence_parent = {"url": "p/", "title": "P"}
-        assert zettel.sequence_parent is not None
+        # Direct assignment via rels
+        zettel.rels.sequence_parent = {"url": "p/", "title": "P"}
+        assert zettel.rels.sequence_parent is not None
 
-        # List reassignment
-        zettel.sequence_children = [{"url": "c/", "title": "C"}]
+        # List reassignment via rels
+        zettel.rels.sequence_children = [{"url": "c/", "title": "C"}]
         assert len(zettel.sequence_children) == 1
 
     def test_hash_and_equality(self, sample_meta: ZettelMeta) -> None:
@@ -174,3 +174,29 @@ class TestZettelFacade:
     ) -> None:
         zettel = Zettel.from_parts(sample_meta)
         assert zettel.meta is sample_meta.meta
+
+    def test_zettel_flat_properties_are_the_template_contract(self) -> None:
+        expected = {
+            "id",
+            "meta",
+            "info",
+            "rels",
+            "is_moc",
+            "note_type",
+            "maturity",
+            "links",
+            "last_update_date",
+            "backlinks",
+            "unlinked_mentions",
+            "suggested_links",
+            "moc_parents",
+            "sequence_breadcrumb",
+            "sequence_children",
+            "sequence_tree",
+        }
+        actual = {
+            name for name in dir(Zettel) if isinstance(getattr(Zettel, name), property)
+        }
+        assert actual == expected
+        for name in expected:
+            assert getattr(Zettel, name).fset is None

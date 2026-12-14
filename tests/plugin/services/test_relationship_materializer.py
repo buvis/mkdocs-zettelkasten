@@ -90,7 +90,7 @@ class TestMaterializeSequences:
         zettel = _make_zettel(1)
         store = ZettelStore([zettel])
         materialize_sequences(zettel, {}, store, _url_for)
-        assert zettel.sequence_parent is None
+        assert zettel.rels.sequence_parent is None
         assert zettel.sequence_children == []
 
     def test_parent_resolved(self) -> None:
@@ -98,9 +98,9 @@ class TestMaterializeSequences:
         child = _make_zettel(2, seq_parent=1)
         store = ZettelStore([parent, child])
         materialize_sequences(child, {}, store, _url_for)
-        assert child.sequence_parent is not None
-        assert child.sequence_parent["title"] == "Parent"
-        assert child.sequence_parent["url"] == "1/"
+        assert child.rels.sequence_parent is not None
+        assert child.rels.sequence_parent["title"] == "Parent"
+        assert child.rels.sequence_parent["url"] == "1/"
 
     def test_children_resolved(self) -> None:
         parent = _make_zettel(1)

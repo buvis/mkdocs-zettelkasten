@@ -122,22 +122,6 @@ class Zettel:
         return self._meta.id
 
     @property
-    def title(self) -> str:
-        return self._meta.title
-
-    @property
-    def path(self) -> Path:
-        return self._meta.path
-
-    @property
-    def rel_path(self) -> str:
-        return self._meta.rel_path
-
-    @property
-    def body(self) -> str:
-        return self._meta.body
-
-    @property
     def last_update_date(self) -> str:
         return self._meta.last_update_date
 
@@ -158,28 +142,12 @@ class Zettel:
         return self._meta.links
 
     @property
-    def link_snippets(self) -> dict[str, str]:
-        return self._meta.link_snippets
-
-    @property
     def note_type(self) -> str | None:
         return self._meta.note_type
 
     @property
     def maturity(self) -> str | None:
         return self._meta.maturity
-
-    @property
-    def source(self) -> str | None:
-        return self._meta.source
-
-    @property
-    def role(self) -> str | None:
-        return self._meta.role
-
-    @property
-    def sequence_parent_id(self) -> int | None:
-        return self._meta.sequence_parent_id
 
     @property
     def is_moc(self) -> bool:
@@ -191,62 +159,26 @@ class Zettel:
     def backlinks(self) -> list[LinkRef]:
         return self._rels.backlinks
 
-    @backlinks.setter
-    def backlinks(self, value: list[LinkRef]) -> None:
-        self._rels.backlinks = value
-
     @property
     def moc_parents(self) -> list[LinkRef]:
         return self._rels.moc_parents
-
-    @moc_parents.setter
-    def moc_parents(self, value: list[LinkRef]) -> None:
-        self._rels.moc_parents = value
 
     @property
     def unlinked_mentions(self) -> list[LinkRef]:
         return self._rels.unlinked_mentions
 
-    @unlinked_mentions.setter
-    def unlinked_mentions(self, value: list[LinkRef]) -> None:
-        self._rels.unlinked_mentions = value
-
     @property
     def suggested_links(self) -> list[SuggestionRef]:
         return self._rels.suggested_links
-
-    @suggested_links.setter
-    def suggested_links(self, value: list[SuggestionRef]) -> None:
-        self._rels.suggested_links = value
-
-    @property
-    def sequence_parent(self) -> SequenceRef | None:
-        return self._rels.sequence_parent
-
-    @sequence_parent.setter
-    def sequence_parent(self, value: SequenceRef | None) -> None:
-        self._rels.sequence_parent = value
 
     @property
     def sequence_children(self) -> list[SequenceRef]:
         return self._rels.sequence_children
 
-    @sequence_children.setter
-    def sequence_children(self, value: list[SequenceRef]) -> None:
-        self._rels.sequence_children = value
-
     @property
     def sequence_breadcrumb(self) -> list[SequenceRef]:
         return self._rels.sequence_breadcrumb
 
-    @sequence_breadcrumb.setter
-    def sequence_breadcrumb(self, value: list[SequenceRef]) -> None:
-        self._rels.sequence_breadcrumb = value
-
     @property
     def sequence_tree(self) -> list[SequenceTreeNode]:
         return self._rels.sequence_tree
-
-    @sequence_tree.setter
-    def sequence_tree(self, value: list[SequenceTreeNode]) -> None:
-        self._rels.sequence_tree = value

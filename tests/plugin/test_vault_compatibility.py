@@ -169,7 +169,7 @@ class TestInvalidZettelRendersAsMarkdown:
 
         valid, invalid = _parse([valid_f, no_id_f, dated_f])
 
-        assert [z.rel_path for z in valid] == ["valid.md"]
+        assert [z.info.rel_path for z in valid] == ["valid.md"]
         assert valid[0].id == 20261104
         assert [f.src_path for f in invalid] == ["no-id.md", "dated-id.md"]
         assert _parse([]) == ([], [])
@@ -197,7 +197,7 @@ class TestInvalidZettelRendersAsMarkdown:
         assert "dated-id.md" in report
 
         plugin = config.plugins["zettelkasten"]
-        zettels = {z.rel_path: z for z in plugin.zettel_service.store.zettels}
+        zettels = {z.info.rel_path: z for z in plugin.zettel_service.store.zettels}
         assert sorted(zettels) == ["linker.md", "mentioner.md", "valid.md"]
         target = zettels["valid.md"]
         assert [r["title"] for r in target.backlinks] == ["Dated Notes Index"]
@@ -235,7 +235,10 @@ class TestInvalidZettelRendersAsMarkdown:
         fallback_f = _make_file("fallback.md", str(docs_dir / "fallback.md"))
         valid, invalid = _parse([valid_f, malformed_f, fallback_f])
 
-        assert [z.rel_path for z in valid] == ["valid-tags.md", "malformed-tags.md"]
+        assert [z.info.rel_path for z in valid] == [
+            "valid-tags.md",
+            "malformed-tags.md",
+        ]
         assert [f.src_path for f in invalid] == ["fallback.md"]
 
         store = ZettelStore(valid)
