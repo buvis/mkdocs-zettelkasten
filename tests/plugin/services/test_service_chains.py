@@ -376,7 +376,8 @@ Content of note Y.
         )
 
         # Perfect tag overlap (Jaccard 1.0) → suggestions in both directions
-        assert 100 in suggestions or 200 in suggestions
+        assert 100 in suggestions
+        assert 200 in suggestions
 
     def test_no_suggestions_between_linked_zettels(self, tmp_path: Path) -> None:
         z_a = """\
