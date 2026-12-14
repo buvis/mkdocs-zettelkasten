@@ -41,3 +41,10 @@
 - Ivan: `add_generated_file_to_build` returns the appended File - the contract implies this through `new_file.src_path`, and tests pass.
 - Ivan: no change was needed to `tests/plugin/test_pipeline_context.py` - it has no `export_json` tests and no `url_for` tests, only 6 dataclass-default tests.
 - Ivan: import placement follows isort order (utils after services, `build_output` first among utils) - the contract named the line but not its position.
+
+## 00090: Type-clean the test suite
+### Task 1: Fix the 19 files with pyright test-type errors
+- Ivan: `test_prev_next_page.py` needed no direct edit - Pattern A (widening `_make_zettel_mock`'s `path` param in `conftest.py`) was confirmed by pyright to clear all of that file's errors on its own, exactly as the design doc stated.
+- Ivan: in `tests/e2e/test_transclusion.py`, the actual pyright error at line 42 was `TARGET_ID in header_link.get_attribute("href")` (not the `page.heading_id` example given literally in the dispatch text) - applied Pattern H's local-variable-then-assert shape to the real error pyright reported, since the dispatch itself said to re-measure and fix whatever pyright reports.
+- Ivan: `tests/plugin/test_page_urls.py` line 428's `relationship_site` fixture (not literally named `relationship_ctx`) is the fixture Pattern G describes by line number; added the optional `assert` there anyway for runtime clarity, even though not required for pyright.
+- Ivan (style-gate fix): the 50-line-per-function limit is the project's documented convention (no explicit threshold given in the dispatch); split the 86-line `_make_zettel_mock` into three helpers, keeping its public signature, parameter order and defaults unchanged since no test or task text asked to change the interface.

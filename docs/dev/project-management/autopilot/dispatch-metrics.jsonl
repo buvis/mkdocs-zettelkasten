@@ -273,3 +273,15 @@
 {"id":"03682b92","ended_at":1797228672,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797228672,"phase":"done","prd":"00080-extract-add-file-helper-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797228747,"phase":"build","prd":"00080-extract-add-file-helper-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797228774,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}
+{"id":"af6b1b3c","kind":"ivan","task":"1","queued_at":1797230473,"prompt_bytes":11245}
+{"id":"7c99cefd","kind":"ivan","task":"1","queued_at":1797230689,"prompt_bytes":29363}
+{"id":"a36ffe8c","kind":"deslop","task":"1","queued_at":1797231297,"prompt_bytes":8299}
+{"id":"a36ffe8c","ended_at":1797231337,"elapsed_s":40,"outcome":"ok","detail":null}
+{"id":"f0d40295","kind":"ivan","task":"1","queued_at":1797231379,"prompt_bytes":9361}
+{"id":"9878a8b2","kind":"pat","task":"1","queued_at":1797231633,"prompt_bytes":66645}
+{"id":"9878a8b2","ended_at":1797231720,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"af6b1b3c","ended_at":1797231720,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"7c99cefd","ended_at":1797231720,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"f0d40295","ended_at":1797231720,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797231720,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}
