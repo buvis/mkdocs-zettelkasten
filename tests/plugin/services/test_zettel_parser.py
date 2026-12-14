@@ -1,10 +1,13 @@
 import html
+import logging
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
 from mkdocs.structure.files import File
 
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
+from mkdocs_zettelkasten.plugin.entities.zettel import ZettelFormatError
 from mkdocs_zettelkasten.plugin.services.zettel_parser import ZettelParser
 
 VALID_CONTENT = "---\nid: 1\ndate: 2024-01-01\n---\n# Title\nBody\n"
@@ -256,3 +259,21 @@ class TestMalformedFrontmatter:
 
         assert valid == []
         assert [f.src_path for f in invalid] == ["impossible-date.md"]
+
+
+class TestParseYaml:
+    def test_non_dict_header_raises_invalid_yaml_structure(self) -> None:
+        with pytest.raises(ZettelFormatError, match="Invalid YAML structure"):
+            ZettelParser.parse_yaml("- just\n- a\n- list\n", Path("note.md"))
+
+    def test_non_dict_header_logs_once(self, caplog: pytest.LogCaptureFixture) -> None:
+        with caplog.at_level(logging.DEBUG), pytest.raises(ZettelFormatError):
+            ZettelParser.parse_yaml("- just\n- a\n- list\n", Path("note.md"))
+
+        error_records = [r for r in caplog.records if r.levelno >= logging.ERROR]
+        assert len(error_records) == 1
+        assert error_records[0].levelname == "ERROR"
+
+    def test_impossible_date_raises_invalid_yaml(self) -> None:
+        with pytest.raises(ZettelFormatError, match="Invalid YAML in"):
+            ZettelParser.parse_yaml("date: 2024-02-30\n", Path("note.md"))

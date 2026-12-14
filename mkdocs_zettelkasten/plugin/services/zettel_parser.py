@@ -149,20 +149,20 @@ class ZettelParser:
     def parse_yaml(header: str, path: Path) -> dict:
         try:
             meta = yaml.safe_load(header) or {}
-
-            if not isinstance(meta, dict):
-                logger.error("Invalid YAML structure in %s: not a dictionary", path)
-                msg = "Invalid YAML structure"
-                raise ZettelFormatError(msg)
-
-            logger.debug("Found metadata keys: %s", list(meta.keys()))
-
         except (yaml.YAMLError, AttributeError, ValueError) as err:
+            # ValueError: PyYAML raises it when constructing an invalid
+            # timestamp (e.g. an impossible calendar date) from a scalar.
             logger.exception("Failed to parse YAML in %s", path)
             msg = f"Invalid YAML in {path}"
             raise ZettelFormatError(msg) from err
-        else:
-            return meta
+
+        if not isinstance(meta, dict):
+            logger.error("Invalid YAML structure in %s: not a dictionary", path)
+            msg = "Invalid YAML structure"
+            raise ZettelFormatError(msg)
+
+        logger.debug("Found metadata keys: %s", list(meta.keys()))
+        return meta
 
     @staticmethod
     def find_alt_title(body: list[str]) -> str:
