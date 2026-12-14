@@ -1,6 +1,6 @@
 # Project Capsule: mkdocs-zettelkasten
 
-Generated: 2026-12-11
+Generated: 2026-12-14
 
 ## Purpose
 
@@ -130,7 +130,8 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 - [x] 00055-validate-frontmatter-types-v1 (1 review cycle) — frontmatter type validation hardened in `zettel_parser.py`/`tags_service.py`; malformed `tags:` no longer crashes the build. Other raw-`tags_metadata` consumers (`suggestion_service.py`, `graph_exporter.py`) still crash on malformed tags — deferred (hold stub candidate).
 - [x] 00060-adopt-composition-delete-facade-v1 (1 review cycle) — `zettel.info`/`zettel.rels` now expose the real dataclasses; the ~125-line flat passthrough is deleted, leaving the 16-property template contract (invariant 8 in AGENTS.md) as the only flat surface; byte-stable rendered output confirmed.
 - [x] 00070-single-config-source-v1 (2 review cycles) — `zk_config` is the single source of truth for plugin options; raw `config["extra"]` reads for `transclusion_strip_heading` removed, timezone-warning logging order preserved across the reorder (AGENTS.md invariant 1 → [HOLDS], deferred as a doc follow-up).
-- [ ] 00080-extract-add-file-helper-v1, 00090-type-clean-test-suite-v1, 00092-real-zettel-test-factory-v1 (backlog)
+- [ ] 00080-extract-add-file-helper-v1 (in progress, build gate) — consolidate the five near-identical "materialize a generated file and register it with mkdocs" copies into one `plugin/utils/build_output.py` helper; `pipeline_context.py` to lose all file I/O; `default_model: opus` for cross-file equivalence.
+- [ ] 00090-type-clean-test-suite-v1, 00092-real-zettel-test-factory-v1 (backlog)
 
 Observations: PRD 00015 also needed a plugin-level filter that drops
 MkDocs-EXCLUDED files at the top of `on_files`; `exclude_docs` alone left dev
@@ -143,17 +144,16 @@ filter to the demo (hold stub 00095).
 
 ## Related context
 
-Topic: "master Prove rebuild safety with regression tests" (PRD 00030's title; no feature branch — working on master).
-- `docs/dev/project-management/prds/backlog/00055-validate-frontmatter-types-v1.md:56-58` — adjacent backlog PRD, not blocking.
-- `~/.claude` memory `evolution-2026-07.md:10-39` — the roadmap entry that spawned 00030 (ship path: 00010 → 00030 → 00040).
-- No prior session's work on 00030 itself found (hits are the PRD file and roadmap context only).
+Topic: "master Extract the add-file-to-build helper" (PRD 00080's title; no feature branch — working on master).
+- `mkdocs_zettelkasten/plugin/services/outline_service.py:56-69` and `workflow_service.py:86-100` — two of the five `add_to_build` copies the PRD names directly.
+- `tests/plugin/services/test_outline_service.py:64-88` — existing `TestAddToBuild` coverage to mirror in the new helper's tests.
+- No prior-session work on 00080 itself found (hits are the PRD file, a same-topic line in another repo's transcript, and the call sites it targets).
 Portfolio staleness (`engram status --scope portfolio`): exit 1 — `discovery:mkdocs-zettelkasten` and `decision:mkdocs-zettelkasten` indexes are current for this repo; other repos' memory/transcript tables show scattered stale/dead rows, unrelated to this PRD.
 
 ## GitHub State
 
-Checked 2026-12-13. Zero open issues and PRs. CodeQL, link check and docs green on master. Latest release is v0.6.1
-(2026-02-24), with 379 commits since that tag.
-Docs, CodeQL and the latest link check succeeded on their latest runs.
+Checked 2026-12-14. Zero open issues. One open PR (#207, Renovate: `pymdown-extensions` `>=10,<14` → `>=14,<15`), carrying a Renovate artifact-update-problem comment and the only failing check on master-targeting branches (`PR check` on that branch); not blocking 00080. CodeQL, Dependency Graph and docs green on master. Latest release is v0.6.1
+(2026-02-24), with 380 commits since that tag.
 The last recorded link-check failure (run 35851140188, 2026-09-23) was redirects from doc edit links to GitHub login — a lychee false positive on auth-walled edit URLs, not a real broken link.
 
 ## Project Health

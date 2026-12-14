@@ -242,3 +242,21 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797225234,"phase":"review","prd":"00070-single-config-source-v1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797225491,"phase":"done","prd":"00070-single-config-source-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797225577,"phase":"build","prd":"00070-single-config-source-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797225594,"phase":"build","prd":"00080-extract-add-file-helper-v1.md"}
+{"id":"762e24b9","kind":"tess","task":"2","queued_at":1797226560,"prompt_bytes":20972}
+{"id":"fcbd0677","kind":"devon","task":"2","queued_at":1797226760,"prompt_bytes":2123}
+{"id":"fcbd0677","ended_at":1797226836,"elapsed_s":76,"outcome":"ok","detail":null}
+{"id":"40ed49b4","kind":"ivan","task":"2","queued_at":1797226910,"prompt_bytes":16293}
+{"id":"c0acc837","kind":"pat","task":"2","queued_at":1797227054,"prompt_bytes":14408}
+{"id":"999cb7a9","kind":"devon","task":"2","queued_at":1797227073,"prompt_bytes":14408}
+{"id":"999cb7a9","ended_at":1797227076,"elapsed_s":3,"outcome":"error","detail":null}
+{"id":"35763ac0","kind":"ivan","task":"3","queued_at":1797227363,"prompt_bytes":14033}
+{"id":"a84530fa","kind":"pat","task":"3","queued_at":1797227567,"prompt_bytes":14718}
+{"id":"a87923f8","kind":"pat","task":"3","queued_at":1797227587,"prompt_bytes":14718}
+{"id":"a87923f8","ended_at":1797227590,"elapsed_s":3,"outcome":"error","detail":null}
+{"id":"40ed49b4","ended_at":1797227824,"elapsed_s":115,"outcome":"ok","detail":"closed-by: commit 42c119444e852779550df321f2960671a2296595"}
+{"id":"c0acc837","ended_at":1797227824,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"35763ac0","ended_at":1797227824,"elapsed_s":126,"outcome":"ok","detail":"closed-by: commit 2c3d0c4bc908a43aa4cd2e3c3e7e2c4cd982a357"}
+{"id":"762e24b9","ended_at":1797227824,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"a84530fa","ended_at":1797227824,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797227824,"phase":"review","prd":"00080-extract-add-file-helper-v1.md"}
