@@ -9,7 +9,6 @@ import yaml
 
 # module-level: used in function signatures
 from mkdocs.structure.files import File, Files
-from yaml.scanner import ScannerError
 
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
 from mkdocs_zettelkasten.plugin.entities.zettel import (
@@ -83,7 +82,7 @@ class ZettelParser:
             meta, zettel_id, abs_src_path, src_path, cfg
         )
         note_type, maturity, source, role, seq_parent = (
-            ZettelParser.parse_optional_metadata(meta, cfg)
+            ZettelParser.parse_optional_metadata(meta, cfg, abs_src_path)
         )
 
         logger.debug(
@@ -158,7 +157,7 @@ class ZettelParser:
 
             logger.debug("Found metadata keys: %s", list(meta.keys()))
 
-        except (ScannerError, AttributeError) as err:
+        except (yaml.YAMLError, AttributeError) as err:
             logger.exception("Failed to parse YAML in %s", path)
             msg = f"Invalid YAML in {path}"
             raise ZettelFormatError(msg) from err
@@ -267,8 +266,14 @@ class ZettelParser:
             msg = f"ID {raw_id!r} does not match format {cfg.id_format}"
             raise ZettelFormatError(msg)
 
-        if meta.get("title"):
-            title = meta["title"]
+        raw_title = meta.get("title")
+        if raw_title is not None and not isinstance(raw_title, str):
+            logger.error("Title %r is not a string in %s", raw_title, path)
+            msg = f"Title {raw_title!r} is not a string"
+            raise ZettelFormatError(msg)
+
+        if raw_title:
+            title = raw_title
         elif alt_title:
             title = alt_title
         else:
@@ -280,6 +285,7 @@ class ZettelParser:
     def parse_optional_metadata(
         meta: dict,
         cfg: ZettelkastenConfig,
+        path: Path,
     ) -> tuple[str | None, str | None, str | None, str | None, int | None]:
         raw_type = meta.get(cfg.type_key)
         note_type = str(raw_type) if raw_type is not None else None
@@ -290,7 +296,15 @@ class ZettelParser:
         raw_role = meta.get(cfg.role_key)
         role = str(raw_role) if raw_role is not None else None
         raw_seq = meta.get(cfg.sequence_key)
-        seq_parent = int(raw_seq) if raw_seq is not None else None
+        if raw_seq is None:
+            seq_parent = None
+        else:
+            try:
+                seq_parent = int(raw_seq)
+            except (ValueError, TypeError) as err:
+                logger.error("Sequence %r is not a valid integer in %s", raw_seq, path)
+                msg = f"Sequence {raw_seq!r} is not a valid integer"
+                raise ZettelFormatError(msg) from err
         return note_type, maturity, source, role, seq_parent
 
     @staticmethod

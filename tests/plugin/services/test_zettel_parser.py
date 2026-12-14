@@ -134,3 +134,105 @@ class TestZettelParser:
 
         assert len(valid) == 1
         assert valid[0].id == 99
+
+
+def _parse_one(tmp_path: Path, filename: str, content: str) -> tuple[list, list]:
+    fp = tmp_path / filename
+    fp.write_text(content)
+    f = _make_file(filename, str(fp))
+
+    files = MagicMock()
+    files.__iter__ = lambda self: iter([f])
+
+    with patch(
+        "mkdocs_zettelkasten.plugin.services.zettel_parser.GitUtil.is_tracked",
+        return_value=False,
+    ):
+        return ZettelParser.parse_files(files, zettel_config=PERMISSIVE_CONFIG)
+
+
+class TestMalformedFrontmatter:
+    def test_malformed_frontmatter_invalid_yaml_syntax_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        # "? [a, b]\n: value" is a YAML mapping whose key is a list, which is
+        # unhashable: yaml.safe_load raises yaml.constructor.ConstructorError,
+        # not yaml.scanner.ScannerError, for this header.
+        content = (
+            "---\n? [a, b]\n: value\nid: 1\ndate: 2024-01-01\n---\n# Title\nBody\n"
+        )
+
+        valid, invalid = _parse_one(tmp_path, "bad-yaml.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["bad-yaml.md"]
+
+    def test_malformed_frontmatter_non_string_title_int_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 1\ndate: 2024-01-01\ntitle: 123\n---\n# Alt\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "int-title.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["int-title.md"]
+
+    def test_malformed_frontmatter_non_string_title_list_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 2\ndate: 2024-01-01\ntitle: [a, b]\n---\n# Alt\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "list-title.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["list-title.md"]
+
+    def test_malformed_frontmatter_empty_title_falls_back_to_alt_title(
+        self, tmp_path: Path
+    ) -> None:
+        content = '---\nid: 3\ndate: 2024-01-01\ntitle: ""\n---\n# Alt Title\nBody\n'
+
+        valid, invalid = _parse_one(tmp_path, "empty-title.md", content)
+
+        assert invalid == []
+        assert len(valid) == 1
+        assert valid[0].title == "Alt Title"
+
+    def test_malformed_frontmatter_missing_title_falls_back_to_alt_title(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 4\ndate: 2024-01-01\n---\n# Another Alt\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "no-title.md", content)
+
+        assert invalid == []
+        assert len(valid) == 1
+        assert valid[0].title == "Another Alt"
+
+    def test_malformed_frontmatter_nonnumeric_sequence_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = (
+            "---\nid: 5\ndate: 2024-01-01\nsequence: not-a-number\n---\n# Title\nBody\n"
+        )
+
+        valid, invalid = _parse_one(tmp_path, "bad-sequence.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["bad-sequence.md"]
+
+    def test_malformed_frontmatter_valid_note_parses_unchanged(
+        self, tmp_path: Path
+    ) -> None:
+        content = (
+            "---\nid: 6\ndate: 2024-01-01\ntitle: Good Note\nsequence: 7\n---\n"
+            "# Title\nBody\n"
+        )
+
+        valid, invalid = _parse_one(tmp_path, "good.md", content)
+
+        assert invalid == []
+        assert len(valid) == 1
+        assert valid[0].id == 6
+        assert valid[0].title == "Good Note"
+        assert valid[0].sequence_parent_id == 7
