@@ -68,6 +68,34 @@ class TestZettelParser:
         assert len(valid) == 0
         assert len(invalid) == 0
 
+    def test_snippet_escapes_script_tag(self, tmp_path: Path) -> None:
+        content = (
+            "---\nid: 1\ndate: 2024-01-01\n---\n"
+            "# Title\n"
+            "<script>alert(1)</script> see "
+            "[[20240101000000|some title]] for more.\n"
+        )
+        fp = tmp_path / "xss.md"
+        fp.write_text(content)
+        f = _make_file("xss.md", str(fp))
+
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        with patch(
+            "mkdocs_zettelkasten.plugin.entities.zettel.GitUtil.is_tracked",
+            return_value=False,
+        ):
+            valid, invalid = ZettelParser.parse_files(
+                files, zettel_config=PERMISSIVE_CONFIG
+            )
+
+        assert len(invalid) == 0
+        assert len(valid) == 1
+        snippet = valid[0].link_snippets["20240101000000"]
+        assert "&lt;script&gt;" in snippet
+        assert "<script>" not in snippet
+
     def test_passes_zettel_config(self, tmp_path: Path) -> None:
         content = "---\nzettel_id: 99\ndate: 2024-01-01\n---\n# Title\n"
         fp = tmp_path / "custom.md"
