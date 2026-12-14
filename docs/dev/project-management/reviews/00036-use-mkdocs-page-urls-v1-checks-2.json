@@ -1,0 +1,22 @@
+[
+  {
+    "source": "bob",
+    "finding": "Confirm the remaining release gates on the reviewed revision: the browser suite",
+    "file": "N/A",
+    "command": "make test-e2e",
+    "result": {
+      "exit": 0,
+      "detail": "208 passed, 1 warning in 42.92s (run in review cycle 2 at HEAD 2efa628)"
+    }
+  },
+  {
+    "source": "bob",
+    "finding": "Confirm the remaining release gates on the reviewed revision: the public-site strict build",
+    "file": "N/A",
+    "command": "uv run mkdocs build --strict",
+    "result": {
+      "exit": 0,
+      "detail": "Documentation built in 1.16 seconds, exit 0 (run in review cycle 2 at HEAD 2efa628)"
+    }
+  }
+]

@@ -3,12 +3,20 @@
     "source": "bob",
     "finding": "Confirm the remaining PRD gates: the browser suite named in the PRD success criteria was not part of this cycle's test gate",
     "file": "N/A",
-    "command": "make test-e2e"
+    "command": "make test-e2e",
+    "result": {
+      "exit": 0,
+      "detail": "208 passed, 1 warning in 42.92s (run at HEAD 2efa628 during review cycle 2)"
+    }
   },
   {
     "source": "bob",
     "finding": "Confirm the remaining PRD gates: the public-site strict build named in the PRD success criteria was not part of this cycle's test gate",
     "file": "N/A",
-    "command": "uv run mkdocs build --strict"
+    "command": "uv run mkdocs build --strict",
+    "result": {
+      "exit": 0,
+      "detail": "Documentation built in 1.16 seconds, exit 0 (run at HEAD 2efa628 during review cycle 2)"
+    }
   }
 ]
