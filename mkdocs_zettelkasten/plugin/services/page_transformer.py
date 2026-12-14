@@ -33,7 +33,7 @@ def _run_adapter(name: str, src: str, fn, *args, **kwargs):
         raise
 
 
-def _run_steps_1_to_3(
+def _resolve_zettel_metadata(
     markdown: str,
     page: Page,
     config: MkDocsConfig,
@@ -72,14 +72,14 @@ def _run_steps_1_to_3(
     return markdown, page
 
 
-def _run_steps_4_to_6(
+def _resolve_links_and_navigation(
     markdown: str,
     page: Page,
     config: MkDocsConfig,
     files: Files,
     zettel_service: ZettelService,
     src: str,
-) -> tuple[str, Page]:
+) -> str:
     # Step 4 — requires: transclusions resolved (step 3)
     markdown = _run_adapter(
         "adapt_page_links_to_zettels",
@@ -106,22 +106,7 @@ def _run_steps_4_to_6(
         zettel_service.get_zettels(),
         file_suffix=zettel_service.file_suffix,
     )
-    return processed_md, page
-
-
-def _run_core_adapters(
-    markdown: str,
-    page: Page,
-    config: MkDocsConfig,
-    files: Files,
-    zettel_service: ZettelService,
-    ctx: PipelineContext,
-    src: str,
-) -> tuple[str, Page]:
-    markdown, page = _run_steps_1_to_3(
-        markdown, page, config, files, zettel_service, ctx, src
-    )
-    return _run_steps_4_to_6(markdown, page, config, files, zettel_service, src)
+    return processed_md
 
 
 class PageTransformer:
@@ -153,8 +138,11 @@ class PageTransformer:
         src = page.file.src_path
         logger.debug("Started %s transformations", src)
 
-        processed_md, page = _run_core_adapters(
+        markdown, page = _resolve_zettel_metadata(
             markdown, page, config, files, zettel_service, ctx, src
+        )
+        processed_md = _resolve_links_and_navigation(
+            markdown, page, config, files, zettel_service, src
         )
 
         # Feature adapters
