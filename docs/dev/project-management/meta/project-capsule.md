@@ -125,8 +125,8 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 - [x] 00030-rebuild-safety-regression-tests-v1 (2 review cycles) — test-only PRD proving two guarantees already believed true: serve-rebuild does not duplicate per-zettel relationship lists, and generated pages never land under `docs/`. Both held on unmodified code; no production change.
 - [x] 00036-use-mkdocs-page-urls-v1 (2 review cycles) — resolved note destinations now read `File.url`; covers directory URLs, flat URLs, and an unset `site_url` (PRD 00036 / invariant 7 in AGENTS.md is now [HOLDS]).
 - [x] 00040-fix-docs-v1 (1 review cycle) — docs-only: dropped dead manual-test path reference, added default-vs-opt-in feature table, corrected quick-start/release instructions in README.md and docs/20211122195311.md.
+- [x] 00050-extract-zettel-parser-v1 (1 review cycle) — moved parsing staticmethods from the `Zettel` entity into `services/zettel_parser.py` (`ZettelParser.build_meta` + 12 helpers); entity trimmed to 350 lines, byte-stable site build, deletion ledger updated.
 - [ ] 00035-vault-compatibility-fixes-v1 (parked, `prds/hold/`) — plugin fixes split from old PRD 00091: invalid-zettel-ID recovery, fenced/unaliased wiki-link fixes, static-asset/note output collision fallback. Stalled; awaits attended un-park.
-- [ ] 00050-extract-zettel-parser-v1 (in progress, `prds/wip/`)
 - [ ] 00055-validate-frontmatter-types-v1, 00060-adopt-composition-delete-facade-v1, 00070-single-config-source-v1, 00080-extract-add-file-helper-v1, 00090-type-clean-test-suite-v1, 00092-real-zettel-test-factory-v1 (backlog)
 
 Observations: PRD 00015 also needed a plugin-level filter that drops

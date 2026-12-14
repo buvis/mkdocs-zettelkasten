@@ -93,7 +93,10 @@
       "type": "assumed-ambiguity",
       "question": "Task 3 is a pure refactor with no new behavior - does it need new Tess-authored tests per the standard TDD pipeline?",
       "assumption": "Skipped Tess/red-check for task 3 (treated like a test-only/docs-only/config-only task): the PRDs own acceptance criteria name the existing test suite as the contract (same ids/titles/links/snippets/dates, same assertions, only GitUtil patch targets retarget). Dispatched Ivan directly against that existing suite plus the Phase 0 script-tag test.",
-      "prd": "00050-extract-zettel-parser-v1.md"
+      "prd": "00050-extract-zettel-parser-v1.md",
+      "resolved": {
+        "detail": "assumption acted on during task 3; task completed and reviewed (Pat, cycle 1) with no rework required"
+      }
     }
   ]
 }
