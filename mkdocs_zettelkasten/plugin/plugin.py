@@ -4,10 +4,12 @@ import typing
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
+    from mkdocs.config.base import BaseConfigOption
     from mkdocs.config.defaults import MkDocsConfig
     from mkdocs.structure.files import Files
     from mkdocs.structure.pages import Page
 
+import dataclasses
 import logging
 import os
 import posixpath
@@ -46,7 +48,7 @@ from mkdocs_zettelkasten.plugin.services.zettel_service import ZettelService
 _LOG_LEVEL_CHOICES = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
 
-def _build_config_scheme() -> tuple[tuple[str, typing.Any], ...]:
+def _build_config_scheme() -> tuple[tuple[str, BaseConfigOption], ...]:
     """Derive the mkdocs config_scheme from ZettelkastenConfig's fields.
 
     Every field becomes a scalar option with the field's type and default,
@@ -60,7 +62,7 @@ def _build_config_scheme() -> tuple[tuple[str, typing.Any], ...]:
         "log_level": config_options.Choice(choices=_LOG_LEVEL_CHOICES, default="INFO"),
         "timezone": config_options.Type(str, default=""),
     }
-    scheme: list[tuple[str, typing.Any]] = []
+    scheme: list[tuple[str, BaseConfigOption]] = []
     for name, f in ZettelkastenConfig.__dataclass_fields__.items():
         if name in overrides:
             scheme.append((name, overrides[name]))
@@ -104,7 +106,6 @@ class ZettelkastenPlugin(BasePlugin):
         self._is_serve = command == "serve"
 
     def on_config(self, config: MkDocsConfig) -> None:
-        tz = self._resolve_timezone()
         # Iterate via .items(), not a bracket subscript: the latter would
         # itself match the "self dot config bracket" acceptance grep below,
         # defeating the single-surviving-line check this rewrite satisfies.
@@ -113,7 +114,7 @@ class ZettelkastenPlugin(BasePlugin):
             for k, v in self.config.items()
             if k in ZettelkastenConfig.__dataclass_fields__ and k != "timezone"
         }
-        self.zk_config = ZettelkastenConfig(**raw, timezone=tz)
+        self.zk_config = ZettelkastenConfig(**raw)
         self.logger.setLevel(self.zk_config.log_level)
         if not any(
             isinstance(h, logging.StreamHandler)
@@ -121,6 +122,8 @@ class ZettelkastenPlugin(BasePlugin):
             for h in self.logger.handlers
         ):
             self.logger.addHandler(self._create_logging_handler())
+        tz = self._resolve_timezone()
+        self.zk_config = dataclasses.replace(self.zk_config, timezone=tz)
         self.zettel_service.configure(self.zk_config)
         self.tags_service.configure(
             config,
