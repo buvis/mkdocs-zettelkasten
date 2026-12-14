@@ -23,7 +23,7 @@ def test_no_zettel(page: Page) -> None:
 def test_preserve_existing_h1(page: Page) -> None:
     """Should not modify markdown if H1 already exists."""
     zettel = MagicMock()
-    zettel.title = "Zettel Title"
+    zettel.info.title = "Zettel Title"
 
     markdown = "# Existing Title\nSome content"
     result = adapt_page_title(markdown, page, zettel)
@@ -33,7 +33,7 @@ def test_preserve_existing_h1(page: Page) -> None:
 def test_add_h1_when_missing(page: Page) -> None:
     """Should prepend zettel title if no H1 exists."""
     zettel = MagicMock()
-    zettel.title = "Zettel Title"
+    zettel.info.title = "Zettel Title"
 
     markdown = "Some content"
     expected = "# Zettel Title\nSome content"
@@ -44,7 +44,7 @@ def test_add_h1_when_missing(page: Page) -> None:
 def test_ignore_leading_whitespace_in_h1(page: Page) -> None:
     """Should detect H1 even with leading whitespace."""
     zettel = MagicMock()
-    zettel.title = "Zettel Title"
+    zettel.info.title = "Zettel Title"
 
     markdown = "   # Existing Title\nSome content"
     result = adapt_page_title(markdown, page, zettel)
@@ -54,7 +54,7 @@ def test_ignore_leading_whitespace_in_h1(page: Page) -> None:
 def test_blank_lines_before_content(page: Page) -> None:
     """Should add H1 if first non-blank line is not H1."""
     zettel = MagicMock()
-    zettel.title = "Zettel Title"
+    zettel.info.title = "Zettel Title"
 
     markdown = "\n\nSome content"
     expected = "# Zettel Title\n\n\nSome content"

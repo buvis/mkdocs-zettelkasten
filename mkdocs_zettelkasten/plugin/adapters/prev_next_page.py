@@ -70,7 +70,7 @@ def _handle_special_page(
     file_suffix: str = ".md",
 ) -> tuple[Page | None, Page | None]:
     if page.file.src_path == f"index{file_suffix}" and zettels:
-        first_zettel_file = _find_file_by_path(files, str(zettels[0].path))
+        first_zettel_file = _find_file_by_path(files, str(zettels[0].info.path))
         next_page = (
             first_zettel_file.page
             if isinstance(first_zettel_file, File) and first_zettel_file.page
@@ -109,7 +109,7 @@ def _get_adjacent_zettels(
 
 
 def _resolve_zettel_file(zettel: Zettel | None, files: Files) -> File | str:
-    return _find_file_by_path(files, str(zettel.path)) if zettel else ""
+    return _find_file_by_path(files, str(zettel.info.path)) if zettel else ""
 
 
 def _find_file_by_path(files: Files, path: str) -> File | str:

@@ -23,7 +23,7 @@ def adapt_page_title(markdown: str, page: Page, zettel: Zettel | None) -> str:
 
     logger.debug("Adding H1 with title to %s", page.url)
 
-    return prepend_h1_title(markdown, zettel.title)
+    return prepend_h1_title(markdown, zettel.info.title)
 
 
 def has_h1_title(markdown: str) -> bool:

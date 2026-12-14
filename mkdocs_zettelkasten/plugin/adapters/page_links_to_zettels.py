@@ -39,7 +39,7 @@ def _title_for_match(
 ) -> str:
     if f.page and not has_explicit_label:
         target_zettel = zettel_lookup(url_with_suffix)
-        return target_zettel.title if target_zettel else url
+        return target_zettel.info.title if target_zettel else url
     return title
 
 

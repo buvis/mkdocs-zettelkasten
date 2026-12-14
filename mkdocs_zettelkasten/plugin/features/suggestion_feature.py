@@ -49,8 +49,8 @@ class SuggestionFeature:
                 entries.append(
                     {
                         "target_id": str(s["target_id"]),
-                        "target_title": target.title,
-                        "target_url": ctx.url_for(target.rel_path),
+                        "target_title": target.info.title,
+                        "target_url": ctx.url_for(target.info.rel_path),
                         "reason": s["reason"],
                         "confidence": s["confidence"],
                     }

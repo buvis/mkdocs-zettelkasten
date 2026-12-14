@@ -80,7 +80,7 @@ class TestAdaptPageLinksToZettels:
         files.__iter__ = lambda self: iter([f])
 
         target = MagicMock()
-        target.title = "Target Title"
+        target.info.title = "Target Title"
         zettel_lookup = MagicMock(return_value=target)
 
         result = adapt_page_links_to_zettels(
@@ -107,7 +107,7 @@ class TestAdaptPageLinksToZettels:
         files.__iter__ = lambda self: iter([f])
 
         target = MagicMock()
-        target.title = "Note Title"
+        target.info.title = "Note Title"
         zettel_lookup = MagicMock(return_value=target)
 
         result = adapt_page_links_to_zettels(
@@ -122,7 +122,7 @@ class TestAdaptPageLinksToZettels:
         files.__iter__ = lambda self: iter([f])
 
         target = MagicMock()
-        target.title = "Zettel Title"
+        target.info.title = "Zettel Title"
         zettel_lookup = MagicMock(return_value=target)
 
         result = adapt_page_links_to_zettels(
@@ -137,7 +137,7 @@ class TestAdaptPageLinksToZettels:
         files.__iter__ = lambda self: iter([f])
 
         target = MagicMock()
-        target.title = "Target Title"
+        target.info.title = "Target Title"
         zettel_lookup = MagicMock(return_value=target)
 
         result = adapt_page_links_to_zettels(
@@ -170,7 +170,7 @@ class TestAdaptPageLinksToZettels:
         files.__iter__ = lambda self: iter([f])
 
         target = MagicMock()
-        target.title = "Target Title"
+        target.info.title = "Target Title"
         zettel_lookup = MagicMock(return_value=target)
 
         result = adapt_page_links_to_zettels(

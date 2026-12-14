@@ -166,7 +166,7 @@ def _lookup_embed_zettel(
             None,
             f'\n!!! warning "Embed not found"\n    Could not resolve embed target: `{url}`\n',
         )
-    zettel_key = str(zettel.path)
+    zettel_key = str(zettel.info.path)
     if zettel_key in embed_stack:
         logger.warning("Circular embed detected: %s", url)
         return (
@@ -222,7 +222,7 @@ def _resolve_embed(
     zettel_key = zettel_key_or_warning
 
     body, warning = _extract_embed_body(
-        _body_without_refs(zettel.body), section, url, strip_heading=strip_heading
+        _body_without_refs(zettel.info.body), section, url, strip_heading=strip_heading
     )
     if body is None:
         return warning
@@ -241,6 +241,6 @@ def _resolve_embed(
         strip_heading=strip_heading,
     )
 
-    target_file = next((f for f in files if f.src_path == zettel.rel_path), None)
+    target_file = next((f for f in files if f.src_path == zettel.info.rel_path), None)
     link_url = _embed_href(target_file, url, site_url, page)
-    return _render_embed(link_url, title_override or zettel.title, body)
+    return _render_embed(link_url, title_override or zettel.info.title, body)
