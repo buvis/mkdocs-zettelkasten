@@ -14,6 +14,8 @@ if TYPE_CHECKING:
 
 import logging
 
+from mkdocs.utils import get_relative_url
+
 from mkdocs_zettelkasten.plugin.utils.patterns import (
     MD_LINK,
     WIKI_LINK,
@@ -41,16 +43,32 @@ def adapt_page_links_to_zettels(
         has_explicit_label = bool(raw_title)
         title = raw_title or url
 
+        url_path, _, fragment = url.partition("#")
+        if not url_path:
+            # Pure same-page anchor ([Jump](#section)): no file to resolve, and MkDocs's
+            # own treeprocessor already handles a same-page #fragment href untouched.
+            return f"[{title}]({url})"
+
         for f in files:
             url_with_suffix = (
-                url + file_suffix if not url.endswith(file_suffix) else url
+                url_path + file_suffix
+                if not url_path.endswith(file_suffix)
+                else url_path
             )
 
             if url_with_suffix in f.src_path:
                 if f.page and not has_explicit_label:
                     target_zettel = zettel_lookup(url_with_suffix)
                     title = target_zettel.title if target_zettel else url
-                new_url = config["site_url"] + f.url
+                site_url = config["site_url"]
+                if site_url:
+                    new_url = site_url.rstrip("/") + "/" + f.url
+                else:
+                    # Source-relative link: MkDocs's treeprocessor resolves it to
+                    # the target's final File.url (strict-build safe).
+                    new_url = get_relative_url(f.src_uri, page.file.src_uri)
+                if fragment:
+                    new_url = f"{new_url}#{fragment}"
                 logger.debug(
                     "Transformed link %s to [%s](%s) in %s",
                     m.group(),

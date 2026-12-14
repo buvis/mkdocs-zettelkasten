@@ -1,11 +1,21 @@
 from unittest.mock import MagicMock
 
+from mkdocs.structure.files import File
+
 from mkdocs_zettelkasten.plugin.adapters.transclusion import (
     _body_without_refs,
     _extract_section,
     adapt_transclusion,
 )
 from tests.plugin.conftest import _make_zettel_mock
+
+
+def _files_and_page(*src_paths: str) -> tuple[list[File], MagicMock]:
+    """Real MkDocs Files for the given sources plus a page rendered from index.md."""
+    files = [File(p, "/docs", "/site", use_directory_urls=True) for p in src_paths]
+    page = MagicMock()
+    page.file = File("index.md", "/docs", "/site", use_directory_urls=True)
+    return files, page
 
 
 class TestBodyWithoutRefs:
@@ -52,10 +62,13 @@ class TestAdaptTransclusion:
             0, title="Target", rel_path="target.md", body="\nHello world.\n"
         )
         lookup = MagicMock(return_value=zettel)
+        files, page = _files_and_page("target.md")
 
         result = adapt_transclusion(
             "before\n\n![[111]]\n\nafter",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
         )
@@ -69,21 +82,30 @@ class TestAdaptTransclusion:
             0, title="Target", rel_path="target.md", body="\nContent.\n"
         )
         lookup = MagicMock(return_value=zettel)
+        files, page = _files_and_page("target.md")
 
         result = adapt_transclusion(
-            "![[111]]", lookup, site_url="https://example.com/", file_suffix=".md"
+            "![[111]]",
+            lookup,
+            files,
+            page,
+            site_url="https://example.com/",
+            file_suffix=".md",
         )
-        assert '<a href="https://example.com/111/">Target</a>' in result
+        assert '<a href="https://example.com/target/">Target</a>' in result
 
     def test_alias_overrides_header_text(self) -> None:
         zettel = _make_zettel_mock(
             0, title="Target", rel_path="target.md", body="\nContent.\n"
         )
         lookup = MagicMock(return_value=zettel)
+        files, page = _files_and_page("target.md")
 
         result = adapt_transclusion(
             "![[111|My Alias]]",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
         )
@@ -94,10 +116,13 @@ class TestAdaptTransclusion:
             0, title="T", rel_path="target.md", body="\n# Title\n\nBody.\n"
         )
         lookup = MagicMock(return_value=zettel)
+        files, page = _files_and_page("target.md")
 
         result = adapt_transclusion(
             "![[111]]",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
             strip_heading=True,
@@ -110,10 +135,13 @@ class TestAdaptTransclusion:
             0, title="T", rel_path="target.md", body="\n# Title\n\nBody.\n"
         )
         lookup = MagicMock(return_value=zettel)
+        files, page = _files_and_page("target.md")
 
         result = adapt_transclusion(
             "![[111]]",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
             strip_heading=False,
@@ -122,9 +150,12 @@ class TestAdaptTransclusion:
 
     def test_not_found_renders_warning(self) -> None:
         lookup = MagicMock(return_value=None)
+        files, page = _files_and_page()
         result = adapt_transclusion(
             "![[nonexistent]]",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
         )
@@ -139,10 +170,13 @@ class TestAdaptTransclusion:
             body="\n## Intro\n\nFirst.\n\n## Details\n\nSecond.\n",
         )
         lookup = MagicMock(return_value=zettel)
+        files, page = _files_and_page("target.md")
 
         result = adapt_transclusion(
             "![[111#Intro]]",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
         )
@@ -154,10 +188,13 @@ class TestAdaptTransclusion:
             0, title="T", rel_path="target.md", body="\n## Intro\n\nText.\n"
         )
         lookup = MagicMock(return_value=zettel)
+        files, page = _files_and_page("target.md")
 
         result = adapt_transclusion(
             "![[111#Missing]]",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
         )
@@ -165,9 +202,10 @@ class TestAdaptTransclusion:
 
     def test_skips_embeds_in_code_blocks(self) -> None:
         lookup = MagicMock()
+        files, page = _files_and_page()
         md = "text\n```\n![[111]]\n```\nafter"
         result = adapt_transclusion(
-            md, lookup, site_url="https://example.com/", file_suffix=".md"
+            md, lookup, files, page, site_url="https://example.com/", file_suffix=".md"
         )
         assert "![[111]]" in result
         lookup.assert_not_called()
@@ -175,6 +213,7 @@ class TestAdaptTransclusion:
     def test_circular_embed_renders_warning(self) -> None:
         za = _make_zettel_mock(0, title="A", rel_path="a.md", body="\n![[2]]\n")
         zb = _make_zettel_mock(0, title="B", rel_path="b.md", body="\n![[1]]\n")
+        files, page = _files_and_page("a.md", "b.md")
 
         def lookup(path: str):
             if "1" in path:
@@ -184,7 +223,12 @@ class TestAdaptTransclusion:
             return None
 
         result = adapt_transclusion(
-            "![[1]]", lookup, site_url="https://example.com/", file_suffix=".md"
+            "![[1]]",
+            lookup,
+            files,
+            page,
+            site_url="https://example.com/",
+            file_suffix=".md",
         )
         assert 'warning "Circular embed"' in result
 
@@ -193,6 +237,7 @@ class TestAdaptTransclusion:
         zi = _make_zettel_mock(
             0, title="Inner", rel_path="inner.md", body="\nInner content.\n"
         )
+        files, page = _files_and_page("outer.md", "inner.md")
 
         def lookup(path: str):
             if "1" in path:
@@ -202,7 +247,12 @@ class TestAdaptTransclusion:
             return None
 
         result = adapt_transclusion(
-            "![[1]]", lookup, site_url="https://example.com/", file_suffix=".md"
+            "![[1]]",
+            lookup,
+            files,
+            page,
+            site_url="https://example.com/",
+            file_suffix=".md",
         )
         assert "Inner content." in result
 
@@ -211,6 +261,7 @@ class TestAdaptTransclusion:
         z1 = _make_zettel_mock(0, title="Z1", rel_path="z1.md", body="\n![[2]]\n")
         z2 = _make_zettel_mock(0, title="Z2", rel_path="z2.md", body="\n![[3]]\n")
         z3 = _make_zettel_mock(0, title="Z3", rel_path="z3.md", body="\nLeaf.\n")
+        files, page = _files_and_page("z1.md", "z2.md", "z3.md")
 
         def lookup(path: str):
             if "1" in path:
@@ -224,6 +275,8 @@ class TestAdaptTransclusion:
         result = adapt_transclusion(
             "![[1]]",
             lookup,
+            files,
+            page,
             site_url="https://example.com/",
             file_suffix=".md",
             max_embed_depth=1,
@@ -240,6 +293,7 @@ class TestAdaptTransclusion:
             zettels[i] = _make_zettel_mock(
                 0, title=f"Z{i}", rel_path=f"z{i}.md", body=body
             )
+        files, page = _files_and_page(*(z.rel_path for z in zettels.values()))
 
         def lookup(path: str):
             for zid, z in zettels.items():
@@ -248,7 +302,12 @@ class TestAdaptTransclusion:
             return None
 
         result = adapt_transclusion(
-            "![[1]]", lookup, site_url="https://example.com/", file_suffix=".md"
+            "![[1]]",
+            lookup,
+            files,
+            page,
+            site_url="https://example.com/",
+            file_suffix=".md",
         )
         # Leaf content should NOT appear because chain exceeds max depth
         assert "Leaf content." not in result

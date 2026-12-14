@@ -184,6 +184,7 @@ class ZettelkastenPlugin(BasePlugin):
             files.remove(f)
         try:
             self._resolve_output_collisions(files, config)
+            url_by_rel_path = {f.src_path: f.url for f in files}
             self.zettel_service.process_files(files, config)
             self.tags_service.process_files(files, store=self.zettel_service.store)
             link_map = self.zettel_service.link_map
@@ -198,6 +199,7 @@ class ZettelkastenPlugin(BasePlugin):
                 tags_metadata=self.tags_service.metadata,
                 tags_folder=self.tags_service.tags_folder,
                 site_dir=config["site_dir"],
+                url_by_rel_path=url_by_rel_path,
             )
             for f in self._active_features:
                 f.compute(self._ctx)

@@ -6,8 +6,12 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from re import Match
 
+    from mkdocs.structure.files import Files
+    from mkdocs.structure.pages import Page
+
     from mkdocs_zettelkasten.plugin.entities.zettel import Zettel
 
+import html
 import logging
 import re
 
@@ -61,7 +65,9 @@ _H1_RE = re.compile(r"^#\s+.+\n?", re.MULTILINE)
 def adapt_transclusion(
     markdown: str,
     zettel_lookup: Callable[[str], Zettel | None],
-    site_url: str,
+    files: Files,
+    page: Page,
+    site_url: str | None,
     file_suffix: str = ".md",
     *,
     strip_heading: bool = True,
@@ -78,6 +84,8 @@ def adapt_transclusion(
             lambda m: _resolve_embed(
                 m,
                 zettel_lookup,
+                files,
+                page,
                 site_url,
                 file_suffix,
                 strip_heading,
@@ -94,7 +102,9 @@ def adapt_transclusion(
 def _resolve_embed(
     m: Match,
     zettel_lookup: Callable[[str], Zettel | None],
-    site_url: str,
+    files: Files,
+    page: Page,
+    site_url: str | None,
     file_suffix: str,
     strip_heading: bool,  # noqa: FBT001
     max_embed_depth: int,
@@ -134,6 +144,8 @@ def _resolve_embed(
         body = adapt_transclusion(
             body,
             zettel_lookup,
+            files,
+            page,
             site_url,
             file_suffix,
             strip_heading=strip_heading,
@@ -142,9 +154,21 @@ def _resolve_embed(
             _embed_stack=embed_stack | {zettel_key},
         )
 
+    target_file = next((f for f in files if f.src_path == zettel.rel_path), None)
+    if target_file is None:
+        link_url = url
+    elif site_url:
+        link_url = site_url.rstrip("/") + "/" + target_file.url
+    else:
+        # Raw HTML never reaches MkDocs's link treeprocessor, so emit the
+        # final URL-relative href here.
+        link_url = target_file.url_relative_to(page.file)
     display_title = title_override or zettel.title
-    link_url = site_url.rstrip("/") + "/" + url + "/"
-    header = f'<div class="zettel-embed-header"><a href="{link_url}">{display_title}</a></div>'
+    header = (
+        '<div class="zettel-embed-header">'
+        f'<a href="{html.escape(link_url, quote=True)}">{html.escape(display_title)}</a>'
+        "</div>"
+    )
 
     return (
         f'\n<div class="zettel-embed">\n{header}\n'
