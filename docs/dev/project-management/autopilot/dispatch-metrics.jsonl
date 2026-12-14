@@ -115,3 +115,9 @@
 {"id":"27df6132","kind":"tess","task":"2","queued_at":1797207778,"prompt_bytes":11634}
 {"id":"53bb7209","kind":"ivan","task":"2","queued_at":1797207978,"prompt_bytes":31791}
 {"id":"13ff6238","kind":"pat","task":"2","queued_at":1797208310,"prompt_bytes":57890}
+{"id":"13ff6238","ended_at":1797208449,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
+{"id":"485484dd","ended_at":1797208449,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"441c01f6","ended_at":1797208449,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"27df6132","ended_at":1797208449,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"id":"53bb7209","ended_at":1797208449,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797208449,"phase":"review","prd":"00036-use-mkdocs-page-urls-v1.md"}
