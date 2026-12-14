@@ -84,6 +84,21 @@ class TestZettelkastenPlugin:
 
         assert plugin.logger.level == logging.WARNING
 
+    def test_resolve_timezone_error_still_logs_through_reordered_on_config(
+        self, caplog
+    ) -> None:
+        plugin = self._make_plugin()
+        plugin.config["timezone"] = "Not/A_Real_Zone"
+        config = MagicMock()
+
+        with (
+            patch.object(plugin.tags_service, "configure"),
+            caplog.at_level(logging.ERROR, logger="mkdocs.plugins.zettelkasten"),
+        ):
+            plugin.on_config(config)
+
+        assert any("Invalid timezone" in r.message for r in caplog.records)
+
     def test_on_config_raises_plugin_error_for_missing_dependency(self) -> None:
         def feature(name: str, depends_on: tuple[str, ...], enabled: bool) -> MagicMock:
             f = MagicMock()
@@ -272,6 +287,11 @@ class TestZettelkastenPlugin:
 
     def test_on_page_markdown_returns_transformed(self) -> None:
         plugin = self._make_plugin()
+        plugin.zk_config = MagicMock(
+            editor_enabled=False,
+            icon_references="fa fa-book",
+            icon_backlinks="fa fa-link",
+        )
         plugin._ctx = MagicMock()
         plugin._active_features = []
         page = MagicMock()
@@ -290,6 +310,11 @@ class TestZettelkastenPlugin:
 
     def test_on_page_markdown_sets_icons_meta(self) -> None:
         plugin = self._make_plugin()
+        plugin.zk_config = MagicMock(
+            editor_enabled=False,
+            icon_references="fa fa-book",
+            icon_backlinks="fa fa-link",
+        )
         plugin._ctx = MagicMock()
         plugin._active_features = []
         page = MagicMock()
@@ -432,6 +457,11 @@ class TestZettelkastenPlugin:
 
     def test_on_page_markdown_sets_validation_issues(self) -> None:
         plugin = self._make_plugin()
+        plugin.zk_config = MagicMock(
+            editor_enabled=False,
+            icon_references="fa fa-book",
+            icon_backlinks="fa fa-link",
+        )
         plugin._ctx = MagicMock()
 
         # Create a mock validation feature that sets issues on adapt_page
@@ -464,8 +494,14 @@ class TestZettelkastenPlugin:
 
     def test_on_page_markdown_sets_editor_meta(self) -> None:
         plugin = self._make_plugin()
-        plugin.config["editor_enabled"] = True
-        plugin.config["editor_repo"] = "https://github.com/test/repo"
+        plugin.zk_config = MagicMock(
+            editor_enabled=True,
+            editor_repo="https://github.com/test/repo",
+            editor_branch="main",
+            editor_docs_prefix="docs",
+            icon_references="fa fa-book",
+            icon_backlinks="fa fa-link",
+        )
         plugin._ctx = MagicMock()
         plugin._active_features = []
         page = MagicMock()
@@ -497,6 +533,7 @@ class TestZettelkastenPlugin:
 
     def test_on_post_build_minifies_js(self, tmp_path) -> None:
         plugin = self._make_plugin()
+        plugin.zk_config = MagicMock(minify_js=True)
         js_dir = tmp_path / "js"
         js_dir.mkdir()
         (js_dir / "app.js").write_text("var x  =  1 ;  /* comment */")
@@ -508,6 +545,7 @@ class TestZettelkastenPlugin:
 
     def test_on_post_build_skips_during_serve(self, tmp_path) -> None:
         plugin = self._make_plugin()
+        plugin.zk_config = MagicMock(minify_js=True)
         plugin._is_serve = True
         js_dir = tmp_path / "js"
         js_dir.mkdir()
@@ -519,7 +557,7 @@ class TestZettelkastenPlugin:
 
     def test_on_post_build_skips_when_disabled(self, tmp_path) -> None:
         plugin = self._make_plugin()
-        plugin.config["minify_js"] = False
+        plugin.zk_config = MagicMock(minify_js=False)
         js_dir = tmp_path / "js"
         js_dir.mkdir()
         original = "var x  =  1 ;  /* comment */"
@@ -565,6 +603,7 @@ class TestZettelkastenPlugin:
 
     def test_on_post_build_skips_vendor_subdir(self, tmp_path) -> None:
         plugin = self._make_plugin()
+        plugin.zk_config = MagicMock(minify_js=True)
         js_dir = tmp_path / "js"
         vendor_dir = js_dir / "vendor"
         vendor_dir.mkdir(parents=True)

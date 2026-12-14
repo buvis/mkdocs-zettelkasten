@@ -58,6 +58,25 @@ class TestPageTransformer:
         mock_ref.assert_called_once()
         mock_nav.assert_called_once()
 
+    def test_transform_reads_strip_heading_from_ctx_config(self) -> None:
+        transformer, page, config, files, svc, features, ctx = (
+            _make_transform_fixtures()
+        )
+        ctx.config.transclusion_strip_heading = False
+
+        with (
+            patch(f"{MODULE}.adapt_page_title", return_value="md1"),
+            patch(
+                f"{MODULE}.adapt_transclusion", return_value="md1t"
+            ) as mock_transclusion,
+            patch(f"{MODULE}.adapt_page_links_to_zettels", return_value="md2"),
+            patch(f"{MODULE}.get_page_ref", return_value=("md3", None)),
+            patch(f"{MODULE}.get_prev_next_page", return_value=(None, None)),
+        ):
+            transformer.transform("original", page, config, files, svc, features, ctx)
+
+        assert mock_transclusion.call_args.kwargs["strip_heading"] is False
+
     def test_transform_calls_feature_adapt_page(self) -> None:
         transformer, page, config, files, svc, _, ctx = _make_transform_fixtures()
         feature1 = MagicMock()

@@ -66,7 +66,7 @@ def _resolve_zettel_metadata(
         page,
         config["site_url"],
         file_suffix=zettel_service.file_suffix,
-        strip_heading=config.get("extra", {}).get("transclusion_strip_heading", True),
+        strip_heading=ctx.config.transclusion_strip_heading,
         max_embed_depth=ctx.config.max_embed_depth,
     )
     return markdown, page
