@@ -160,3 +160,5 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797212816,"phase":"done","prd":"00040-fix-docs-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797212843,"phase":"done","prd":"00040-fix-docs-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797212892,"phase":"build","prd":"00040-fix-docs-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797212905,"phase":"build","prd":"00050-extract-zettel-parser-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797214364,"phase":"review","prd":"00050-extract-zettel-parser-v1.md"}

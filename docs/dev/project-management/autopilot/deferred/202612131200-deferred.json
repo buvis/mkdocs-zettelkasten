@@ -82,6 +82,18 @@
       "cycle": 2,
       "prd": "00035-vault-compatibility-fixes-v1.md",
       "op_id": "3d610faa046d-dd2"
+    },
+    {
+      "type": "deferred-cleanup",
+      "issue": "Stale comment at unlinked_mention_service.py:97 references Zettel._split_paragraphs",
+      "detail": "After PRD 00050 moves _split_paragraphs to ZettelParser.split_paragraphs, this comment points to a name that no longer exists. Deliberately kept out of task 3 scope (outside PRD Repository Structure tree, cosmetic only) to keep the plan-expansion module-drift gate green. Fix in a future housekeeping pass.",
+      "prd": "00050-extract-zettel-parser-v1.md"
+    },
+    {
+      "type": "assumed-ambiguity",
+      "question": "Task 3 is a pure refactor with no new behavior - does it need new Tess-authored tests per the standard TDD pipeline?",
+      "assumption": "Skipped Tess/red-check for task 3 (treated like a test-only/docs-only/config-only task): the PRDs own acceptance criteria name the existing test suite as the contract (same ids/titles/links/snippets/dates, same assertions, only GitUtil patch targets retarget). Dispatched Ivan directly against that existing suite plus the Phase 0 script-tag test.",
+      "prd": "00050-extract-zettel-parser-v1.md"
     }
   ]
 }
