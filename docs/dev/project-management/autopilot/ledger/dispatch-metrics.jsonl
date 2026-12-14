@@ -107,3 +107,5 @@
 {"id":"b36e7a4b","ended_at":1797204960,"elapsed_s":284,"outcome":"ok","detail":null}
 {"id":"7320cf2f","ended_at":1797204963,"elapsed_s":287,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797205182,"phase":"build","prd":"00035-vault-compatibility-fixes-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797205204,"phase":"build","prd":"00036-use-mkdocs-page-urls-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797206991,"phase":"build","prd":"00036-use-mkdocs-page-urls-v1.md"}
