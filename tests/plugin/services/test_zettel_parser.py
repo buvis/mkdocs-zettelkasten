@@ -1,3 +1,4 @@
+import html
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -69,11 +70,12 @@ class TestZettelParser:
         assert len(invalid) == 0
 
     def test_snippet_escapes_script_tag(self, tmp_path: Path) -> None:
+        prefix_raw = "<script>alert(1)</script> see "
+        suffix_raw = " for more <b>after</b> text."
         content = (
             "---\nid: 1\ndate: 2024-01-01\n---\n"
             "# Title\n"
-            "<script>alert(1)</script> see "
-            "[[20240101000000|some title]] for more.\n"
+            f"{prefix_raw}[[20240101000000|some title]]{suffix_raw}\n"
         )
         fp = tmp_path / "xss.md"
         fp.write_text(content)
@@ -93,8 +95,22 @@ class TestZettelParser:
         assert len(invalid) == 0
         assert len(valid) == 1
         snippet = valid[0].link_snippets["20240101000000"]
-        assert "&lt;script&gt;" in snippet
+
+        # Whole-paragraph line is "# Title " + prefix_raw + link + suffix_raw.
+        expected_prefix = html.escape("# Title " + prefix_raw)
+        expected_suffix = html.escape(suffix_raw)
+        expected = f"{expected_prefix}<mark>some title</mark>{expected_suffix}"
+
+        assert snippet == expected
         assert "<script>" not in snippet
+        assert "<b>" not in snippet
+        # No raw '<' outside the literal <mark>/</mark> tags: proves both the
+        # prefix (script tag) and suffix (bold tag) are escaped, and that the
+        # <mark> wrapper itself survives (a mutant dropping it would fail the
+        # exact-match assert above too, but this pins it independently).
+        without_mark_tags = snippet.replace("<mark>", "").replace("</mark>", "")
+        assert "<" not in without_mark_tags
+        assert "<mark>some title</mark>" in snippet
 
     def test_passes_zettel_config(self, tmp_path: Path) -> None:
         content = "---\nzettel_id: 99\ndate: 2024-01-01\n---\n# Title\n"
