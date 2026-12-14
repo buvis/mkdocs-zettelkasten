@@ -1,8 +1,14 @@
+from typing import TYPE_CHECKING, cast
+
 import pytest
 from mkdocs.config import config_options
+from mkdocs.config.base import ValidationError
 
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
 from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin
+
+if TYPE_CHECKING:
+    from mkdocs.config.base import Config
 
 
 def test_config_scheme_names_match_dataclass_fields() -> None:
@@ -33,7 +39,7 @@ def test_env_timezone_wins_over_configured_value(monkeypatch) -> None:
 def test_each_scheme_validator_accepts_its_dataclass_default() -> None:
     for name, option in ZettelkastenPlugin.config_scheme:
         default = option.default
-        option.pre_validation({name: default}, name)
+        option.pre_validation(cast("Config", {name: default}), name)
         assert option.run_validation(default) == default, name
         if name == "log_level":
             assert isinstance(option, config_options.Choice)
@@ -45,6 +51,6 @@ def test_log_level_choice_rejects_invalid_value() -> None:
     _, option = next(
         (n, o) for n, o in ZettelkastenPlugin.config_scheme if n == "log_level"
     )
-    with pytest.raises(config_options.ValidationError):
+    with pytest.raises(ValidationError):
         option.run_validation("TRACE")
     assert option.run_validation("DEBUG") == "DEBUG"

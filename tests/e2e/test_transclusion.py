@@ -39,7 +39,9 @@ class TestTransclusion:
         header_link = page.locator(".zettel-embed-header a").first
         assert header_link.is_visible()
         assert "Embed Target Note" in header_link.inner_text()
-        assert TARGET_ID in header_link.get_attribute("href")
+        href = header_link.get_attribute("href")
+        assert href is not None
+        assert TARGET_ID in href
 
     def test_alias_shows_custom_title(self, page: Page, default_site: str) -> None:
         page.goto(f"{default_site}/{TRANSCLUSION_PAGE}/")

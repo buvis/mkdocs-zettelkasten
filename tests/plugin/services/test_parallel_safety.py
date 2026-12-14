@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 from dataclasses import FrozenInstanceError
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
@@ -28,6 +29,9 @@ from mkdocs_zettelkasten.plugin.services.relationship_materializer import (
     RelationshipMaterializer,
 )
 from mkdocs_zettelkasten.plugin.services.zettel_service import ZettelService
+
+if TYPE_CHECKING:
+    from mkdocs.config.defaults import MkDocsConfig
 
 ZETTEL_A = """---
 id: 1
@@ -67,6 +71,7 @@ def _build_service(tmp_path: Path, file_map: dict[str, str]) -> ZettelService:
 
 
 def _build_ctx(svc: ZettelService) -> PipelineContext:
+    assert svc.link_map is not None
     ctx = PipelineContext(
         config=svc.zettel_config,
         store=svc.store,
@@ -130,7 +135,9 @@ class TestParallelSafety:
             page.meta = {}
             page.previous_page = None
             page.next_page = None
-            transformer.transform(content, page, config, files, svc, features, ctx)
+            transformer.transform(
+                content, page, cast("MkDocsConfig", config), files, svc, features, ctx
+            )
 
         # Verify rels unchanged
         for z in svc.store.zettels:

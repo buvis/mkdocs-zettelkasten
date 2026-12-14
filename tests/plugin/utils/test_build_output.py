@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from mkdocs.structure.files import File, Files
@@ -9,6 +10,11 @@ from mkdocs_zettelkasten.plugin.utils.build_output import (
     add_generated_file_to_build,
     export_json,
 )
+
+if TYPE_CHECKING:
+    from mkdocs.config.defaults import MkDocsConfig
+
+    from mkdocs_zettelkasten.plugin.pipeline_context import PipelineContext
 
 
 def _existing_file(tmp_path: Path, name: str) -> File:
@@ -89,7 +95,9 @@ class TestAddGeneratedFileToBuild:
 
     def test_surfaces_error_when_files_collection_is_missing(self, tmp_path):
         with pytest.raises(AttributeError):
-            add_generated_file_to_build(None, "tags.md", tmp_path, str(tmp_path))
+            add_generated_file_to_build(
+                cast("Files", None), "tags.md", tmp_path, str(tmp_path)
+            )
 
 
 class TestExportJson:
@@ -111,12 +119,19 @@ class TestExportJson:
         existing = _existing_file(tmp_path, "index.md")
         files = Files([existing])
 
-        result = export_json(ctx, filename, data, files, {"site_dir": site_dir})
+        result = export_json(
+            cast("PipelineContext", ctx),
+            filename,
+            data,
+            files,
+            cast("MkDocsConfig", {"site_dir": site_dir}),
+        )
 
         assert result is None
         written = tags_folder / filename
         assert written.read_bytes() == json.dumps(data).encode("utf-8")
         added = files.get_file_from_path(filename)
+        assert added is not None
         assert list(files) == [existing, added]
         assert added.abs_src_path == str(written)
         assert added.abs_dest_path == str(Path(site_dir) / filename)
@@ -131,13 +146,19 @@ class TestExportJson:
         files = Files([])
         config = {"site_dir": str(tmp_path / "site")}
 
-        export_json(SimpleNamespace(tags_folder=folder_b), "g.json", [1], files, config)
+        export_json(
+            cast("PipelineContext", SimpleNamespace(tags_folder=folder_b)),
+            "g.json",
+            [1],
+            files,
+            cast("MkDocsConfig", config),
+        )
 
         assert (folder_b / "g.json").read_bytes() == b"[1]"
         assert not (folder_a / "g.json").exists()
-        assert files.get_file_from_path("g.json").abs_src_path == str(
-            folder_b / "g.json"
-        )
+        added = files.get_file_from_path("g.json")
+        assert added is not None
+        assert added.abs_src_path == str(folder_b / "g.json")
 
     def test_overwrites_stale_longer_file_completely(self, tmp_path):
         target = tmp_path / "graph.json"
@@ -149,15 +170,17 @@ class TestExportJson:
         files = Files([])
 
         export_json(
-            SimpleNamespace(tags_folder=tmp_path),
+            cast("PipelineContext", SimpleNamespace(tags_folder=tmp_path)),
             "graph.json",
             data,
             files,
-            {"site_dir": str(tmp_path / "site")},
+            cast("MkDocsConfig", {"site_dir": str(tmp_path / "site")}),
         )
 
         assert target.read_bytes() == expected
-        assert files.get_file_from_path("graph.json").abs_src_path == str(target)
+        added = files.get_file_from_path("graph.json")
+        assert added is not None
+        assert added.abs_src_path == str(target)
 
     def test_unserializable_data_raises_and_registers_nothing(self, tmp_path):
         files = Files([])
@@ -165,7 +188,11 @@ class TestExportJson:
 
         with pytest.raises(TypeError):
             export_json(
-                ctx, "bad.json", {"x": object()}, files, {"site_dir": str(tmp_path)}
+                cast("PipelineContext", ctx),
+                "bad.json",
+                {"x": object()},
+                files,
+                cast("MkDocsConfig", {"site_dir": str(tmp_path)}),
             )
 
         assert list(files) == []
@@ -176,6 +203,12 @@ class TestExportJson:
         ctx = SimpleNamespace(tags_folder=tmp_path / "does-not-exist")
 
         with pytest.raises(FileNotFoundError):
-            export_json(ctx, "graph.json", {}, files, {"site_dir": str(tmp_path)})
+            export_json(
+                cast("PipelineContext", ctx),
+                "graph.json",
+                {},
+                files,
+                cast("MkDocsConfig", {"site_dir": str(tmp_path)}),
+            )
 
         assert list(files) == []

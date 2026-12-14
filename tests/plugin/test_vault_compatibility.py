@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import io
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from mkdocs.config.defaults import MkDocsConfig
+
+    from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin
 
 # 8 digits: valid under ^\d+$, invalid under the default ^\d{14}$ format.
 _VALID_NOTE = """---
@@ -196,7 +198,7 @@ class TestInvalidZettelRendersAsMarkdown:
         assert "no-id.md" in report
         assert "dated-id.md" in report
 
-        plugin = config.plugins["zettelkasten"]
+        plugin = cast("ZettelkastenPlugin", config.plugins["zettelkasten"])
         zettels = {z.info.rel_path: z for z in plugin.zettel_service.store.zettels}
         assert sorted(zettels) == ["linker.md", "mentioner.md", "valid.md"]
         target = zettels["valid.md"]

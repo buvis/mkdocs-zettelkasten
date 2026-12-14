@@ -171,6 +171,7 @@ def _build_service(docs_dir: Path, file_map: dict[str, str]):
 
 def _build_ctx(svc: ZettelService) -> PipelineContext:
     """Build a PipelineContext and compute core features from a ZettelService."""
+    assert svc.link_map is not None
     ctx = PipelineContext(
         config=svc.zettel_config,
         store=svc.store,
@@ -204,12 +205,14 @@ class TestZettelServicePipeline:
         assert len(self.svc.get_zettels()) == 3
 
     def test_backlinks_computed(self) -> None:
+        assert self.svc.link_map is not None
         backlinks = BacklinkProcessor.process(
             self.svc.store, self.svc.link_map.resolved
         )
         assert len(backlinks) > 0
 
     def test_backlink_targets_resolve(self) -> None:
+        assert self.svc.link_map is not None
         backlinks = BacklinkProcessor.process(
             self.svc.store, self.svc.link_map.resolved
         )
@@ -220,6 +223,7 @@ class TestZettelServicePipeline:
                 assert src in self.svc.store.zettels
 
     def test_unlinked_mentions_detected(self) -> None:
+        assert self.svc.link_map is not None
         ums = UnlinkedMentionService()
         mentions = ums.find_unlinked_mentions(
             self.svc.store, self.svc.link_map.resolved
@@ -227,6 +231,7 @@ class TestZettelServicePipeline:
         assert len(mentions) > 0
 
     def test_unlinked_mentions_have_snippets(self) -> None:
+        assert self.svc.link_map is not None
         ums = UnlinkedMentionService()
         mentions = ums.find_unlinked_mentions(
             self.svc.store, self.svc.link_map.resolved
@@ -279,6 +284,7 @@ class TestGraphExportChain:
 
     def test_graph_nodes_and_edges(self, tmp_path: Path) -> None:
         svc = _build_service(tmp_path, {"1.md": ZETTEL_A, "2.md": ZETTEL_B})
+        assert svc.link_map is not None
         backlinks = BacklinkProcessor.process(svc.store, svc.link_map.resolved)
         exporter = GraphExporter()
         tags_metadata = [
@@ -296,6 +302,7 @@ class TestGraphExportChain:
 
     def test_graph_preserves_zettel_metadata(self, tmp_path: Path) -> None:
         svc = _build_service(tmp_path, {"1.md": ZETTEL_A})
+        assert svc.link_map is not None
         backlinks = BacklinkProcessor.process(svc.store, svc.link_map.resolved)
         exporter = GraphExporter()
 
@@ -312,6 +319,7 @@ class TestGraphExportChain:
             tmp_path,
             {"10.md": ZETTEL_SEQ_ROOT, "11.md": ZETTEL_SEQ_CHILD},
         )
+        assert svc.link_map is not None
         backlinks = BacklinkProcessor.process(svc.store, svc.link_map.resolved)
         exporter = GraphExporter()
 
@@ -371,6 +379,7 @@ Content of note Y.
             {"src_path": "200.md", "tags": ["alpha", "beta"]},
         ]
 
+        assert svc.link_map is not None
         suggestions = suggestion_svc.compute(
             svc.store, tags_metadata, svc.link_map.resolved
         )
@@ -405,6 +414,7 @@ Content of note B.
             {"src_path": "200.md", "tags": ["alpha", "beta"]},
         ]
 
+        assert svc.link_map is not None
         suggestions = suggestion_svc.compute(
             svc.store, tags_metadata, svc.link_map.resolved
         )

@@ -105,9 +105,12 @@ def _run_cycle(
 
     for zettel in plugin.zettel_service.store.zettels:
         file_obj = files.get_file_from_path(zettel.info.rel_path)
+        assert file_obj is not None
         page = Page(title=None, file=file_obj, config=config)
         page.read_source(config)
-        plugin.on_page_markdown(page.markdown, page=page, config=config, files=files)
+        markdown = page.markdown
+        assert markdown is not None
+        plugin.on_page_markdown(markdown, page=page, config=config, files=files)
 
     snapshot: dict[int, dict[str, list]] = {}
     for zettel in plugin.zettel_service.store.zettels:

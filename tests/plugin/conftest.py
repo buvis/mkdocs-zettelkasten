@@ -2,9 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock
 
 from mkdocs_zettelkasten.plugin.constants import MOC_ROLES
+
+if TYPE_CHECKING:
+    from typing import Any
 
 
 def _make_zettel_mock(
@@ -12,7 +16,7 @@ def _make_zettel_mock(
     *,
     title: str = "Untitled",
     rel_path: str = "note.md",
-    path: Path | PurePosixPath | None = None,
+    path: str | Path | PurePosixPath | None = None,
     note_type: str | None = None,
     maturity: str | None = None,
     links: list[str] | None = None,
@@ -90,6 +94,6 @@ def _make_zettel_mock(
         sequence_tree=z.sequence_tree,
     )
 
-    z.__hash__ = lambda _self: hash(zettel_id)
-    z.__eq__ = lambda _self, other: getattr(other, "id", None) == zettel_id
+    cast("Any", z).__hash__ = lambda _self: hash(zettel_id)
+    cast("Any", z).__eq__ = lambda _self, other: getattr(other, "id", None) == zettel_id
     return z

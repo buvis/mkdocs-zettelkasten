@@ -4,7 +4,7 @@ import html
 import io
 import json
 import re
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import unquote, urljoin
 
 import pytest
@@ -19,6 +19,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from mkdocs.config.defaults import MkDocsConfig
+
+    from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin
 
 _SITE_URL = "https://example.com/sub/"
 # Base used to resolve relative hrefs when no canonical site URL is set.
@@ -307,7 +309,9 @@ class TestPageRenderingUsesResolvedUrls:
         self, built_site: tuple[MkDocsConfig, Path, bool, str | None]
     ) -> None:
         config, _, use_directory_urls, _ = built_site
-        ctx = config.plugins["zettelkasten"]._ctx
+        plugin = cast("ZettelkastenPlugin", config.plugins["zettelkasten"])
+        ctx = plugin._ctx
+        assert ctx is not None
         for rel in ("notes/nested.md", "notes/index.md", "foo.tpl.md"):
             expected = _page_url(rel, use_directory_urls=use_directory_urls)
             assert ctx.url_by_rel_path[rel] == expected
@@ -425,7 +429,9 @@ def relationship_site(
     config = _build_relationship_site(
         tmp_path, use_directory_urls=use_directory_urls, site_url=site_url
     )
-    ctx = config.plugins["zettelkasten"]._ctx
+    plugin = cast("ZettelkastenPlugin", config.plugins["zettelkasten"])
+    ctx = plugin._ctx
+    assert ctx is not None
     return ctx, tmp_path / "site", use_directory_urls
 
 
@@ -599,7 +605,7 @@ class TestRelationshipRoutesUseResolvedUrls:
 @pytest.fixture
 def relationship_ctx(tmp_path: Path) -> Any:
     config = _build_relationship_site(tmp_path, use_directory_urls=True, site_url=None)
-    return config.plugins["zettelkasten"]._ctx
+    return cast("ZettelkastenPlugin", config.plugins["zettelkasten"])._ctx
 
 
 def _fake_routes(ctx: Any, prefix: str) -> dict[str, str]:

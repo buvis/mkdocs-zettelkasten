@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 
-from mkdocs.structure.files import File
+from mkdocs.structure.files import File, Files
 
 from mkdocs_zettelkasten.plugin.adapters.transclusion import (
     _body_without_refs,
@@ -10,9 +10,11 @@ from mkdocs_zettelkasten.plugin.adapters.transclusion import (
 from tests.plugin.conftest import _make_zettel_mock
 
 
-def _files_and_page(*src_paths: str) -> tuple[list[File], MagicMock]:
+def _files_and_page(*src_paths: str) -> tuple[Files, MagicMock]:
     """Real MkDocs Files for the given sources plus a page rendered from index.md."""
-    files = [File(p, "/docs", "/site", use_directory_urls=True) for p in src_paths]
+    files = Files(
+        [File(p, "/docs", "/site", use_directory_urls=True) for p in src_paths]
+    )
     page = MagicMock()
     page.file = File("index.md", "/docs", "/site", use_directory_urls=True)
     return files, page
@@ -48,6 +50,7 @@ class TestExtractSection:
     def test_stops_at_same_level_heading(self) -> None:
         body = "## A\n\nText.\n\n### Sub\n\nDeep.\n\n## B\n\nOther.\n"
         result = _extract_section(body, "A")
+        assert result is not None
         assert "### Sub" in result
         assert "## B" not in result
 

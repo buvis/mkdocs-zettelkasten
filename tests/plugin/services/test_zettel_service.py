@@ -120,5 +120,6 @@ class TestZettelService:
         svc.configure(ZettelkastenConfig(file_suffix=".txt"))
         svc.store = ZettelStore([z])
 
-        assert svc.get_zettel_by_partial_path("note.txt") is not None
-        assert svc.get_zettel_by_partial_path("note.txt").id == 1
+        found = svc.get_zettel_by_partial_path("note.txt")
+        assert found is not None
+        assert found.id == 1

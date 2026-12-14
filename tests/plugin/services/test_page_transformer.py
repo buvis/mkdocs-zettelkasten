@@ -1,9 +1,13 @@
 import logging
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from mkdocs_zettelkasten.plugin.services.page_transformer import PageTransformer
+
+if TYPE_CHECKING:
+    from mkdocs_zettelkasten.plugin.feature import Feature
 
 MODULE = "mkdocs_zettelkasten.plugin.services.page_transformer"
 
@@ -92,7 +96,15 @@ class TestPageTransformer:
             patch(f"{MODULE}.get_page_ref", return_value=("md3", None)),
             patch(f"{MODULE}.get_prev_next_page", return_value=(None, None)),
         ):
-            transformer.transform("original", page, config, files, svc, features, ctx)
+            transformer.transform(
+                "original",
+                page,
+                config,
+                files,
+                svc,
+                cast("list[Feature]", features),
+                ctx,
+            )
 
         feature1.adapt_page.assert_called_once_with(page, ctx)
         feature2.adapt_page.assert_called_once_with(page, ctx)

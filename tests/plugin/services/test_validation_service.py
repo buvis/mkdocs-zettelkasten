@@ -103,7 +103,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [])
+        vs.validate(store, {z1.id: [z1]}, [], [])
 
         stale = [i for i in vs.get_issues("a.md") if i.check == "stale_fleeting"]
         assert len(stale) == 1
@@ -115,7 +115,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [])
+        vs.validate(store, {z1.id: [z1]}, [], [])
 
         stale = [i for i in vs.get_issues("a.md") if i.check == "stale_fleeting"]
         assert len(stale) == 0
@@ -126,7 +126,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [])
+        vs.validate(store, {z1.id: [z1]}, [], [])
 
         stale = [i for i in vs.get_issues("a.md") if i.check == "stale_fleeting"]
         assert len(stale) == 0
@@ -137,7 +137,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [])
+        vs.validate(store, {z1.id: [z1]}, [], [])
 
         missing = [i for i in vs.get_issues("a.md") if i.check == "missing_type"]
         assert len(missing) == 1
@@ -149,7 +149,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [])
+        vs.validate(store, {z1.id: [z1]}, [], [])
 
         missing = [i for i in vs.get_issues("a.md") if i.check == "missing_type"]
         assert len(missing) == 0
@@ -161,7 +161,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [])
+        vs.validate(store, {z1.id: [z1]}, [], [])
 
         broken = [i for i in vs.get_issues("a.md") if i.check == "broken_sequence"]
         assert len(broken) == 1
@@ -176,7 +176,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1], "b.md": [z2]}, [], [])
+        vs.validate(store, {z1.id: [z1], z2.id: [z2]}, [], [])
 
         broken = [i for i in vs.get_issues("a.md") if i.check == "broken_sequence"]
         assert len(broken) == 0
@@ -244,7 +244,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [], fleeting_stale_days=9999)
+        vs.validate(store, {z1.id: [z1]}, [], [], fleeting_stale_days=9999)
 
         stale = [i for i in vs.get_issues("a.md") if i.check == "stale_fleeting"]
         assert len(stale) == 0
@@ -255,7 +255,7 @@ class TestValidationService:
 
         vs = ValidationService()
         vs.output_folder = tmp_path
-        vs.validate(store, {"a.md": [z1]}, [], [], fleeting_stale_days=14)
+        vs.validate(store, {z1.id: [z1]}, [], [], fleeting_stale_days=14)
 
         stale = [i for i in vs.get_issues("a.md") if i.check == "stale_fleeting"]
         assert len(stale) == 1

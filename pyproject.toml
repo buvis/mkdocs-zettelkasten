@@ -62,6 +62,10 @@ dev = [
 addopts = "--cov=mkdocs_zettelkasten --cov-report=term-missing"
 testpaths = ["tests"]
 
+[tool.pyright]
+include = ["mkdocs_zettelkasten", "tests", "dev/scripts"]
+extraPaths = ["dev/scripts"]
+
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = ["D", "INP", "E501", "T201", "COM812", "ANN", "FA102", "PLC0415", "TRY400", "PLR0913", "PLR0917", "PLR2004", "CPY001"]

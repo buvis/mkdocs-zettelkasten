@@ -1,5 +1,6 @@
 import logging
 import os
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
 
@@ -9,6 +10,9 @@ from mkdocs.structure.files import File, Files, InclusionLevel
 
 from mkdocs_zettelkasten.plugin.plugin import ZettelkastenPlugin
 from mkdocs_zettelkasten.plugin.services.link_resolver import LinkMap
+
+if TYPE_CHECKING:
+    from mkdocs.config.defaults import MkDocsConfig
 
 _EMPTY_LINK_MAP = LinkMap(resolved={}, broken=[])
 
@@ -189,7 +193,7 @@ class TestZettelkastenPlugin:
                 patch.object(plugin.tags_service, "configure"),
                 caplog.at_level(logging.INFO, logger="mkdocs.plugins.zettelkasten"),
             ):
-                plugin.on_config(config)
+                plugin.on_config(cast("MkDocsConfig", config))
         finally:
             plugin.logger.removeHandler(caplog.handler)
 
@@ -216,7 +220,7 @@ class TestZettelkastenPlugin:
             patch.object(plugin.zettel_service, "process_files") as mock_zs,
             patch.object(plugin.tags_service, "process_files") as mock_ts,
         ):
-            plugin.on_files(files, config=config)
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
 
         mock_zs.assert_called_once_with(files, config)
         mock_ts.assert_called_once_with(files, store=plugin.zettel_service.store)
@@ -254,7 +258,7 @@ class TestZettelkastenPlugin:
                 plugin.tags_service, "process_files", side_effect=_capture("ts")
             ),
         ):
-            plugin.on_files(files, config=config)
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
         return files, seen
 
     def test_on_files_hides_excluded_files_from_services_only(self, tmp_path) -> None:
@@ -314,7 +318,7 @@ class TestZettelkastenPlugin:
             patch.object(plugin.zettel_service, "process_files"),
             patch.object(plugin.tags_service, "process_files"),
         ):
-            plugin.on_files(files, config=config)
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
 
         assert config["extra"]["validation_issues_count"] == 7
 
@@ -332,7 +336,7 @@ class TestZettelkastenPlugin:
             patch.object(plugin.zettel_service, "process_files"),
             patch.object(plugin.tags_service, "process_files"),
         ):
-            plugin.on_files(files, config=config)
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
 
         assert "validation_issues_count" not in config["extra"]
 
@@ -468,7 +472,7 @@ class TestZettelkastenPlugin:
             patch.object(plugin.tags_service, "process_files"),
             patch.object(plugin.tags_service, "tags_folder", tmp_path),
         ):
-            plugin.on_files(files, config=config)
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
 
         assert (tmp_path / "graph.json").exists()
 
@@ -502,7 +506,7 @@ class TestZettelkastenPlugin:
             patch.object(plugin.tags_service, "process_files"),
             patch.object(plugin.tags_service, "tags_folder", tmp_path),
         ):
-            plugin.on_files(files, config=config)
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
 
         assert (tmp_path / "previews.json").exists()
 
@@ -589,7 +593,7 @@ class TestZettelkastenPlugin:
         js_dir.mkdir()
         (js_dir / "app.js").write_text("var x  =  1 ;  /* comment */")
         config = {"site_dir": str(tmp_path)}
-        plugin.on_post_build(config=config)
+        plugin.on_post_build(config=cast("MkDocsConfig", config))
         result = (js_dir / "app.js").read_text()
         assert "/* comment */" not in result
         assert len(result) < len("var x  =  1 ;  /* comment */")
@@ -603,7 +607,7 @@ class TestZettelkastenPlugin:
         original = "var x  =  1 ;  /* comment */"
         (js_dir / "app.js").write_text(original)
         config = {"site_dir": str(tmp_path)}
-        plugin.on_post_build(config=config)
+        plugin.on_post_build(config=cast("MkDocsConfig", config))
         assert (js_dir / "app.js").read_text() == original
 
     def test_on_post_build_skips_when_disabled(self, tmp_path) -> None:
@@ -614,7 +618,7 @@ class TestZettelkastenPlugin:
         original = "var x  =  1 ;  /* comment */"
         (js_dir / "app.js").write_text(original)
         config = {"site_dir": str(tmp_path)}
-        plugin.on_post_build(config=config)
+        plugin.on_post_build(config=cast("MkDocsConfig", config))
         assert (js_dir / "app.js").read_text() == original
 
     def test_on_config_sets_both_graph_and_workflow_extra(self) -> None:
@@ -661,7 +665,7 @@ class TestZettelkastenPlugin:
         original = "var x  =  1 ;  /* comment */"
         (vendor_dir / "lib.js").write_text(original)
         config = {"site_dir": str(tmp_path)}
-        plugin.on_post_build(config=config)
+        plugin.on_post_build(config=cast("MkDocsConfig", config))
         assert (vendor_dir / "lib.js").read_text() == original
 
     def test_on_files_runs_feature_compute_and_export(self) -> None:
@@ -681,7 +685,7 @@ class TestZettelkastenPlugin:
             patch.object(plugin.zettel_service, "process_files"),
             patch.object(plugin.tags_service, "process_files"),
         ):
-            plugin.on_files(files, config=config)
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
 
         mock_feature.compute.assert_called_once()
         mock_feature.export.assert_called_once()
