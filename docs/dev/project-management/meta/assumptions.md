@@ -21,3 +21,14 @@
 - Ivan: `materialize_backlinks` keeps its existing `file_suffix` parameter (needed for snippet lookup) and adds `url_for` as a new 4th argument, rather than dropping `file_suffix` as the design doc's 3-arg signature literally shows; `materialize_sequences`/`materialize_unlinked_mentions`/`materialize_suggestions` drop `file_suffix` entirely as specified.
 - Ivan: `ctx.url_for` (built in task 1) is already populated when `RelationshipMaterializer.materialize_all` and the graph/preview/suggestion feature `compute()`/`export()` calls run.
 - Orchestrator: three pre-existing unit test files outside task 2's listed file set (`test_relationship_materializer.py`, `test_graph_exporter.py`, `test_preview_exporter.py`, plus `test_service_chains.py`) called the old `file_suffix`-based signatures and broke as a direct, unavoidable consequence of this task's Contract-mandated API change; updated their call sites to pass an equivalent `url_for` lambda so the full suite stays green, since this repo's pre-commit hook always runs the full suite and blocks a separate red-state test commit.
+
+## 00050: Extract the Zettel parser from the entity
+### Task 2: Add the <script> escaping test
+- Tess: used a wiki link (`[[20240101000000|some title]]`) rather than a markdown link for the escaping test, since the link type was unspecified and wiki links are simplest to key `link_snippets` by.
+- Tess: the paragraph splitter merges the `# Title` heading line into the same paragraph as the following content line (no blank line between them); built the expected prefix as `"# Title " + prefix_raw` to match - confirmed correct by the test passing.
+
+### Task 3: Move parsing staticmethods into ZettelParser and retarget GitUtil patches
+- Ivan: removed the `datetime as dt` import from the trimmed entity file because nothing left in it uses that import; the task's drop list did not name it.
+- Ivan: wrapped a renamed call in parentheses in `build_meta` because the line went past the length limit after renaming - a format-only change.
+- Ivan (style-gate fix): the per-function line limit is 50 lines (not stated in the task); split `build_meta` to 46 lines via two new private helpers.
+- Ivan (style-gate fix): passing config fields via `**dict` unpacking is equivalent to explicit keyword arguments, since `ZettelMeta` receives the same keyword names and values either way.
