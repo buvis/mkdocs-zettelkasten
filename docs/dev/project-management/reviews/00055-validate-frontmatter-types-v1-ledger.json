@@ -1,0 +1,130 @@
+[
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "Three touched tests pass against the pre-change code (fail-first replay): `empty_title_falls_back_to_alt_title`, `missing_title_falls_back_to_alt_title`, and `valid_note_parses_unchanged`. The design lists them as regression guards, so this is intended and not a tautology. Noted for the record.",
+  "file": "tests/plugin/services/test_zettel_parser.py:753",
+  "reason": "intended behavior-preserving regression guards (design Test strategy names them as such); a test asserting that an empty or missing title still falls back must pass against the pre-change code. Covers Bob's duplicate R17 and his own KNOWN bucket entry."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "An explicit `title: null` takes the same fallback as an omitted title. The PRD requires present non-string titles to enter the invalid-note path. Check key presence and cover both cases.",
+  "file": "mkdocs_zettelkasten/plugin/services/zettel_parser.py:270",
+  "reason": "single-voice; YAML `title:` with no value loads as None, which the design deliberately treats as absent (`raw_title is not None` guard) so the alt-title/filename fallback still applies. Not a non-string value in the PRD's sense."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "An explicit `tags: null` is silently ignored. The PRD requires a warning with the source path and configured field name for unsupported values and entries. Distinguish an absent key from an explicit null and assert the warning fields.",
+  "file": "mkdocs_zettelkasten/plugin/services/tags_service.py:136",
+  "reason": "single-voice; `tags:` with no value loads as None, i.e. no tags, which is an absent value rather than an unsupported one. Warning on it would log for every untagged page."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "`_year_sort_key` and `_valid_tags` sit below the class in `tags_service.py` and have no docstrings, while every other function in the module has one. Minor style drift.",
+  "file": "mkdocs_zettelkasten/plugin/services/tags_service.py:165",
+  "reason": "single-voice low."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "The sequence check uses `int(raw_seq)`. Floats such as `1.5` and booleans (`True`) are silently accepted and truncated, although the spec says to reject a value \"that cannot be parsed as an integer\". This is arguable.",
+  "file": "mkdocs_zettelkasten/plugin/services/zettel_parser.py:303",
+  "reason": "single-voice low, and settled in the design doc's Interfaces & contracts and Risks sections: `int()` accepts bools and floats by Python's numeric-tower rule, and the PRD asks only for values that cannot be parsed as an integer."
+ },
+ {
+  "cycle": 1,
+  "disposition": "settled-deferral",
+  "severity": "medium",
+  "issue": "Other consumers of the raw `tags_metadata` still crash on malformed tags. `suggestion_service` runs `set(m.get(\"tags\", []))`. A valid note with `tags: 5`, `tags: [[a]]` or an empty `tags:` (null) raises `TypeError` (checked for `set(5)`). `graph_exporter` passes the raw value through unchanged. The spec's field-level fix only covers `tags_service`, but the problem statement says the build must not break. The tags service could expose sanitized metadata instead.",
+  "file": "mkdocs_zettelkasten/plugin/services/suggestion_service.py:38",
+  "reason": "deferred to batch end: real build-crash path, but outside this PRD's stated module scope (parser boundary + tags index). Sanitizing metadata for suggestion_service/graph_exporter is its own change with its own tests."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "`test_malformed_frontmatter_full_build_keeps_ordinary_pages_and_builds_tag_map` is 52 lines, over the 50-line limit (mechanical facts block). The second half hand-builds a `MagicMock` config and a separate `TagsService` instead of asserting on the built `tags.html` in `site_dir`. That duplicates `build()` and does not prove the real build's tag page. Split it into a build test and a tag-map test, and read the built tag page directly.",
+  "file": "tests/plugin/test_vault_compatibility.py:211",
+  "reason": "single-voice medium; the oversized-test split overlaps R14 and neither reviewer pair raised it together. Covered as a known test-quality debt, not a correctness gap."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The integration test does not cover the mix the design promised: the build contains no zettel with a bad `sequence`, no mixed-type tag list, and no malformed `year` on a parsed note. `fallback.md` is invalid only because it has no id, so the full build never exercises a typed-field rejection. It does not show that a typed-field-invalid note \"remains available as an ordinary Markdown page\" in a real build.",
+  "file": "tests/plugin/test_vault_compatibility.py:211",
+  "reason": "single-voice medium; integration-fixture breadth. The HIGH rows R4/R5 add the build-level malformed-metadata coverage that matters."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "`_year_sort_key` crashes on a year string of more than 4300 decimal digits. `str.isdecimal()` is true, then `int()` raises `ValueError` (confirmed by running it). The spec says to treat any other year like an absent year (5000), so this input should not crash.",
+  "file": "mkdocs_zettelkasten/plugin/services/tags_service.py:172",
+  "reason": "single-voice medium; same defect as the HIGH row R6 (long decimal year aborts tag sorting), which is being fixed this cycle."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The YAML exception handler also covers metadata inspection and debug logging. An unexpected `ValueError` or `AttributeError` there becomes an invalid-note diagnostic. Limit exception translation to YAML loading and validate the loaded shape explicitly.",
+  "file": "mkdocs_zettelkasten/plugin/services/zettel_parser.py:160",
+  "reason": "single-voice medium; same defect as the 3-of-4 row R1 (over-wide ValueError catch), which is being fixed this cycle."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The 52-line full-build test never checks rendered tags or supplies a valid fallback tag. Replace the second parser and mocked service setup with assertions on the generated tags page, and include a bad-sequence note whose page and validation entry must survive.",
+  "file": "tests/plugin/test_vault_compatibility.py:211",
+  "reason": "single-voice medium; same defect as R7, both discarded as test-quality debt rather than correctness."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "Negative tag assertions repeat assertions that already check the complete key set. Remove the redundant checks.",
+  "file": "tests/plugin/services/test_tags_service.py:215",
+  "reason": "single-voice medium; redundant test assertions, cosmetic."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "medium",
+  "issue": "The impossible-date regression stops at the parser. Verify that fallback metadata extraction also handles the YAML constructor's `ValueError` and preserves the page.",
+  "file": "tests/plugin/services/test_zettel_parser.py:250",
+  "reason": "single-voice medium; same defect as the HIGH rows R4/R5 (fallback metadata path), which is being fixed this cycle."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "The `parse_optional_metadata` sequence catch includes `OverflowError`, and `parse_yaml` includes `ValueError`, beyond the design contract. Both are justified by tests (`.inf` and impossible date), but the design doc was not updated to match.",
+  "file": "mkdocs_zettelkasten/plugin/services/zettel_parser.py:304",
+  "reason": "single-voice low; design-doc drift. Folded into R21, also discarded."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "The design says `title: 0` and `title: false` both fall back and raise. Update the contract paragraph to match the code and the edge-case section.",
+  "file": "docs/dev/project-management/designs/00055-validate-frontmatter-types-v1-design.md:77",
+  "reason": "single-voice low; design-doc wording. The code behavior it describes is correct and tested."
+ },
+ {
+  "cycle": 1,
+  "disposition": "discarded",
+  "severity": "low",
+  "issue": "CHANGELOG.md only documents tags/year fix and omits the parser boundary frontmatter validation fix",
+  "file": "CHANGELOG.md:15",
+  "reason": "single-voice low; CHANGELOG wording. The Fixed entry exists for this change (commit ab98e61); extending it to name the parser boundary is deferred as cosmetic."
+ }
+]

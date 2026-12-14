@@ -1,0 +1,23 @@
+[
+  {
+    "cycle": 1,
+    "finding": "Impossible-date fallback — Add a full-build case with `date: 2024-02-30` and run `uv run pytest tests/plugin/test_vault_compatibility.py -k malformed_frontmatter`. Assert the HTML page and validation entry both exist.",
+    "file": "tests/plugin/test_vault_compatibility.py",
+    "command": "uv run pytest tests/plugin/test_vault_compatibility.py -k malformed_frontmatter",
+    "source": "bob"
+  },
+  {
+    "cycle": 1,
+    "finding": "Remaining PRD gates — Run `make test-e2e` and `uv run mkdocs build --strict` against the reviewed revision. (browser tests)",
+    "file": null,
+    "command": "make test-e2e",
+    "source": "bob"
+  },
+  {
+    "cycle": 1,
+    "finding": "Remaining PRD gates — Run `make test-e2e` and `uv run mkdocs build --strict` against the reviewed revision. (strict site build)",
+    "file": null,
+    "command": "uv run mkdocs build --strict",
+    "source": "bob"
+  }
+]

@@ -97,6 +97,17 @@
       "resolved": {
         "detail": "assumption acted on during task 3; task completed and reviewed (Pat, cycle 1) with no rework required"
       }
+    },
+    {
+      "type": "review-deferral",
+      "cycle": 1,
+      "ref": "R10",
+      "severity": "medium",
+      "consensus": "1/4",
+      "issue": "Other consumers of the raw tags_metadata still crash on malformed tags: suggestion_service runs set(m.get(\"tags\", [])) and raises TypeError for tags: 5 or tags: [[a]]; graph_exporter passes the raw value through unchanged.",
+      "file": "mkdocs_zettelkasten/plugin/services/suggestion_service.py:38",
+      "reason": "real build-crash path but outside this PRD module scope (parser boundary + tags index); needs its own change with tests",
+      "prd": "00055-validate-frontmatter-types-v1.md"
     }
   ]
 }
