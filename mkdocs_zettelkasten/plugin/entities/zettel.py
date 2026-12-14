@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, TypedDict
-from zoneinfo import ZoneInfo
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -52,16 +51,6 @@ class ZettelMeta:
     source: str | None = None
     role: str | None = None
     sequence_parent_id: int | None = None
-    _id_key: str = "id"
-    _date_key: str = "date"
-    _last_update_key: str = "last_update"
-    _type_key: str = "type"
-    _maturity_key: str = "maturity"
-    _role_key: str = "role"
-    _sequence_key: str = "sequence"
-    _id_format: str = r"^\d{14}$"
-    _tz: ZoneInfo = field(default_factory=lambda: ZoneInfo("UTC"))
-    _date_format: str = "%Y-%m-%d"
 
     @property
     def is_moc(self) -> bool:

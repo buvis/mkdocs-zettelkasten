@@ -107,7 +107,6 @@ class ZettelParser:
             source=source,
             role=role,
             sequence_parent_id=seq_parent,
-            **ZettelParser._config_fields(cfg),
         )
 
     @staticmethod
@@ -129,21 +128,6 @@ class ZettelParser:
                 msg = "No frontmatter found"
             raise ZettelFormatError(msg)
         return header_text, body_text
-
-    @staticmethod
-    def _config_fields(cfg: ZettelkastenConfig) -> dict:
-        return {
-            "_id_key": cfg.id_key,
-            "_date_key": cfg.date_key,
-            "_last_update_key": cfg.last_update_key,
-            "_type_key": cfg.type_key,
-            "_maturity_key": cfg.maturity_key,
-            "_role_key": cfg.role_key,
-            "_sequence_key": cfg.sequence_key,
-            "_id_format": cfg.id_format,
-            "_tz": cfg.timezone,
-            "_date_format": cfg.date_format,
-        }
 
     @staticmethod
     def parse_yaml(header: str, path: Path) -> dict:
