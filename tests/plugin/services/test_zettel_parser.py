@@ -236,3 +236,23 @@ class TestMalformedFrontmatter:
         assert valid[0].id == 6
         assert valid[0].title == "Good Note"
         assert valid[0].sequence_parent_id == 7
+
+    def test_malformed_frontmatter_infinite_sequence_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 7\ndate: 2024-01-01\nsequence: .inf\n---\n# Title\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "inf-sequence.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["inf-sequence.md"]
+
+    def test_malformed_frontmatter_impossible_date_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 8\ndate: 2024-02-30\n---\n# Title\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "impossible-date.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["impossible-date.md"]

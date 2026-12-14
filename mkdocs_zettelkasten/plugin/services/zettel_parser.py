@@ -157,7 +157,7 @@ class ZettelParser:
 
             logger.debug("Found metadata keys: %s", list(meta.keys()))
 
-        except (yaml.YAMLError, AttributeError) as err:
+        except (yaml.YAMLError, AttributeError, ValueError) as err:
             logger.exception("Failed to parse YAML in %s", path)
             msg = f"Invalid YAML in {path}"
             raise ZettelFormatError(msg) from err
@@ -301,7 +301,7 @@ class ZettelParser:
         else:
             try:
                 seq_parent = int(raw_seq)
-            except (ValueError, TypeError) as err:
+            except (ValueError, TypeError, OverflowError) as err:
                 logger.error("Sequence %r is not a valid integer in %s", raw_seq, path)
                 msg = f"Sequence {raw_seq!r} is not a valid integer"
                 raise ZettelFormatError(msg) from err
