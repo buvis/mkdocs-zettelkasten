@@ -31,7 +31,7 @@ class GraphFeature:
             ctx.store,
             ctx.tags_metadata,
             ctx.backlinks,
-            file_suffix=ctx.config.file_suffix,
+            ctx.url_for,
         )
 
     def export(self, ctx: PipelineContext, files: Files, config: MkDocsConfig) -> None:

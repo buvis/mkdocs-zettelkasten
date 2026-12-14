@@ -12,13 +12,17 @@ def _build_backlinks(store: ZettelStore) -> dict:
     return BacklinkProcessor.process(store, resolved)
 
 
+def _url_for(rel_path: str) -> str:
+    return rel_path.removesuffix(".md") + "/"
+
+
 class TestGraphExporter:
     def setup_method(self) -> None:
         self.exporter = GraphExporter()
 
     def test_empty_store(self) -> None:
         store = ZettelStore()
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
         assert result == {"nodes": [], "edges": []}
 
     def test_single_zettel_no_links(self) -> None:
@@ -29,7 +33,7 @@ class TestGraphExporter:
             path=Path("/docs/notes/install.md"),
         )
         store = ZettelStore([z])
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         assert len(result["nodes"]) == 1
         assert result["nodes"][0] == {
@@ -48,7 +52,7 @@ class TestGraphExporter:
         z2 = _make_zettel_mock(2, title="B", rel_path="b.md", path=Path("/docs/b.md"))
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         assert len(result["nodes"]) == 2
         assert len(result["edges"]) == 1
@@ -64,7 +68,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         assert len(result["nodes"]) == 1
         assert result["edges"] == []
@@ -80,7 +84,7 @@ class TestGraphExporter:
         z2 = _make_zettel_mock(2, title="B", rel_path="b.md", path=Path("/docs/b.md"))
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         assert len(result["edges"]) == 1
 
@@ -89,7 +93,7 @@ class TestGraphExporter:
         store = ZettelStore([z])
         metadata = [{"src_path": "a.md", "tags": ["setup", "guide"]}]
 
-        result = self.exporter.export(store, metadata, {})
+        result = self.exporter.export(store, metadata, {}, _url_for)
 
         assert result["nodes"][0]["tags"] == ["setup", "guide"]
 
@@ -97,7 +101,7 @@ class TestGraphExporter:
         z = _make_zettel_mock(1, title="A", rel_path="a.md", path=Path("/docs/a.md"))
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert result["nodes"][0]["tags"] == []
 
@@ -110,7 +114,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert result["nodes"][0]["url"] == "notes/foo/"
 
@@ -124,7 +128,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert result["nodes"][0]["type"] == "permanent"
 
@@ -138,7 +142,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert result["nodes"][0]["maturity"] == "evergreen"
 
@@ -146,7 +150,7 @@ class TestGraphExporter:
         z = _make_zettel_mock(1, title="A", rel_path="a.md", path=Path("/docs/a.md"))
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert "type" not in result["nodes"][0]
 
@@ -154,7 +158,7 @@ class TestGraphExporter:
         z = _make_zettel_mock(1, title="A", rel_path="a.md", path=Path("/docs/a.md"))
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert "maturity" not in result["nodes"][0]
 
@@ -164,7 +168,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert result["nodes"][0]["role"] == "moc"
 
@@ -172,7 +176,7 @@ class TestGraphExporter:
         z = _make_zettel_mock(1, title="A", rel_path="a.md", path=Path("/docs/a.md"))
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert "role" not in result["nodes"][0]
 
@@ -187,7 +191,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         seq_edges = [e for e in result["edges"] if e.get("type") == "sequence"]
         assert len(seq_edges) == 1
@@ -204,7 +208,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         seq_edges = [e for e in result["edges"] if e.get("type") == "sequence"]
         assert seq_edges == []
@@ -218,7 +222,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         degrees = {n["id"]: n["degree"] for n in result["nodes"]}
         assert degrees["1"] == 2
@@ -228,7 +232,7 @@ class TestGraphExporter:
         z = _make_zettel_mock(1, title="A", rel_path="a.md", path=Path("/docs/a.md"))
         store = ZettelStore([z])
 
-        result = self.exporter.export(store, [], {})
+        result = self.exporter.export(store, [], {}, _url_for)
 
         assert result["nodes"][0]["degree"] == 0
 
@@ -243,7 +247,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         degrees = {n["id"]: n["degree"] for n in result["nodes"]}
         assert degrees["1"] == 1
@@ -263,7 +267,7 @@ class TestGraphExporter:
         )
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         backlink_edges = [e for e in result["edges"] if "type" not in e]
         seq_edges = [e for e in result["edges"] if e.get("type") == "sequence"]
@@ -279,7 +283,7 @@ class TestGraphExporter:
         z2 = _make_zettel_mock(2, title="B", rel_path="b.md", path=Path("/docs/b.md"))
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store, [], _build_backlinks(store))
+        result = self.exporter.export(store, [], _build_backlinks(store), _url_for)
 
         link_edges = [e for e in result["edges"] if "type" not in e]
         assert len(link_edges) == 1

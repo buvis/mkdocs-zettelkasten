@@ -2,13 +2,18 @@ from __future__ import annotations
 
 import html
 import io
+import json
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urljoin
 
 import pytest
 from mkdocs.commands.build import build
 from mkdocs.config import load_config
+
+from mkdocs_zettelkasten.plugin.services.graph_exporter import GraphExporter
+from mkdocs_zettelkasten.plugin.services.preview_exporter import PreviewExporter
+from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -282,3 +287,357 @@ class TestPageRenderingUsesResolvedUrls:
             assert ctx.url_by_rel_path[rel] == expected
             assert ctx.url_for(rel) == expected
         assert ctx.url_for("missing/note.md") == "missing/note/"
+
+
+# Relationship fixture: foo.tpl.md is flattened to foo.tpl.html by the 00035
+# collision fallback. It is a MOC that links to target (which the non-MOC home
+# page also links), is the root of the sequence foo -> child -> grandchild,
+# mentions quiet's title without a link, and shares tags with plain and extra.
+_REL_HOME = """---
+id: 20261201000001
+date: 2026-12-01
+title: Home
+---
+
+# Home
+
+See [[foo.tpl|Colliding]], [[notes/plain|Plain]] and [[notes/target|Target]].
+"""
+
+_REL_COLLIDING = """---
+id: 20261201000004
+date: 2026-12-01
+title: Colliding Note
+role: moc
+tags:
+  - alpha
+  - beta
+---
+
+# Colliding Note
+
+COLLIDING-BODY-MARKER links [[notes/target|Target]].
+
+We talk about Quiet Subject here.
+"""
+
+
+def _rel_note(zid: int, title: str, extra: str = "") -> str:
+    return f"---\nid: {zid}\ndate: 2026-12-01\ntitle: {title}\n{extra}---\n\nbody\n"
+
+
+_REL_FILES = {
+    "index.md": _REL_HOME,
+    "foo.tpl": _ASSET_BODY,
+    "foo.tpl.md": _REL_COLLIDING,
+    "notes/target.md": _rel_note(20261201000005, "Target Note"),
+    "notes/child.md": _rel_note(
+        20261201000006, "Child Note", "sequence: 20261201000004\n"
+    ),
+    "notes/quiet.md": _rel_note(20261201000007, "Quiet Subject"),
+    "notes/plain.md": _rel_note(
+        20261201000008, "Plain Note", "tags:\n  - alpha\n  - beta\n"
+    ),
+    "notes/grandchild.md": _rel_note(
+        20261201000009, "Grandchild Note", "sequence: 20261201000006\n"
+    ),
+    "notes/extra.md": _rel_note(
+        20261201000010, "Extra Note", "tags:\n  - alpha\n  - beta\n"
+    ),
+}
+
+_REL_IDS = {
+    "index.md": 20261201000001,
+    "foo.tpl.md": 20261201000004,
+    "notes/target.md": 20261201000005,
+    "notes/child.md": 20261201000006,
+    "notes/quiet.md": 20261201000007,
+    "notes/plain.md": 20261201000008,
+    "notes/grandchild.md": 20261201000009,
+    "notes/extra.md": 20261201000010,
+}
+
+# Notes sharing the tags alpha and beta, so each is suggested the other two.
+_TAGGED = ("foo.tpl.md", "notes/plain.md", "notes/extra.md")
+
+
+def _build_relationship_site(
+    tmp_path: Path, *, use_directory_urls: bool, site_url: str | None
+) -> MkDocsConfig:
+    for rel, text in _REL_FILES.items():
+        path = tmp_path / "docs" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    site_url_line = f"site_url: {site_url}\n" if site_url else ""
+    yaml_text = f"""
+site_name: fixture
+{site_url_line}docs_dir: {tmp_path / "docs"}
+site_dir: {tmp_path / "site"}
+use_directory_urls: {"true" if use_directory_urls else "false"}
+strict: true
+theme:
+  name: mkdocs
+plugins:
+  - zettelkasten:
+      graph_enabled: true
+      preview_enabled: true
+      suggestions_enabled: true
+"""
+    config = load_config(
+        config_file=io.StringIO(yaml_text),
+        config_file_path=str(tmp_path / "mkdocs.yml"),
+    )
+    build(config)
+    return config
+
+
+@pytest.fixture
+def relationship_site(
+    request: pytest.FixtureRequest, tmp_path: Path
+) -> tuple[Any, Path, bool]:
+    use_directory_urls, site_url = request.param
+    config = _build_relationship_site(
+        tmp_path, use_directory_urls=use_directory_urls, site_url=site_url
+    )
+    ctx = config.plugins["zettelkasten"]._ctx
+    return ctx, tmp_path / "site", use_directory_urls
+
+
+def _zettel(ctx: Any, rel: str) -> Any:
+    matches = [z for z in ctx.store.zettels if z.rel_path == rel]
+    assert len(matches) == 1, f"zettel {rel} not in store"
+    return matches[0]
+
+
+def _urls(refs: list[dict]) -> list[str]:
+    return [ref["url"] for ref in refs]
+
+
+def _expected(ctx: Any, rel: str, *, use_directory_urls: bool) -> str:
+    # MkDocs File.url spells the site root page as "./".
+    url = _page_url(rel, use_directory_urls=use_directory_urls) or "./"
+    assert ctx.url_for(rel) == url, f"ctx.url_for({rel!r}) disagrees with page"
+    return url
+
+
+def _read_json(site_dir: Path, name: str) -> Any:
+    return json.loads((site_dir / name).read_text())
+
+
+def _tree_shape(nodes: list[dict]) -> list[tuple[str, bool, list]]:
+    return [(n["url"], n["current"], _tree_shape(n["children"])) for n in nodes]
+
+
+@pytest.mark.parametrize("relationship_site", _CONFIGS, indirect=True)
+class TestRelationshipRoutesUseResolvedUrls:
+    def test_relationship_routes_backlinks_reach_flattened_source_page(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, site_dir, udu = relationship_site
+        foo = _expected(ctx, "foo.tpl.md", use_directory_urls=udu)
+        home = _expected(ctx, "index.md", use_directory_urls=udu)
+        assert foo == "foo.tpl.html"
+        backlinks = _zettel(ctx, "notes/target.md").backlinks
+        # Each backlink names its source note and carries a link snippet.
+        assert {ref["title"]: ref["url"] for ref in backlinks} == {
+            "Colliding Note": foo,
+            "Home": home,
+        }
+        assert all(ref["snippet"] for ref in backlinks)
+        from_foo = [ref for ref in backlinks if ref["url"] == foo]
+        assert "COLLIDING-BODY-MARKER" in from_foo[0]["snippet"]
+        assert "COLLIDING-BODY-MARKER" in _output_path(site_dir, foo).read_text()
+        # Unrelated, non-colliding sources keep their ordinary URL.
+        assert _urls(_zettel(ctx, "notes/plain.md").backlinks) == [home]
+        assert _urls(_zettel(ctx, "foo.tpl.md").backlinks) == [home]
+        assert _output_path(site_dir, home).exists()
+
+    def test_relationship_routes_moc_parents_only_from_moc_sources(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, _, udu = relationship_site
+        foo = _expected(ctx, "foo.tpl.md", use_directory_urls=udu)
+        home = _expected(ctx, "index.md", use_directory_urls=udu)
+        target = _zettel(ctx, "notes/target.md")
+        # target is backlinked by the MOC foo.tpl.md and the non-MOC home page.
+        assert sorted(_urls(target.backlinks)) == sorted([foo, home])
+        assert _urls(target.moc_parents) == [foo]
+        # plain is backlinked only by the non-MOC home page.
+        assert _zettel(ctx, "notes/plain.md").moc_parents == []
+
+    def test_relationship_routes_sequence_links_use_page_urls(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, _, udu = relationship_site
+        rels = ("foo.tpl.md", "notes/child.md", "notes/grandchild.md")
+        foo, child_url, grand_url = (
+            _expected(ctx, rel, use_directory_urls=udu) for rel in rels
+        )
+        parent, child, grand = (_zettel(ctx, rel) for rel in rels)
+        assert child.sequence_parent["url"] == foo
+        assert grand.sequence_parent["url"] == child_url
+        # Breadcrumbs list every ancestor, root first.
+        assert _urls(child.sequence_breadcrumb) == [foo]
+        assert _urls(grand.sequence_breadcrumb) == [foo, child_url]
+        assert _urls(parent.sequence_children) == [child_url]
+        assert _urls(child.sequence_children) == [grand_url]
+        # Every tree node uses the page URL; only the owner's node is current.
+        for owner in (parent, child, grand):
+            assert _tree_shape(owner.sequence_tree) == [
+                (
+                    foo,
+                    owner is parent,
+                    [(child_url, owner is child, [(grand_url, owner is grand, [])])],
+                )
+            ], owner.rel_path
+        assert _zettel(ctx, "notes/plain.md").sequence_parent is None
+
+    def test_relationship_routes_unlinked_mentions_use_source_page_url(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, _, udu = relationship_site
+        foo = _expected(ctx, "foo.tpl.md", use_directory_urls=udu)
+        mentions = _zettel(ctx, "notes/quiet.md").unlinked_mentions
+        # The mention names the mentioning note, not the mentioned one.
+        assert [(m["title"], m["url"]) for m in mentions] == [("Colliding Note", foo)]
+        assert "Quiet Subject" in mentions[0]["snippet"]
+        assert _zettel(ctx, "notes/target.md").unlinked_mentions == []
+
+    def test_relationship_routes_suggested_links_use_target_page_url(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, _, udu = relationship_site
+        urls = {rel: _expected(ctx, rel, use_directory_urls=udu) for rel in _TAGGED}
+        for rel in _TAGGED:
+            got = sorted(_urls(_zettel(ctx, rel).suggested_links))
+            assert got == sorted(urls[other] for other in _TAGGED if other != rel)
+
+    def test_relationship_routes_graph_json_nodes_use_page_urls(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, site_dir, udu = relationship_site
+        graph = _read_json(site_dir, "graph.json")
+        ids = {rel: str(zid) for rel, zid in _REL_IDS.items()}
+        # Backlink edges run linker -> linked; sequence edges child -> parent.
+        assert {(e["source"], e["target"]) for e in graph["edges"]} == {
+            (ids["index.md"], ids["foo.tpl.md"]),
+            (ids["index.md"], ids["notes/plain.md"]),
+            (ids["index.md"], ids["notes/target.md"]),
+            (ids["foo.tpl.md"], ids["notes/target.md"]),
+            (ids["notes/child.md"], ids["foo.tpl.md"]),
+            (ids["notes/grandchild.md"], ids["notes/child.md"]),
+        }
+        degree = {node["id"]: node["degree"] for node in graph["nodes"]}
+        assert degree[ids["foo.tpl.md"]] == 3
+        assert degree[ids["notes/target.md"]] == 2
+        assert degree[ids["notes/quiet.md"]] == 0
+        nodes = graph["nodes"]
+        got = {node["id"]: node["url"] for node in nodes}
+        expected = {
+            str(zid): _expected(ctx, rel, use_directory_urls=udu)
+            for rel, zid in _REL_IDS.items()
+        }
+        assert got == expected
+
+    def test_relationship_routes_preview_json_entries_use_page_urls(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, site_dir, udu = relationship_site
+        previews = _read_json(site_dir, "previews.json")
+        got = {zid: entry["url"] for zid, entry in previews.items()}
+        expected = {
+            str(zid): _expected(ctx, rel, use_directory_urls=udu)
+            for rel, zid in _REL_IDS.items()
+        }
+        assert got == expected
+
+    def test_relationship_routes_suggestions_json_target_urls_use_page_urls(
+        self, relationship_site: tuple[Any, Path, bool]
+    ) -> None:
+        ctx, site_dir, udu = relationship_site
+        suggestions = _read_json(site_dir, "suggestions.json")
+        got = {
+            zid: sorted((s["target_id"], s["target_url"]) for s in entries)
+            for zid, entries in suggestions.items()
+        }
+        routes = {
+            rel: (str(_REL_IDS[rel]), _expected(ctx, rel, use_directory_urls=udu))
+            for rel in _TAGGED
+        }
+        assert got == {
+            str(_REL_IDS[rel]): sorted(routes[o] for o in _TAGGED if o != rel)
+            for rel in _TAGGED
+        }
+
+
+@pytest.fixture
+def relationship_ctx(tmp_path: Path) -> Any:
+    config = _build_relationship_site(tmp_path, use_directory_urls=True, site_url=None)
+    return config.plugins["zettelkasten"]._ctx
+
+
+def _fake_routes(ctx: Any, prefix: str) -> dict[str, str]:
+    return {z.rel_path: f"{prefix}/{z.id}.page" for z in ctx.store.zettels}
+
+
+class TestRelationshipRoutesExportersUseUrlFor:
+    @pytest.mark.parametrize("prefix", ["route-a", "route-b"])
+    def test_relationship_routes_graph_exporter_uses_passed_url_for(
+        self, relationship_ctx: Any, prefix: str
+    ) -> None:
+        ctx = relationship_ctx
+        routes = _fake_routes(ctx, prefix)
+        data = GraphExporter().export(
+            ctx.store, ctx.tags_metadata, ctx.backlinks, routes.__getitem__
+        )
+        got = {node["id"]: node["url"] for node in data["nodes"]}
+        assert got == {str(z.id): routes[z.rel_path] for z in ctx.store.zettels}
+
+    @pytest.mark.parametrize("prefix", ["route-a", "route-b"])
+    def test_relationship_routes_preview_exporter_uses_passed_url_for(
+        self, relationship_ctx: Any, prefix: str
+    ) -> None:
+        ctx = relationship_ctx
+        routes = _fake_routes(ctx, prefix)
+        data = PreviewExporter().export(ctx.store, routes.__getitem__)
+        got = {zid: entry["url"] for zid, entry in data.items()}
+        assert got == {str(z.id): routes[z.rel_path] for z in ctx.store.zettels}
+
+    def test_relationship_routes_exporters_surface_url_for_errors(
+        self, relationship_ctx: Any
+    ) -> None:
+        ctx = relationship_ctx
+        routes = _fake_routes(ctx, "route")
+        del routes["foo.tpl.md"]
+        with pytest.raises(KeyError, match=re.escape("foo.tpl.md")):
+            GraphExporter().export(
+                ctx.store, ctx.tags_metadata, ctx.backlinks, routes.__getitem__
+            )
+        with pytest.raises(KeyError, match=re.escape("foo.tpl.md")):
+            PreviewExporter().export(ctx.store, routes.__getitem__)
+
+    @pytest.mark.parametrize("error", [ValueError, RuntimeError])
+    def test_relationship_routes_exporters_propagate_any_url_for_error(
+        self, relationship_ctx: Any, error: type[Exception]
+    ) -> None:
+        ctx = relationship_ctx
+        routes = _fake_routes(ctx, "route")
+
+        def url_for(rel: str) -> str:
+            if rel == "foo.tpl.md":
+                msg = f"no route for {rel}"
+                raise error(msg)
+            return routes[rel]
+
+        message = re.escape("no route for foo.tpl.md")
+        with pytest.raises(error, match=message):
+            GraphExporter().export(ctx.store, ctx.tags_metadata, ctx.backlinks, url_for)
+        with pytest.raises(error, match=message):
+            PreviewExporter().export(ctx.store, url_for)
+
+    def test_relationship_routes_exporters_handle_empty_store(self) -> None:
+        # Any url_for call raises KeyError, so an empty store must not call it.
+        routes: dict[str, str] = {}
+        graph = GraphExporter().export(ZettelStore(), [], {}, routes.__getitem__)
+        assert graph == {"nodes": [], "edges": []}
+        assert PreviewExporter().export(ZettelStore(), routes.__getitem__) == {}

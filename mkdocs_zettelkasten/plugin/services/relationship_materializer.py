@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 from mkdocs_zettelkasten.plugin.utils.tree_utils import build_tree_node
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mkdocs_zettelkasten.plugin.entities.zettel import (
         LinkRef,
         SequenceRef,
@@ -19,10 +21,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(
     __name__.replace("mkdocs_zettelkasten.plugin.", "mkdocs.plugins.zettelkasten.")
 )
-
-
-def _zettel_url(rel_path: str, file_suffix: str) -> str:
-    return rel_path.removesuffix(file_suffix) + "/"
 
 
 def _find_snippet(source: Zettel, target: Zettel, file_suffix: str) -> str | None:
@@ -41,12 +39,13 @@ def materialize_backlinks(
     zettel: Zettel,
     backlinks: dict[int, list[Zettel]],
     file_suffix: str,
+    url_for: Callable[[str], str],
 ) -> None:
     source_zettels = backlinks.get(zettel.id, [])
     for source in source_zettels:
         snippet = _find_snippet(source, zettel, file_suffix)
         backlink: LinkRef = {
-            "url": _zettel_url(source.rel_path, file_suffix),
+            "url": url_for(source.rel_path),
             "title": source.title,
             "snippet": snippet,
         }
@@ -80,14 +79,14 @@ def materialize_sequences(
     zettel: Zettel,
     sequence_children: dict[int, list[int]],
     store: ZettelStore,
-    file_suffix: str,
+    url_for: Callable[[str], str],
 ) -> None:
     # Parent
     if zettel.sequence_parent_id is not None:
         parent = store.get_by_id(zettel.sequence_parent_id)
         if parent:
             zettel.sequence_parent = {
-                "url": _zettel_url(parent.rel_path, file_suffix),
+                "url": url_for(parent.rel_path),
                 "title": parent.title,
             }
 
@@ -97,7 +96,7 @@ def materialize_sequences(
         if child:
             zettel.sequence_children.append(
                 {
-                    "url": _zettel_url(child.rel_path, file_suffix),
+                    "url": url_for(child.rel_path),
                     "title": child.title,
                 }
             )
@@ -113,7 +112,7 @@ def materialize_sequences(
             break
         breadcrumb.append(
             {
-                "url": _zettel_url(ancestor.rel_path, file_suffix),
+                "url": url_for(ancestor.rel_path),
                 "title": ancestor.title,
             }
         )
@@ -125,11 +124,10 @@ def materialize_sequences(
     if zettel.sequence_parent_id is not None or zettel.id in sequence_children:
         root_id = _find_sequence_root(zettel.id, store)
         _cur = zettel.id
-        _sfx = file_suffix
 
         def _make_tree_node(z: Zettel, ch: list[SequenceTreeNode]) -> SequenceTreeNode:
             return {
-                "url": _zettel_url(z.rel_path, _sfx),
+                "url": url_for(z.rel_path),
                 "title": z.title,
                 "current": z.id == _cur,
                 "children": ch,
@@ -157,7 +155,7 @@ def materialize_unlinked_mentions(
     zettel: Zettel,
     unlinked_mentions: dict[int, list[tuple[int, str]]],
     store: ZettelStore,
-    file_suffix: str,
+    url_for: Callable[[str], str],
 ) -> None:
     for src_id, snippet in unlinked_mentions.get(zettel.id, []):
         source = store.get_by_id(src_id)
@@ -165,7 +163,7 @@ def materialize_unlinked_mentions(
             continue
         zettel.unlinked_mentions.append(
             {
-                "url": _zettel_url(source.rel_path, file_suffix),
+                "url": url_for(source.rel_path),
                 "title": source.title,
                 "snippet": snippet,
             }
@@ -183,14 +181,14 @@ def materialize_suggestions(
     zettel: Zettel,
     suggestions: dict[int, list[dict]],
     store: ZettelStore,
-    file_suffix: str,
+    url_for: Callable[[str], str],
 ) -> None:
     for sugg in suggestions.get(zettel.id, []):
         target = store.get_by_id(sugg["target_id"])
         if not target:
             continue
         entry: SuggestionRef = {
-            "url": _zettel_url(target.rel_path, file_suffix),
+            "url": url_for(target.rel_path),
             "title": target.title,
             "reason": sugg["reason"],
             "confidence": f"{int(sugg['confidence'] * 100)}%",
@@ -210,11 +208,10 @@ class RelationshipMaterializer:
     def materialize_all(ctx: PipelineContext) -> None:
         store = ctx.store
         file_suffix = ctx.config.file_suffix
+        url_for = ctx.url_for
         for zettel in store.zettels:
-            materialize_backlinks(zettel, ctx.backlinks, file_suffix)
-            materialize_sequences(zettel, ctx.sequence_children, store, file_suffix)
-            materialize_unlinked_mentions(
-                zettel, ctx.unlinked_mentions, store, file_suffix
-            )
-            materialize_suggestions(zettel, ctx.suggestions, store, file_suffix)
+            materialize_backlinks(zettel, ctx.backlinks, file_suffix, url_for)
+            materialize_sequences(zettel, ctx.sequence_children, store, url_for)
+            materialize_unlinked_mentions(zettel, ctx.unlinked_mentions, store, url_for)
+            materialize_suggestions(zettel, ctx.suggestions, store, url_for)
         logger.info("Materialized relationships for %d zettels", len(store.zettels))

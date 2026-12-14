@@ -5,6 +5,10 @@ from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 from tests.plugin.conftest import _make_zettel_mock
 
 
+def _url_for(rel_path: str) -> str:
+    return rel_path.removesuffix(".md") + "/"
+
+
 class TestPreviewExporter:
     def setup_method(self) -> None:
         self.exporter = PreviewExporter()
@@ -24,7 +28,7 @@ class TestPreviewExporter:
         )
         store = ZettelStore([z1, z2])
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert result == {
             "1": {
@@ -53,7 +57,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
         excerpt = result["3"]["excerpt"]
 
         assert excerpt.endswith("\u2026")
@@ -73,7 +77,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert result["4"]["excerpt"] == "This is the first paragraph."
 
@@ -89,7 +93,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert (
             result["5"]["excerpt"] == "This is the first paragraph after blank lines."
@@ -107,7 +111,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert result["6"]["excerpt"] == "Read the docs and quickstart."
 
@@ -123,7 +127,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert (
             result["12"]["excerpt"] == "See some note and 20240201130000 for details."
@@ -134,7 +138,7 @@ class TestPreviewExporter:
             [_make_zettel_mock(7, title="Empty", rel_path="empty.md", body="")]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert result["7"]["excerpt"] == ""
 
@@ -153,7 +157,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert set(result.keys()) == {"8", "9", "10"}
 
@@ -169,7 +173,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store)
+        result = self.exporter.export(store, _url_for)
 
         assert result["11"]["url"] == "notes/nested/url/"
 
@@ -183,7 +187,7 @@ class TestPreviewExporter:
             ]
         )
 
-        result = self.exporter.export(store, max_excerpt_length=20)
+        result = self.exporter.export(store, _url_for, max_excerpt_length=20)
         excerpt = result["1"]["excerpt"]
 
         assert excerpt.endswith("\u2026")

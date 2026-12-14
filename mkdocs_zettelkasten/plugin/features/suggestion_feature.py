@@ -37,7 +37,6 @@ class SuggestionFeature:
     def export(self, ctx: PipelineContext, files: Files, config: MkDocsConfig) -> None:
         sugg_data: dict[str, list[dict]] = {}
         store = ctx.store
-        suffix = ctx.config.file_suffix
         for zid, suggs in ctx.suggestions.items():
             z = store.get_by_id(zid)
             if not z:
@@ -51,7 +50,7 @@ class SuggestionFeature:
                     {
                         "target_id": str(s["target_id"]),
                         "target_title": target.title,
-                        "target_url": target.rel_path.removesuffix(suffix) + "/",
+                        "target_url": ctx.url_for(target.rel_path),
                         "reason": s["reason"],
                         "confidence": s["confidence"],
                     }

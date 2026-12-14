@@ -9,6 +9,8 @@ logger = logging.getLogger(
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 
 
@@ -18,7 +20,7 @@ class PreviewExporter:
     def export(
         self,
         store: ZettelStore,
-        file_suffix: str = ".md",
+        url_for: Callable[[str], str],
         *,
         max_excerpt_length: int = 200,
     ) -> dict:
@@ -26,7 +28,7 @@ class PreviewExporter:
 
         for z in store.zettels:
             zid = str(z.id)
-            url = z.rel_path.removesuffix(file_suffix) + "/"
+            url = url_for(z.rel_path)
             excerpt = self._extract_excerpt(z.body, max_excerpt_length)
             previews[zid] = {"title": z.title, "excerpt": excerpt, "url": url}
 

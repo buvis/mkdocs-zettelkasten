@@ -29,7 +29,7 @@ class PreviewFeature:
     def compute(self, ctx: PipelineContext) -> None:
         self._preview_data = self._exporter.export(
             ctx.store,
-            file_suffix=ctx.config.file_suffix,
+            ctx.url_for,
             max_excerpt_length=ctx.config.max_excerpt_length,
         )
 

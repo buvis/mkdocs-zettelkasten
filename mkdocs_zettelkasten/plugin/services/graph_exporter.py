@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mkdocs_zettelkasten.plugin.entities.zettel import Zettel
     from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 
@@ -15,10 +17,10 @@ class GraphExporter:
         store: ZettelStore,
         tags_metadata: list[dict[str, Any]],
         backlinks: dict[int, list[Zettel]],
-        file_suffix: str = ".md",
+        url_for: Callable[[str], str],
     ) -> dict:
         tags_by_path = {m["src_path"]: m.get("tags", []) for m in tags_metadata}
-        nodes, id_set = self._build_nodes(store, tags_by_path, file_suffix)
+        nodes, id_set = self._build_nodes(store, tags_by_path, url_for)
 
         seen_edges: set[tuple[str, str, str]] = set()
         edges = self._build_backlink_edges(backlinks, id_set, seen_edges)
@@ -37,7 +39,7 @@ class GraphExporter:
     def _build_nodes(
         store: ZettelStore,
         tags_by_path: dict[str, list[str]],
-        file_suffix: str,
+        url_for: Callable[[str], str],
     ) -> tuple[list[dict[str, Any]], set[str]]:
         id_set: set[str] = set()
         nodes = []
@@ -47,7 +49,7 @@ class GraphExporter:
             node: dict[str, Any] = {
                 "id": zid,
                 "title": z.title,
-                "url": z.rel_path.removesuffix(file_suffix) + "/",
+                "url": url_for(z.rel_path),
                 "tags": tags_by_path.get(z.rel_path, []) or [],
             }
             if z.note_type is not None:

@@ -270,6 +270,10 @@ class TestSequenceChain:
 # -- Tests: Export chains -----------------------------------------------------
 
 
+def _url_for(rel_path: str) -> str:
+    return rel_path.removesuffix(".md") + "/"
+
+
 class TestGraphExportChain:
     """ZettelService → GraphExporter produces valid graph data."""
 
@@ -282,7 +286,7 @@ class TestGraphExportChain:
             {"src_path": "2.md", "tags": ["test", "lit"]},
         ]
 
-        graph = exporter.export(svc.store, tags_metadata, backlinks)
+        graph = exporter.export(svc.store, tags_metadata, backlinks, _url_for)
 
         assert len(graph["nodes"]) == 2
         node_ids = {n["id"] for n in graph["nodes"]}
@@ -295,7 +299,7 @@ class TestGraphExportChain:
         backlinks = BacklinkProcessor.process(svc.store, svc.link_map.resolved)
         exporter = GraphExporter()
 
-        graph = exporter.export(svc.store, [], backlinks)
+        graph = exporter.export(svc.store, [], backlinks, _url_for)
 
         node = graph["nodes"][0]
         assert node["id"] == "1"
@@ -311,7 +315,7 @@ class TestGraphExportChain:
         backlinks = BacklinkProcessor.process(svc.store, svc.link_map.resolved)
         exporter = GraphExporter()
 
-        graph = exporter.export(svc.store, [], backlinks)
+        graph = exporter.export(svc.store, [], backlinks, _url_for)
 
         seq_edges = [e for e in graph["edges"] if e.get("type") == "sequence"]
         assert len(seq_edges) == 1
@@ -326,7 +330,7 @@ class TestPreviewExportChain:
         svc = _build_service(tmp_path, {"1.md": ZETTEL_A, "2.md": ZETTEL_B})
         exporter = PreviewExporter()
 
-        previews = exporter.export(svc.store)
+        previews = exporter.export(svc.store, _url_for)
 
         assert "1" in previews
         assert "2" in previews
