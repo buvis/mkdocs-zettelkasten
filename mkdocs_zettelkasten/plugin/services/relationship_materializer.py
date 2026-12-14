@@ -75,33 +75,11 @@ def _find_sequence_root(
         current = z.sequence_parent_id
 
 
-def materialize_sequences(
+def _build_breadcrumb(
     zettel: Zettel,
-    sequence_children: dict[int, list[int]],
     store: ZettelStore,
     url_for: Callable[[str], str],
-) -> None:
-    # Parent
-    if zettel.sequence_parent_id is not None:
-        parent = store.get_by_id(zettel.sequence_parent_id)
-        if parent:
-            zettel.sequence_parent = {
-                "url": url_for(parent.rel_path),
-                "title": parent.title,
-            }
-
-    # Children
-    for child_id in sequence_children.get(zettel.id, []):
-        child = store.get_by_id(child_id)
-        if child:
-            zettel.sequence_children.append(
-                {
-                    "url": url_for(child.rel_path),
-                    "title": child.title,
-                }
-            )
-
-    # Breadcrumb (walk ancestors root-ward, then reverse)
+) -> list[SequenceRef]:
     breadcrumb: list[SequenceRef] = []
     current_id = zettel.sequence_parent_id
     visited: set[int] = set()
@@ -118,29 +96,66 @@ def materialize_sequences(
         )
         current_id = ancestor.sequence_parent_id
     breadcrumb.reverse()
-    zettel.sequence_breadcrumb = breadcrumb
+    return breadcrumb
 
-    # Build full tree if zettel is in any sequence
-    if zettel.sequence_parent_id is not None or zettel.id in sequence_children:
-        root_id = _find_sequence_root(zettel.id, store)
-        _cur = zettel.id
 
-        def _make_tree_node(z: Zettel, ch: list[SequenceTreeNode]) -> SequenceTreeNode:
-            return {
-                "url": url_for(z.rel_path),
-                "title": z.title,
-                "current": z.id == _cur,
-                "children": ch,
+def _build_sequence_tree(
+    zettel: Zettel,
+    sequence_children: dict[int, list[int]],
+    store: ZettelStore,
+    url_for: Callable[[str], str],
+) -> list[SequenceTreeNode]:
+    root_id = _find_sequence_root(zettel.id, store)
+    current_id = zettel.id
+
+    def _make_tree_node(z: Zettel, ch: list[SequenceTreeNode]) -> SequenceTreeNode:
+        return {
+            "url": url_for(z.rel_path),
+            "title": z.title,
+            "current": z.id == current_id,
+            "children": ch,
+        }
+
+    tree_node = build_tree_node(
+        root_id,
+        sequence_children,
+        store.get_by_id,
+        _make_tree_node,
+        visited=set(),
+    )
+    return [tree_node] if tree_node else []
+
+
+def materialize_sequences(
+    zettel: Zettel,
+    sequence_children: dict[int, list[int]],
+    store: ZettelStore,
+    url_for: Callable[[str], str],
+) -> None:
+    if zettel.sequence_parent_id is not None:
+        parent = store.get_by_id(zettel.sequence_parent_id)
+        if parent:
+            zettel.sequence_parent = {
+                "url": url_for(parent.rel_path),
+                "title": parent.title,
             }
 
-        tree_node = build_tree_node(
-            root_id,
-            sequence_children,
-            store.get_by_id,
-            _make_tree_node,
-            visited=set(),
+    for child_id in sequence_children.get(zettel.id, []):
+        child = store.get_by_id(child_id)
+        if child:
+            zettel.sequence_children.append(
+                {
+                    "url": url_for(child.rel_path),
+                    "title": child.title,
+                }
+            )
+
+    zettel.sequence_breadcrumb = _build_breadcrumb(zettel, store, url_for)
+
+    if zettel.sequence_parent_id is not None or zettel.id in sequence_children:
+        zettel.sequence_tree = _build_sequence_tree(
+            zettel, sequence_children, store, url_for
         )
-        zettel.sequence_tree = [tree_node] if tree_node else []
 
     logger.debug(
         "Sequence for %s: parent=%s, children=%d, depth=%d",
