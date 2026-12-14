@@ -108,6 +108,16 @@
       "file": "mkdocs_zettelkasten/plugin/services/suggestion_service.py:38",
       "reason": "real build-crash path but outside this PRD module scope (parser boundary + tags index); needs its own change with tests",
       "prd": "00055-validate-frontmatter-types-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "Other consumers of the raw `tags_metadata` still crash on malformed tags. `suggestion_service` runs `set(m.get(\"tags\", []))`. A valid note with `tags: 5`, `tags: [[a]]` or an empty `tags:` (null) raises `TypeError` (checked for `set(5)`). `graph_exporter` passes the raw value through unchanged. The spec's field-level fix only covers `tags_service`, but the problem statement says the build must not break. The tags service could expose sanitized metadata instead.",
+      "severity": "\ud83d\udfe1",
+      "file": "mkdocs_zettelkasten/plugin/services/suggestion_service.py:38",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00055-validate-frontmatter-types-v1.md"
     }
   ]
 }

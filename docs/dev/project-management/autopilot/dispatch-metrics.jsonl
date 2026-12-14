@@ -205,3 +205,6 @@
 {"id":"280abe58","ended_at":1797218267,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"id":"b3e09f71","ended_at":1797218267,"elapsed_s":92,"outcome":"ok","detail":"closed-by: commit a40d0acec4a632eecc126dcf3f560f9e61b542d1"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797218267,"phase":"done","prd":"00055-validate-frontmatter-types-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797218287,"phase":"build","prd":"00055-validate-frontmatter-types-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797218295,"phase":"done","prd":"00055-validate-frontmatter-types-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797218367,"phase":"build","prd":"00055-validate-frontmatter-types-v1.md"}
