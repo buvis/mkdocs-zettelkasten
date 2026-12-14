@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import typing
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
@@ -42,6 +43,31 @@ from mkdocs_zettelkasten.plugin.services.relationship_materializer import (
 from mkdocs_zettelkasten.plugin.services.tags_service import TagsService
 from mkdocs_zettelkasten.plugin.services.zettel_service import ZettelService
 
+_LOG_LEVEL_CHOICES = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
+
+def _build_config_scheme() -> tuple[tuple[str, typing.Any], ...]:
+    """Derive the mkdocs config_scheme from ZettelkastenConfig's fields.
+
+    Every field becomes a scalar option with the field's type and default,
+    except two named overrides: "log_level" (Choice over the five level
+    names; the dataclass field is a plain str) and "timezone" (the scheme
+    input is the raw configured string _resolve_timezone consumes, not the
+    dataclass's resolved ZoneInfo).
+    """
+    hints = typing.get_type_hints(ZettelkastenConfig)
+    overrides = {
+        "log_level": config_options.Choice(choices=_LOG_LEVEL_CHOICES, default="INFO"),
+        "timezone": config_options.Type(str, default=""),
+    }
+    scheme: list[tuple[str, typing.Any]] = []
+    for name, f in ZettelkastenConfig.__dataclass_fields__.items():
+        if name in overrides:
+            scheme.append((name, overrides[name]))
+            continue
+        scheme.append((name, config_options.Type(hints[name], default=f.default)))
+    return tuple(scheme)
+
 
 # reference: https://www.mkdocs.org/dev-guide/plugins
 class ZettelkastenPlugin(BasePlugin):
@@ -50,54 +76,7 @@ class ZettelkastenPlugin(BasePlugin):
     Orchestrates tag generation, zettel management, and page adaptation.
     """
 
-    config_scheme = (
-        (
-            "log_level",
-            config_options.Choice(
-                choices=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
-                default="INFO",
-            ),
-        ),
-        (
-            "log_format",
-            config_options.Type(
-                str,
-                default="%(log_color)s%(levelname)-7s%(reset)s -  [%(green)s%(asctime)s.%(msecs)03d%(reset)s] <%(blue)s%(name)s%(reset)s>: %(message_log_color)s%(message)s%(reset)s",
-            ),
-        ),
-        ("id_key", config_options.Type(str, default="id")),
-        ("date_key", config_options.Type(str, default="date")),
-        ("last_update_key", config_options.Type(str, default="last_update")),
-        ("tags_key", config_options.Type(str, default="tags")),
-        ("type_key", config_options.Type(str, default="type")),
-        ("maturity_key", config_options.Type(str, default="maturity")),
-        ("role_key", config_options.Type(str, default="role")),
-        ("sequence_key", config_options.Type(str, default="sequence")),
-        ("id_format", config_options.Type(str, default=r"^\d{14}$")),
-        ("timezone", config_options.Type(str, default="")),
-        ("validation_enabled", config_options.Type(bool, default=True)),
-        ("editor_enabled", config_options.Type(bool, default=False)),
-        ("editor_repo", config_options.Type(str, default="")),
-        ("editor_branch", config_options.Type(str, default="master")),
-        ("editor_docs_prefix", config_options.Type(str, default="docs")),
-        ("date_format", config_options.Type(str, default="%Y-%m-%d")),
-        ("icon_references", config_options.Type(str, default="fa fa-book")),
-        ("icon_backlinks", config_options.Type(str, default="fa fa-link")),
-        ("file_suffix", config_options.Type(str, default=".md")),
-        ("graph_enabled", config_options.Type(bool, default=False)),
-        ("preview_enabled", config_options.Type(bool, default=False)),
-        ("suggestions_enabled", config_options.Type(bool, default=False)),
-        ("workflow_enabled", config_options.Type(bool, default=False)),
-        ("transclusion_strip_heading", config_options.Type(bool, default=True)),
-        ("minify_js", config_options.Type(bool, default=True)),
-        ("fleeting_stale_days", config_options.Type(int, default=7)),
-        ("review_stale_days", config_options.Type(int, default=30)),
-        ("max_suggestions", config_options.Type(int, default=5)),
-        ("suggestion_confidence_threshold", config_options.Type(float, default=0.3)),
-        ("max_excerpt_length", config_options.Type(int, default=200)),
-        ("max_embed_depth", config_options.Type(int, default=5)),
-        ("min_mention_title_length", config_options.Type(int, default=3)),
-    )
+    config_scheme = _build_config_scheme()
 
     def __init__(self) -> None:
         super().__init__()
