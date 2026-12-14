@@ -17,7 +17,7 @@ lint:
 	uv run ruff check . && uv run ruff format --check .
 
 typecheck:
-	uv run pyright mkdocs_zettelkasten/
+	uv run pyright
 
 check: lint typecheck test
 
