@@ -146,6 +146,14 @@ class Zettel:
         return self._meta.meta
 
     @property
+    def info(self) -> ZettelMeta:
+        return self._meta
+
+    @property
+    def rels(self) -> ZettelRelationships:
+        return self._rels
+
+    @property
     def links(self) -> list[str]:
         return self._meta.links
 

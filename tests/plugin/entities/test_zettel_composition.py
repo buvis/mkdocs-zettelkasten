@@ -155,3 +155,22 @@ class TestZettelFacade:
         zettel = Zettel.from_parts(sample_meta)
         assert zettel._meta is sample_meta
         assert isinstance(zettel._rels, ZettelRelationships)
+
+    def test_info_is_the_zettel_meta_instance(self, sample_meta: ZettelMeta) -> None:
+        zettel = Zettel.from_parts(sample_meta)
+        assert zettel.info is sample_meta
+
+    def test_rels_is_the_zettel_relationships_instance(
+        self, sample_meta: ZettelMeta
+    ) -> None:
+        rels = ZettelRelationships(
+            backlinks=[{"url": "a/", "title": "A", "snippet": None}],
+        )
+        zettel = Zettel.from_parts(sample_meta, rels)
+        assert zettel.rels is rels
+
+    def test_meta_property_still_the_frontmatter_dict(
+        self, sample_meta: ZettelMeta
+    ) -> None:
+        zettel = Zettel.from_parts(sample_meta)
+        assert zettel.meta is sample_meta.meta
