@@ -1,0 +1,154 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`_make_zettel_mock` grew from about 58 to 86 lines (mechanical block), over the 50-line limit. The `.info`/`.rels` block is a pure kwargs mirror and the design mandated it, but the function is now one long assignment list. Split it, e.g. `_make_info(...)` and `_make_rels(...)` helpers returning the two SimpleNamespaces, or build `info` from the same dict that feeds the flat attributes.",
+    "file": "tests/plugin/conftest.py:10",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The design's \"Mock regression\" test is missing. The design says to assert `_make_zettel_mock(...).info.title == \"X\"` and to pin that `.info` and `.rels` mirror the flat kwargs. No test pins it. The flat attributes (`z.title`, `z.rel_path`, ...) also stay on the mock, so a mock-backed test that sets or reads a flat name passes against an API `Zettel` no longer has. Add one small test that checks `.info` and `.rels` against the kwargs, or drop the dead flat attributes now that every consumer reads `.info`.",
+    "file": "tests/plugin/conftest.py:41",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The shared-tag suggestion test accepts either outcome. Require the fixture's expected source, target, and reason so the test fails when the suggestion is missing.",
+    "file": "tests/plugin/services/test_service_chains.py:379",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The 86-line mock factory builds separate default containers for `links` and `link_snippets`. Initialize the nested fields from `z.links` and `z.link_snippets` and group the existing assignments by metadata and relationships to simplify the factory.",
+    "file": "tests/plugin/conftest.py:10",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Stale section comment: `# -- Relationship properties (read-write) --` now sits above getters with no setters. Rename it to read-only.",
+    "file": "mkdocs_zettelkasten/plugin/entities/zettel.py:156",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "AGENTS.md invariant 8 names the enforcing test as `test_zettel_composition.py::test_zettel_flat_properties_are_the_template_contract`. The test is a method of `TestZettelFacade`, so the real pytest node id is `...::TestZettelFacade::test_zettel_flat_properties_are_the_template_contract`. A copy-pasted `pytest` command would select nothing. Fix the id in the doc, or hoist the test to module level.",
+    "file": "AGENTS.md:17",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The ledger row says \"the 8 `info`/`rels` property insertions replace the deleted passthroughs\". Only 5 of the 8 inserted diff lines are new (2 property bodies plus a blank and decorator). The other 3 are the `links` property re-added by diff alignment. The net -60 figure is correct (68 deleted, 8 inserted, matching the diffstat); only the explanation is loose.",
+    "file": "docs/dev/project-management/audit-results/deletion-ledger.md:9",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Mechanical hedge: `test_suggestions_from_shared_tags` asserts `100 in suggestions or 200 in suggestions`, though the comment says suggestions should exist in both directions. The diff did not touch this test, but the retargeted `suggestion_service.py` path runs through it. Tighten it to `and`, after confirming the service really emits both directions.",
+    "file": "tests/plugin/services/test_service_chains.py:379",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Consumers read metadata that stays in the contract through the flat properties (`note_type`, `maturity`, `links`, `is_moc`) instead of `zettel.info`. The PRD says internal consumers read metadata through `zettel.info`. These names are kept in the contract, so nothing breaks, but the \"consumers use info\" rule is only partly followed.",
+    "file": "mkdocs_zettelkasten/plugin/services/workflow_service.py:122",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`_make_zettel_mock` still sets the deleted flat attributes (`z.title`, `z.rel_path`, `z.path`, `z.body`, `z.role`, `z.source`, `z.sequence_parent_id`, `z.link_snippets`, `z.sequence_parent`) next to `info` and `rels`. A mock-based test could therefore pass while production code reads a removed property. The property-list test and pyright cover this, so the risk is small.",
+    "file": "tests/plugin/conftest.py:41",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "I did not rerun the Phase 2 site diff (`mkdocs build --strict` before and after, then `diff -r`). I can only confirm the necessary part: `git diff 8c70c97 HEAD -- mkdocs_zettelkasten/themes` is empty, so `content.html` is unchanged. The ledger records that baseline ref.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The design summary says ten properties were deleted and calls the nested fixtures `MagicMock` objects. The diff removes nine properties and uses `SimpleNamespace`. Correct the summary and state that the setter test checks all 16 properties.",
+    "file": "docs/dev/project-management/designs/00060-adopt-composition-delete-facade-v1-design.md:24",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The supplied `make check` log records 609 passing tests. The separate Phase 2 browser gate has no recorded result in the review evidence.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Seven migrated tests still pass on the baseline. They cover label preservation, existing headings, and unchanged metadata behavior. The composition and property-list tests pin the new access contract.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The project capsule records that malformed tags can still crash suggestion and graph generation. This input-validation gap predates the access-path change.",
+    "file": "docs/dev/project-management/meta/project-capsule.md:130",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The malformed-frontmatter build test spans 55 lines. The diff only retargets a property read and wraps its assertion.",
+    "file": "tests/plugin/test_vault_compatibility.py:211",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Mechanical replay: 3 touched tests pass against the pre-change code — `test_md_link_label_equal_to_target_preserved`, `test_wiki_link_alias_equal_to_target_preserved`, `test_wiki_link_alias_equal_to_target_with_suffix_preserved`. They do not pin this change.",
+    "file": "tests/plugin/adapters/test_page_links_to_zettels.py",
+    "reason": "single-voice; mechanical fail-first replay on a behavior-preserving refactor, whose tests pass against the pre-change code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Mechanical replay: 2 touched tests pass against the pre-change code — `test_preserve_existing_h1`, `test_ignore_leading_whitespace_in_h1`. They do not pin this change.",
+    "file": "tests/plugin/adapters/test_page_title.py",
+    "reason": "single-voice; mechanical fail-first replay on a behavior-preserving refactor, whose tests pass against the pre-change code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Mechanical replay: 2 touched tests pass against the pre-change code — `test_meta_properties_read_only`, `test_meta_property_still_the_frontmatter_dict`. They do not pin this change.",
+    "file": "tests/plugin/entities/test_zettel_composition.py",
+    "reason": "single-voice; mechanical fail-first replay on a behavior-preserving refactor, whose tests pass against the pre-change code by design"
+  }
+]
