@@ -1,0 +1,34 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The supplied strict build covers the repository config. Task 3 requires a separate build using the YAML from the demo fence, and the supplied results do not record that build.",
+    "file": "docs/20211122195311.md:45",
+    "reason": "single-voice; and verified false this cycle - Carl built the demo-fence YAML with `uv run mkdocs build --strict -f <tmp>/mkdocs.yml` and reported return code 0"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The design review log repeats the same gap in demo verification. Combine the two entries and retain both dispatch references.",
+    "file": "docs/dev/project-management/designs/00040-fix-docs-v1-design.md:195",
+    "reason": "single-voice; targets a development artifact under docs/dev/project-management/designs/, not the PRD deliverable"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "README Manual acceptance block lists `make run-no-validation` twice (README.md:56 and README.md:60). This is pre-existing and not a spec requirement, so I treat it as out of scope.",
+    "file": "README.md",
+    "reason": "single-voice; pre-existing and declared out of scope by the reviewer who raised it"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "README.md:80 still says \"there is no pinned requirements file to update\". It does not name the removed file's path, so the acceptance check \"README no longer names the removed requirements file\" is met. The wording is generic, not stale.",
+    "file": "README.md",
+    "reason": "single-voice; the reviewer who raised it states the acceptance check is met and the wording is not stale"
+  }
+]

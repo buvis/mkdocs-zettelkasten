@@ -150,3 +150,11 @@
 {"id":"813dfe03","ended_at":1797212416,"elapsed_s":46,"outcome":"ok","detail":"closed-by: commit ffb0f9933f022f3971eb5f30e844021149679461"}
 {"id":"08531e3d","ended_at":1797212416,"elapsed_s":200,"outcome":"ok","detail":"closed-by: commit fbcbc6dd9593a98d536f2520b71c594e18c1b78b"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797212416,"phase":"review","prd":"00040-fix-docs-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797212446,"phase":"review","prd":"00040-fix-docs-v1.md"}
+{"id":"0a482a30","kind":"bob","task":"review-20261214-00040-c1","queued_at":1797212489,"prompt_bytes":13257}
+{"id":"da046b4a","kind":"carl","task":"review-20261214-00040-c1","queued_at":1797212489,"prompt_bytes":6648}
+{"id":"0a482a30","ended_at":1797212697,"elapsed_s":208,"outcome":"ok","detail":null}
+{"id":"da046b4a","ended_at":1797212700,"elapsed_s":211,"outcome":"ok","detail":null}
+{"id":"0a482a30","ended_at":1797212779,"elapsed_s":290,"outcome":"ok","detail":null}
+{"id":"da046b4a","ended_at":1797212779,"elapsed_s":290,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797212816,"phase":"done","prd":"00040-fix-docs-v1.md"}
