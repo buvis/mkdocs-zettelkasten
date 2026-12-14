@@ -168,6 +168,32 @@ def _resolve(href: str, source_url: str, site_url: str | None) -> tuple[str, str
     return unquote(path[len(base) :]), fragment
 
 
+def test_strict_build_resolves_percent_encoded_link_to_file_with_reserved_character(
+    tmp_path: Path,
+) -> None:
+    """Regression for R8: a real strict build must resolve the %3F-encoded
+    href to the actual file on disk, not just produce the encoded string."""
+    docs_dir = tmp_path / "docs"
+    docs_dir.mkdir()
+    (docs_dir / "a?b.md").write_text(
+        "---\nid: 20261201000099\ndate: 2026-12-01\ntitle: Reserved Char Note\n"
+        "---\n\nRESERVED-CHAR-BODY-MARKER\n"
+    )
+    (docs_dir / "index.md").write_text(
+        "---\nid: 20261201000098\ndate: 2026-12-01\ntitle: Home\n---\n\n"
+        "[Link](a?b.md)\n"
+    )
+    config = _build_config(tmp_path, use_directory_urls=False, site_url=None)
+    build(config)
+    site_dir = tmp_path / "site"
+    page_html = (site_dir / "index.html").read_text()
+    href = _href_for_label(page_html, "Link")
+    assert "%3F" in href
+    resolved, _ = _resolve(href, "index.html", None)
+    assert resolved == "a?b.html"
+    assert "RESERVED-CHAR-BODY-MARKER" in (site_dir / resolved).read_text()
+
+
 _CONFIGS = [
     pytest.param((True, _SITE_URL), id="dir-urls-site-url"),
     pytest.param((True, None), id="dir-urls-no-site-url"),
