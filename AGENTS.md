@@ -59,6 +59,16 @@ fixing it is queued).
    still hosts the parser; don't add more parsing logic to the entity.
 7. **Page destinations [GAP → 00036].** Use MkDocs `File.url` for resolved note destinations.
    Cover directory URLs, flat URLs and an unset `site_url` when changing link rendering.
+8. **Zettel template contract [HOLDS].** `themes/zettelkasten/content.html` reads exactly
+   13 flat properties off `Zettel`: `id`, `is_moc`, `note_type`, `maturity`, `links`,
+   `last_update_date`, `backlinks`, `unlinked_mentions`, `suggested_links`, `moc_parents`,
+   `sequence_breadcrumb`, `sequence_children`, `sequence_tree`. Everything else — identity
+   and content fields (`title`, `path`, `rel_path`, `body`, `link_snippets`, `source`,
+   `role`, `sequence_parent_id`) and relationship internals (`sequence_parent`) — is reached
+   via `zettel.info.<name>` (`ZettelMeta`) or `zettel.rels.<name>` (`ZettelRelationships`),
+   never as a flat property. None of the 16 properties on `Zettel` (the 13 above plus
+   `meta`, `info`, `rels`) has a setter. Enforced by
+   `tests/plugin/entities/test_zettel_composition.py::test_zettel_flat_properties_are_the_template_contract`.
 
 ## Conventions
 
