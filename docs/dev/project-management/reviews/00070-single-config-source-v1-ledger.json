@@ -1,0 +1,114 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The regression test `test_resolve_timezone_error_still_logs_through_reordered_on_config` passes against the pre-change code (fail-first replay). It uses `caplog`, which attaches its own handler, so it cannot detect the lost console visibility that is the real regression. Change it to assert that a `StreamHandler` is attached before the error is emitted, or drop it once the order fix lands.",
+    "file": "tests/plugin/test_plugin.py:87",
+    "reason": "single-voice; the same test is covered by R5 (high, order dependence) which is queued for fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No test shows that `on_config` hydrates `zk_config` from the raw config with non-default values. `_make_plugin` uses defaults for almost every field, and `log_level` is the only value that differs. Nothing checks that `config[\"extra\"]` no longer receives `transclusion_strip_heading`. `config` is a bare `MagicMock`, so such an assertion would be meaningless there. Task 3 asked for both checks. Add a test with a real dict for `config[\"extra\"]` and with distinct values for `editor_repo`, `log_format` and `minify_js`.",
+    "file": "tests/plugin/test_plugin.py:122",
+    "reason": "single-voice; subsumed by R10 (two voices) which queues the same config-to-hook coverage"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The `on_page_markdown` and `on_post_build` tests set `plugin.zk_config` to a `MagicMock`. A misspelled attribute such as `zk_config.icon_reference` would still pass. Use a real `ZettelkastenConfig(...)` instance in those tests.",
+    "file": "tests/plugin/test_plugin.py:290",
+    "reason": "single-voice; the real-config substitution it asks for is part of R10's queued coverage task"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The Phase 0 surface records `site/config-surface-before.txt` and `site/config-surface-after.txt` are not on disk, so the diff acceptance cannot be checked. I recomputed the surface on HEAD and compared it with the pre-change scheme (from `ecf6b7a~1`). It is identical: 34 names, same defaults, same option types, with `log_level` as Choice and every other option as Type.",
+    "file": "N/A",
+    "reason": "single-voice, and the reviewer closed it himself: the surface was recomputed and matched. `site/` is a gitignored build artifact, so the snapshot files are not expected to persist."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The design presents a full generator that uses `f.type`, then explains that the generator must use `get_type_hints`. Keep one correct example to remove the conflicting instructions.",
+    "file": "docs/dev/project-management/designs/00070-single-config-source-v1-design.md:102",
+    "reason": "single-voice; the design doc is a historical record of this PRD's design pass, and the shipped code already uses `get_type_hints`"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Initialize plugin.zk_config in _make_plugin to eliminate repeated MagicMock setup",
+    "file": "tests/plugin/test_plugin.py:290",
+    "reason": "single-voice; same fixture change as R8 and R10, which R10's queued task covers"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `k in ZettelkastenConfig.__dataclass_fields__` guard in the `on_config` comprehension never excludes anything. The scheme is generated from the same fields, so it is dead logic. The design's dispatch-3 review already noted it. Drop the clause and keep `k != \"timezone\"`.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:112",
+    "reason": "single-voice low; the guard is harmless and defends the comprehension if the scheme ever gains a non-dataclass key"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `site/config-surface-before.txt` and `site/config-surface-after.txt` records that tasks 1 and 2 require do not exist; `site/` is gitignored and the files are absent. The before/after `diff` acceptance cannot be reproduced from the repo. I ran the surface command on HEAD and compared it by eye with the old literal tuple, and it matches. Commit the snapshot somewhere tracked, or note in the PRD that the check was made by hand.",
+    "file": "N/A",
+    "reason": "single-voice low; Alice and Blake each recomputed the 34-option surface independently and both matched the pre-change scheme, so the acceptance is evidenced in this review file"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The comment in `on_config` mentions \"the acceptance grep\" and the `.items()` workaround. That describes a process artifact, not the code's reason. The comment on the `timezone` override in the scheme builder is acceptable.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:108",
+    "reason": "single-voice low, comment wording only"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied results do not record the required before-and-after comparison for all 34 options. The parity tests check the current scheme against the current dataclass. Compare the snapshots to establish compatibility with the pre-change scheme.",
+    "file": "docs/dev/project-management/prds/wip/00070-single-config-source-v1.md:1",
+    "reason": "single-voice low; same acceptance as R9/R17, independently verified by two reviewers in this cycle"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "All five config tests passed against the base in the supplied replay. The checklist flags this, but old-code passes are expected for tests that pin the public behavior of this refactor.",
+    "file": "tests/plugin/test_config.py:8",
+    "reason": "mechanical replay fact, not a defect: PRD 00070 is a behavior-preserving refactor, so parity tests passing against the base is the intended result. Bob raised and closed it himself in his KNOWN bucket."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The log-level override repeats the `\"INFO\"` default. Changing the dataclass default would leave MkDocs on the old value. Read the default from the dataclass field and keep the `Choice` validator.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:61",
+    "reason": "single-voice; the config parity test `test_config_scheme_defaults_match_dataclass` already fails loudly if the two defaults diverge, so the duplication cannot drift silently"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "test_each_scheme_validator_accepts_its_dataclass_default has no assertion: it only proves the code does not raise",
+    "file": "tests/plugin/test_config.py:33",
+    "reason": "duplicate of R1, which four voices raised and which is queued for fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`_build_config_scheme` is typed `tuple[tuple[str, typing.Any], ...]`. The design contract uses `config_options.BaseConfigOption`. The file also has both `import typing` and `from typing import TYPE_CHECKING, cast`.",
+    "file": "mkdocs_zettelkasten/plugin/plugin.py:49",
+    "reason": "merged into R11, which carries the same BaseConfigOption annotation fix and is queued"
+  }
+]
