@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
     from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 
+from mkdocs_zettelkasten.plugin.utils.build_output import add_generated_file_to_build
 from mkdocs_zettelkasten.plugin.utils.jinja_utils import create_jinja_environment
 
 logger = logging.getLogger(
@@ -108,16 +109,9 @@ class ValidationService:
         if self._site_dir is None:
             msg = "configure() must be called before add_to_build()"
             raise RuntimeError(msg)
-        # deferred: avoid import-time mkdocs coupling
-        from mkdocs.structure.files import File
-
-        new_file = File(
-            path=str(self.output_filename),
-            src_dir=str(self.output_folder),
-            dest_dir=self._site_dir,
-            use_directory_urls=False,
+        new_file = add_generated_file_to_build(
+            files, str(self.output_filename), self.output_folder, self._site_dir
         )
-        files.append(new_file)
         logger.info("Validation report added as %s", new_file.src_path)
 
     def _check_invalid_files(self, invalid_files: list) -> None:

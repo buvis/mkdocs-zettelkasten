@@ -15,6 +15,7 @@ from mkdocs_zettelkasten.plugin.constants import (
     TYPE_LITERATURE,
     TYPE_PERMANENT,
 )
+from mkdocs_zettelkasten.plugin.utils.build_output import add_generated_file_to_build
 from mkdocs_zettelkasten.plugin.utils.date_utils import convert_string_to_date
 from mkdocs_zettelkasten.plugin.utils.jinja_utils import create_jinja_environment
 
@@ -88,16 +89,9 @@ class WorkflowService:
         if self.output_folder is None or self._site_dir is None:
             msg = "configure() must be called before add_to_build()"
             raise RuntimeError(msg)
-        # deferred: avoid import-time mkdocs coupling
-        from mkdocs.structure.files import File
-
-        new_file = File(
-            path="workflow.md",
-            src_dir=str(self.output_folder),
-            dest_dir=self._site_dir,
-            use_directory_urls=False,
+        add_generated_file_to_build(
+            files, "workflow.md", self.output_folder, self._site_dir
         )
-        files.append(new_file)
 
     def _resolve_backlinks(self, backlinks):
         ids: set[int] = set()

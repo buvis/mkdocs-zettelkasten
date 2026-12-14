@@ -13,6 +13,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from mkdocs_zettelkasten.plugin.utils.build_output import add_generated_file_to_build
 from mkdocs_zettelkasten.plugin.utils.jinja_utils import create_jinja_environment
 from mkdocs_zettelkasten.plugin.utils.metadata_utils import extract_file_metadata
 
@@ -115,16 +116,9 @@ class TagsService:
         """
         Add the generated tags file to the MkDocs build list.
         """
-        # deferred: avoid import-time mkdocs coupling
-        from mkdocs.structure.files import File
-
-        new_file = File(
-            path=str(self.tags_filename),
-            src_dir=str(self.tags_folder),
-            dest_dir=self._site_dir,
-            use_directory_urls=False,
+        new_file = add_generated_file_to_build(
+            files, str(self.tags_filename), self.tags_folder, self._site_dir
         )
-        files.append(new_file)
         logger.info("List of pages per tag added as %s", new_file.src_path)
 
     def _create_tag_map(self) -> dict[str, list[dict[str, Any]]]:
