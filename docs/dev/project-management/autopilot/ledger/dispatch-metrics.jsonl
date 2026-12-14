@@ -219,3 +219,5 @@
 {"id":"07afcd78","ended_at":1797221166,"elapsed_s":657,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797221191,"phase":"review","prd":"00060-adopt-composition-delete-facade-v1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797221552,"phase":"done","prd":"00060-adopt-composition-delete-facade-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1797221603,"phase":"done","prd":"00060-adopt-composition-delete-facade-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797221673,"phase":"build","prd":"00060-adopt-composition-delete-facade-v1.md"}
