@@ -85,28 +85,39 @@ class TestZettelkastenPlugin:
         assert plugin.logger.level == logging.WARNING
 
     def test_resolve_timezone_error_still_logs_through_reordered_on_config(
-        self, caplog
+        self,
     ) -> None:
         plugin = self._make_plugin()
         plugin.config["timezone"] = "Not/A_Real_Zone"
         config = MagicMock()
 
-        # `plugin.logger` has propagate=False, so pytest's caplog handler
-        # only reaches it when the logger already existed in
-        # logging.Logger.manager.loggerDict before this test's setup ran
-        # (see _pytest.logging.catching_logs.__enter__). Attach the handler
-        # directly instead of relying on that registration order.
-        plugin.logger.addHandler(caplog.handler)
-        try:
-            with (
-                patch.object(plugin.tags_service, "configure"),
-                caplog.at_level(logging.ERROR, logger="mkdocs.plugins.zettelkasten"),
-            ):
-                plugin.on_config(config)
-        finally:
-            plugin.logger.removeHandler(caplog.handler)
+        # Strip every non-Null handler so the only StreamHandler the test can
+        # see is the one on_config attaches itself. If `_resolve_timezone()`
+        # ran before that attachment (the pre-fix order), the handler
+        # snapshot taken from inside `_resolve_timezone()` would show no
+        # non-Null handler, since on_config would not have attached one yet.
+        for h in list(plugin.logger.handlers):
+            if not isinstance(h, logging.NullHandler):
+                plugin.logger.removeHandler(h)
 
-        assert any("Invalid timezone" in r.message for r in caplog.records)
+        handlers_at_resolve: list[logging.Handler] = []
+        original_resolve = plugin._resolve_timezone
+
+        def recording_resolve() -> ZoneInfo:
+            handlers_at_resolve.extend(plugin.logger.handlers)
+            return original_resolve()
+
+        with (
+            patch.object(plugin.tags_service, "configure"),
+            patch.object(plugin, "_resolve_timezone", side_effect=recording_resolve),
+        ):
+            plugin.on_config(config)
+
+        assert any(
+            isinstance(h, logging.StreamHandler)
+            and not isinstance(h, logging.NullHandler)
+            for h in handlers_at_resolve
+        )
 
     def test_on_config_raises_plugin_error_for_missing_dependency(self) -> None:
         def feature(name: str, depends_on: tuple[str, ...], enabled: bool) -> MagicMock:
