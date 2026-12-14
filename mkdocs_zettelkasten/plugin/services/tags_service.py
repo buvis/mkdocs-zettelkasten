@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 
 import logging
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -162,14 +163,20 @@ class TagsService:
         output_path.write_text(content, encoding="utf-8")
 
 
-def _year_sort_key(meta: dict[str, Any]) -> int:
+def _year_sort_key(meta: dict[str, Any]) -> int | Decimal:
     year = meta.get("year", 5000)
     if isinstance(year, bool):
         return 5000
     if isinstance(year, int):
         return year
     if isinstance(year, str) and year.isdecimal():
-        return int(year)
+        try:
+            return int(year)
+        except ValueError:
+            # A quoted decimal string longer than Python's int()
+            # conversion limit (sys.get_int_max_str_digits) still
+            # sorts correctly via Decimal, which has no such limit.
+            return Decimal(year)
     return 5000
 
 

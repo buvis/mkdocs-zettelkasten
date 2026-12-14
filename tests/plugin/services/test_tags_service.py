@@ -1,7 +1,11 @@
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from mkdocs_zettelkasten.plugin.services.tags_service import TagsService
+from mkdocs_zettelkasten.plugin.services.tags_service import (
+    TagsService,
+    _year_sort_key,
+)
 from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 from tests.plugin.conftest import _make_zettel_mock
 
@@ -263,3 +267,19 @@ class TestTagsService:
             "yearbadstr",
             "noyear",
         ]
+
+
+class TestYearSortKey:
+    def test_plain_int_year(self) -> None:
+        assert _year_sort_key({"year": 2020}) == 2020
+
+    def test_decimal_string_year(self) -> None:
+        assert _year_sort_key({"year": "2020"}) == 2020
+
+    def test_missing_year_sorts_last(self) -> None:
+        assert _year_sort_key({}) == 5000
+
+    def test_oversized_decimal_string_year_does_not_raise(self) -> None:
+        huge_year = "9" * 5000
+        key = _year_sort_key({"year": huge_year})
+        assert key == Decimal(huge_year)
