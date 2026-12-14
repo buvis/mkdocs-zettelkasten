@@ -260,6 +260,47 @@ class TestMalformedFrontmatter:
         assert valid == []
         assert [f.src_path for f in invalid] == ["impossible-date.md"]
 
+    def test_malformed_frontmatter_zero_title_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 9\ndate: 2024-01-01\ntitle: 0\n---\n# Alt\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "zero-title.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["zero-title.md"]
+
+    def test_malformed_frontmatter_false_title_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 10\ndate: 2024-01-01\ntitle: false\n---\n# Alt\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "false-title.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["false-title.md"]
+
+    def test_malformed_frontmatter_list_sequence_is_invalid_note(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 11\ndate: 2024-01-01\nsequence: [1]\n---\n# Title\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "list-sequence.md", content)
+
+        assert valid == []
+        assert [f.src_path for f in invalid] == ["list-sequence.md"]
+
+    def test_malformed_frontmatter_bool_sequence_is_accepted_as_one(
+        self, tmp_path: Path
+    ) -> None:
+        content = "---\nid: 12\ndate: 2024-01-01\nsequence: true\n---\n# Title\nBody\n"
+
+        valid, invalid = _parse_one(tmp_path, "bool-sequence.md", content)
+
+        assert invalid == []
+        assert len(valid) == 1
+        assert valid[0].sequence_parent_id == 1
+
 
 class TestParseYaml:
     def test_non_dict_header_raises_invalid_yaml_structure(self) -> None:

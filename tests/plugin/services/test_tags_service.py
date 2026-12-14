@@ -1,6 +1,9 @@
+import logging
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import MagicMock
+
+import pytest
 
 from mkdocs_zettelkasten.plugin.services.tags_service import (
     TagsService,
@@ -242,6 +245,47 @@ class TestTagsService:
         assert tag_map["ok"] == [svc.metadata[0]]
         assert 42 not in tag_map
         assert "" not in tag_map
+
+    def test_ignoring_unsupported_tags_value_logs_source_path_and_field_name(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        svc = TagsService()
+        config = self._make_config(str(tmp_path))
+        svc.configure(config)
+        svc.metadata = [
+            {"title": "Bad", "tags": "not-a-list", "src_path": "bad.md"},
+            {"title": "Good", "tags": ["python"], "src_path": "good.md"},
+        ]
+
+        with caplog.at_level(logging.WARNING):
+            svc._create_tag_map()
+
+        warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+        assert len(warnings) == 1
+        message = warnings[0].getMessage()
+        assert "bad.md" in message
+        assert "tags" in message
+        assert "good.md" not in message
+
+    def test_ignoring_unsupported_tag_entry_logs_source_path_and_configured_field_name(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        svc = TagsService()
+        config = self._make_config(str(tmp_path))
+        svc.configure(config, tags_key="labels")
+        svc.metadata = [
+            {"title": "Weird", "labels": ["ok", 42], "src_path": "weird.md"},
+        ]
+
+        with caplog.at_level(logging.WARNING):
+            svc._create_tag_map()
+
+        warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+        assert len(warnings) == 1
+        message = warnings[0].getMessage()
+        assert "weird.md" in message
+        assert "labels" in message
+        assert message.count("tags") == 0
 
     def test_malformed_frontmatter_year_sort_handles_mixed_year_types(
         self, tmp_path: Path
