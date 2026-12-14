@@ -156,7 +156,7 @@ class TestValidationService:
 
     def test_broken_sequence_detected(self, tmp_path: Path) -> None:
         z1 = self._make_zettel(1, "a.md")
-        z1.sequence_parent_id = 999
+        z1.info.sequence_parent_id = 999
         store = self._make_store([z1])
 
         vs = ValidationService()
@@ -170,7 +170,7 @@ class TestValidationService:
 
     def test_valid_sequence_not_flagged(self, tmp_path: Path) -> None:
         z1 = self._make_zettel(1, "a.md")
-        z1.sequence_parent_id = 2
+        z1.info.sequence_parent_id = 2
         z2 = self._make_zettel(2, "b.md")
         store = self._make_store([z1, z2])
 

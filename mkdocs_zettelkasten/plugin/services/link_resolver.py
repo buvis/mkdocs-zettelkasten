@@ -41,7 +41,7 @@ class LinkResolver:
                 if target is not None:
                     resolved[zettel.id].add(target.id)
                 else:
-                    broken.append((zettel.rel_path, link))
+                    broken.append((zettel.info.rel_path, link))
 
         # Ensure every zettel has an entry even if it has no resolved links
         for zettel in store.zettels:

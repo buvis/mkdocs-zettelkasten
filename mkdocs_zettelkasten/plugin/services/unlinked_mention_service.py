@@ -30,7 +30,7 @@ class UnlinkedMentionService:
         unlinked_mentions: dict[int, list[tuple[int, str]]] = defaultdict(list)
 
         for target in store.zettels:
-            title = target.title
+            title = target.info.title
             id_str = str(target.id)
             title_pat = (
                 re.compile(r"\b" + re.escape(title) + r"\b", re.IGNORECASE)
@@ -45,7 +45,7 @@ class UnlinkedMentionService:
                 if target.id in resolved_links.get(source.id, set()):
                     continue
                 result = self._find_mention_in_body(
-                    source.body, title_pat, title, id_pat, id_str
+                    source.info.body, title_pat, title, id_pat, id_str
                 )
                 if result:
                     unlinked_mentions[target.id].append((source.id, result))

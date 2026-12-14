@@ -38,9 +38,9 @@ class ZettelStore:
         suffix_index: dict[tuple[str, ...], Zettel] = {}
 
         for z in self._zettels:
-            path_index[z.path] = z
+            path_index[z.info.path] = z
             id_index[z.id] = z
-            parts = z.path.with_suffix("").parts
+            parts = z.info.path.with_suffix("").parts
             for i in range(len(parts)):
                 key = parts[i:]
                 if key not in suffix_index:

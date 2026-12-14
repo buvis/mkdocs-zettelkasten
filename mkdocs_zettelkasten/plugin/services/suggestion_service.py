@@ -38,7 +38,7 @@ class SuggestionService:
         tags_by_path = {m["src_path"]: set(m.get("tags", [])) for m in tags_metadata}
         tag_sets: dict[int, set[str]] = {}
         for z in store.zettels:
-            tag_sets[z.id] = tags_by_path.get(z.rel_path, set())
+            tag_sets[z.id] = tags_by_path.get(z.info.rel_path, set())
         return tag_sets
 
     def _build_linked_pairs(self, link_sets):

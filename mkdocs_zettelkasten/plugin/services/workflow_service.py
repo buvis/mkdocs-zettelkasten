@@ -146,8 +146,8 @@ class WorkflowService:
             items.append(
                 {
                     "id": z.id,
-                    "title": z.title,
-                    "rel_path": z.rel_path,
+                    "title": z.info.title,
+                    "rel_path": z.info.rel_path,
                     "age_days": age,
                     "stale": age > fleeting_stale_days,
                 }
@@ -164,8 +164,8 @@ class WorkflowService:
             items.append(
                 {
                     "id": z.id,
-                    "title": z.title,
-                    "rel_path": z.rel_path,
+                    "title": z.info.title,
+                    "rel_path": z.info.rel_path,
                     "link_count": len(z.links),
                 }
             )
@@ -186,8 +186,8 @@ class WorkflowService:
             items.append(
                 {
                     "id": z.id,
-                    "title": z.title,
-                    "rel_path": z.rel_path,
+                    "title": z.info.title,
+                    "rel_path": z.info.rel_path,
                     "days_since_creation": age,
                 }
             )
@@ -198,13 +198,13 @@ class WorkflowService:
         for z in store.zettels:
             if z.id in backlinked_ids:
                 continue
-            if z.sequence_parent_id is not None:
+            if z.info.sequence_parent_id is not None:
                 continue
             items.append(
                 {
                     "id": z.id,
-                    "title": z.title,
-                    "rel_path": z.rel_path,
+                    "title": z.info.title,
+                    "rel_path": z.info.rel_path,
                 }
             )
         return sorted(items, key=lambda x: x["title"])
@@ -220,8 +220,8 @@ class WorkflowService:
             items.append(
                 {
                     "id": z.id,
-                    "title": z.title,
-                    "rel_path": z.rel_path,
+                    "title": z.info.title,
+                    "rel_path": z.info.rel_path,
                     "mention_count": len(mention_list),
                     "backlink_count": backlink_counts.get(z.id, 0),
                 }

@@ -81,8 +81,8 @@ class OutlineService:
             outlines.append(
                 {
                     "id": z.id,
-                    "title": z.title,
-                    "rel_path": z.rel_path,
+                    "title": z.info.title,
+                    "rel_path": z.info.rel_path,
                     "entries": entries,
                     "transclusion_text": transclusion,
                 }
@@ -98,11 +98,11 @@ class OutlineService:
             entries.append(
                 {
                     "id": target.id,
-                    "title": target.title,
-                    "rel_path": target.rel_path,
+                    "title": target.info.title,
+                    "rel_path": target.info.rel_path,
                     "note_type": target.note_type,
                     "maturity": target.maturity,
-                    "preview": self._preview(target.body),
+                    "preview": self._preview(target.info.body),
                     "gap_before": False,
                     "_linked_ids": self._linked_ids(target, store, file_suffix),
                 }
@@ -144,9 +144,9 @@ class OutlineService:
         roots = []
         for parent_id in sequence_children:
             parent = store.get_by_id(parent_id)
-            if parent and parent.sequence_parent_id is None:
+            if parent and parent.info.sequence_parent_id is None:
                 roots.append(parent)
-        roots.sort(key=lambda z: z.title)
+        roots.sort(key=lambda z: z.info.title)
         outlines = []
         for z in roots:
             node = build_tree_node(
@@ -155,8 +155,8 @@ class OutlineService:
                 store.get_by_id,
                 lambda z, ch: {
                     "id": z.id,
-                    "title": z.title,
-                    "rel_path": z.rel_path,
+                    "title": z.info.title,
+                    "rel_path": z.info.rel_path,
                     "children": ch,
                 },
             )

@@ -136,9 +136,9 @@ class ValidationService:
 
         for zettel in store.zettels:
             if zettel.id not in targeted_ids:
-                self.issues[zettel.rel_path].append(
+                self.issues[zettel.info.rel_path].append(
                     ValidationIssue(
-                        path=zettel.rel_path,
+                        path=zettel.info.rel_path,
                         check="orphan",
                         severity="info",
                         message="No backlinks from other zettels",
@@ -167,9 +167,9 @@ class ValidationService:
                 continue
             created = convert_string_to_date(str(zettel.id))
             if created and created < cutoff:
-                self.issues[zettel.rel_path].append(
+                self.issues[zettel.info.rel_path].append(
                     ValidationIssue(
-                        path=zettel.rel_path,
+                        path=zettel.info.rel_path,
                         check="stale_fleeting",
                         severity="info",
                         message=f"Fleeting note older than {self._fleeting_stale_days} days",
@@ -179,9 +179,9 @@ class ValidationService:
     def _check_missing_type(self, store: ZettelStore) -> None:
         for zettel in store.zettels:
             if zettel.note_type is None:
-                self.issues[zettel.rel_path].append(
+                self.issues[zettel.info.rel_path].append(
                     ValidationIssue(
-                        path=zettel.rel_path,
+                        path=zettel.info.rel_path,
                         check="missing_type",
                         severity="info",
                         message="No note type metadata",
@@ -190,16 +190,16 @@ class ValidationService:
 
     def _check_broken_sequences(self, store: ZettelStore) -> None:
         for zettel in store.zettels:
-            if zettel.sequence_parent_id is None:
+            if zettel.info.sequence_parent_id is None:
                 continue
-            parent = store.get_by_id(zettel.sequence_parent_id)
+            parent = store.get_by_id(zettel.info.sequence_parent_id)
             if not parent:
-                self.issues[zettel.rel_path].append(
+                self.issues[zettel.info.rel_path].append(
                     ValidationIssue(
-                        path=zettel.rel_path,
+                        path=zettel.info.rel_path,
                         check="broken_sequence",
                         severity="warning",
-                        message=f"Sequence parent {zettel.sequence_parent_id} not found",
+                        message=f"Sequence parent {zettel.info.sequence_parent_id} not found",
                     )
                 )
 

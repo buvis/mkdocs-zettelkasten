@@ -28,9 +28,9 @@ class PreviewExporter:
 
         for z in store.zettels:
             zid = str(z.id)
-            url = url_for(z.rel_path)
-            excerpt = self._extract_excerpt(z.body, max_excerpt_length)
-            previews[zid] = {"title": z.title, "excerpt": excerpt, "url": url}
+            url = url_for(z.info.rel_path)
+            excerpt = self._extract_excerpt(z.info.body, max_excerpt_length)
+            previews[zid] = {"title": z.info.title, "excerpt": excerpt, "url": url}
 
         return previews
 

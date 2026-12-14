@@ -48,16 +48,16 @@ class GraphExporter:
             id_set.add(zid)
             node: dict[str, Any] = {
                 "id": zid,
-                "title": z.title,
-                "url": url_for(z.rel_path),
-                "tags": tags_by_path.get(z.rel_path, []) or [],
+                "title": z.info.title,
+                "url": url_for(z.info.rel_path),
+                "tags": tags_by_path.get(z.info.rel_path, []) or [],
             }
             if z.note_type is not None:
                 node["type"] = z.note_type
             if z.maturity is not None:
                 node["maturity"] = z.maturity
-            if z.role is not None:
-                node["role"] = z.role
+            if z.info.role is not None:
+                node["role"] = z.info.role
             nodes.append(node)
         return nodes, id_set
 
@@ -90,10 +90,10 @@ class GraphExporter:
     ) -> list[dict[str, str]]:
         edges = []
         for z in store.zettels:
-            if z.sequence_parent_id is None:
+            if z.info.sequence_parent_id is None:
                 continue
             child_id = str(z.id)
-            parent_id = str(z.sequence_parent_id)
+            parent_id = str(z.info.sequence_parent_id)
             if parent_id not in id_set or child_id not in id_set:
                 continue
             pair = (child_id, parent_id, "sequence")

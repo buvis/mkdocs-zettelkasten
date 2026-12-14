@@ -21,8 +21,8 @@ class SequenceService:
         """Build parent_id -> [child_ids] mapping, children sorted by ID."""
         children: dict[int, list[int]] = defaultdict(list)
         for z in store.zettels:
-            if z.sequence_parent_id is not None:
-                children[z.sequence_parent_id].append(z.id)
+            if z.info.sequence_parent_id is not None:
+                children[z.info.sequence_parent_id].append(z.id)
         for child_list in children.values():
             child_list.sort()
 

@@ -26,11 +26,11 @@ logger = logging.getLogger(
 def _find_snippet(source: Zettel, target: Zettel, file_suffix: str) -> str | None:
     candidates = [
         str(target.id),
-        target.rel_path,
-        target.rel_path.removesuffix(file_suffix),
+        target.info.rel_path,
+        target.info.rel_path.removesuffix(file_suffix),
     ]
     for key in candidates:
-        if snippet := source.link_snippets.get(key):
+        if snippet := source.info.link_snippets.get(key):
             return snippet
     return None
 
@@ -45,8 +45,8 @@ def materialize_backlinks(
     for source in source_zettels:
         snippet = _find_snippet(source, zettel, file_suffix)
         backlink: LinkRef = {
-            "url": url_for(source.rel_path),
-            "title": source.title,
+            "url": url_for(source.info.rel_path),
+            "title": source.info.title,
             "snippet": snippet,
         }
         zettel.backlinks.append(backlink)
@@ -57,7 +57,7 @@ def materialize_backlinks(
         logger.debug(
             "Materialized %d backlinks for %s",
             len(zettel.backlinks),
-            zettel.rel_path,
+            zettel.info.rel_path,
         )
 
 
@@ -70,9 +70,13 @@ def _find_sequence_root(
     while True:
         visited.add(current)
         z = store.get_by_id(current)
-        if not z or z.sequence_parent_id is None or z.sequence_parent_id in visited:
+        if (
+            not z
+            or z.info.sequence_parent_id is None
+            or z.info.sequence_parent_id in visited
+        ):
             return current
-        current = z.sequence_parent_id
+        current = z.info.sequence_parent_id
 
 
 def _build_breadcrumb(
@@ -81,7 +85,7 @@ def _build_breadcrumb(
     url_for: Callable[[str], str],
 ) -> list[SequenceRef]:
     breadcrumb: list[SequenceRef] = []
-    current_id = zettel.sequence_parent_id
+    current_id = zettel.info.sequence_parent_id
     visited: set[int] = set()
     while current_id is not None and current_id not in visited:
         visited.add(current_id)
@@ -90,11 +94,11 @@ def _build_breadcrumb(
             break
         breadcrumb.append(
             {
-                "url": url_for(ancestor.rel_path),
-                "title": ancestor.title,
+                "url": url_for(ancestor.info.rel_path),
+                "title": ancestor.info.title,
             }
         )
-        current_id = ancestor.sequence_parent_id
+        current_id = ancestor.info.sequence_parent_id
     breadcrumb.reverse()
     return breadcrumb
 
@@ -110,8 +114,8 @@ def _build_sequence_tree(
 
     def _make_tree_node(z: Zettel, ch: list[SequenceTreeNode]) -> SequenceTreeNode:
         return {
-            "url": url_for(z.rel_path),
-            "title": z.title,
+            "url": url_for(z.info.rel_path),
+            "title": z.info.title,
             "current": z.id == current_id,
             "children": ch,
         }
@@ -132,12 +136,12 @@ def materialize_sequences(
     store: ZettelStore,
     url_for: Callable[[str], str],
 ) -> None:
-    if zettel.sequence_parent_id is not None:
-        parent = store.get_by_id(zettel.sequence_parent_id)
+    if zettel.info.sequence_parent_id is not None:
+        parent = store.get_by_id(zettel.info.sequence_parent_id)
         if parent:
-            zettel.sequence_parent = {
-                "url": url_for(parent.rel_path),
-                "title": parent.title,
+            zettel.rels.sequence_parent = {
+                "url": url_for(parent.info.rel_path),
+                "title": parent.info.title,
             }
 
     for child_id in sequence_children.get(zettel.id, []):
@@ -145,22 +149,22 @@ def materialize_sequences(
         if child:
             zettel.sequence_children.append(
                 {
-                    "url": url_for(child.rel_path),
-                    "title": child.title,
+                    "url": url_for(child.info.rel_path),
+                    "title": child.info.title,
                 }
             )
 
-    zettel.sequence_breadcrumb = _build_breadcrumb(zettel, store, url_for)
+    zettel.rels.sequence_breadcrumb = _build_breadcrumb(zettel, store, url_for)
 
-    if zettel.sequence_parent_id is not None or zettel.id in sequence_children:
-        zettel.sequence_tree = _build_sequence_tree(
+    if zettel.info.sequence_parent_id is not None or zettel.id in sequence_children:
+        zettel.rels.sequence_tree = _build_sequence_tree(
             zettel, sequence_children, store, url_for
         )
 
     logger.debug(
         "Sequence for %s: parent=%s, children=%d, depth=%d",
-        zettel.rel_path,
-        zettel.sequence_parent_id,
+        zettel.info.rel_path,
+        zettel.info.sequence_parent_id,
         len(zettel.sequence_children),
         len(zettel.sequence_breadcrumb),
     )
@@ -178,8 +182,8 @@ def materialize_unlinked_mentions(
             continue
         zettel.unlinked_mentions.append(
             {
-                "url": url_for(source.rel_path),
-                "title": source.title,
+                "url": url_for(source.info.rel_path),
+                "title": source.info.title,
                 "snippet": snippet,
             }
         )
@@ -188,7 +192,7 @@ def materialize_unlinked_mentions(
         logger.debug(
             "Materialized %d unlinked mentions for %s",
             len(zettel.unlinked_mentions),
-            zettel.rel_path,
+            zettel.info.rel_path,
         )
 
 
@@ -203,8 +207,8 @@ def materialize_suggestions(
         if not target:
             continue
         entry: SuggestionRef = {
-            "url": url_for(target.rel_path),
-            "title": target.title,
+            "url": url_for(target.info.rel_path),
+            "title": target.info.title,
             "reason": sugg["reason"],
             "confidence": f"{int(sugg['confidence'] * 100)}%",
         }
@@ -214,7 +218,7 @@ def materialize_suggestions(
         logger.debug(
             "Materialized %d suggestions for %s",
             len(zettel.suggested_links),
-            zettel.rel_path,
+            zettel.info.rel_path,
         )
 
 
