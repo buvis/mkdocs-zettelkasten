@@ -29,7 +29,7 @@ def extract_file_metadata(filename: str, docs_dir: str) -> dict[str, Any]:
         metadata = yaml.safe_load(header_text)
         if not isinstance(metadata, dict):
             return {}
-    except (OSError, UnicodeDecodeError, yaml.YAMLError) as e:
+    except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError) as e:
         logger.warning("Failed to read metadata from %s: %s", file_path, e)
         return {}
     else:

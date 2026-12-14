@@ -77,3 +77,19 @@ def test_handles_tags_list(tmp_path: Path) -> None:
 
     meta = extract_file_metadata("tagged.md", str(tmp_path))
     assert meta["tags"] == ["foo", "bar"]
+
+
+def test_returns_empty_for_impossible_date(tmp_path: Path) -> None:
+    md = tmp_path / "impossible.md"
+    md.write_text("---\nid: 1\ndate: 2024-02-30\n---\nBody\n")
+
+    meta = extract_file_metadata("impossible.md", str(tmp_path))
+    assert meta == {}
+
+
+def test_returns_empty_for_unconstructible_date(tmp_path: Path) -> None:
+    md = tmp_path / "unconstructible.md"
+    md.write_text("---\nid: 1\nd: 2020-13-45\n---\nBody\n")
+
+    meta = extract_file_metadata("unconstructible.md", str(tmp_path))
+    assert meta == {}
