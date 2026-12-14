@@ -13,3 +13,4 @@
 - **plugin**: flatten a note's output URL when it collides with a same-named static asset's directory, instead of failing the build
 - **plugin**: point backlinks, MOC parents, sequence links, unlinked mentions, suggestions, `graph.json`, `previews.json` and `suggestions.json` at the real MkDocs page URL, so they reach flat-URL sites and flattened pages
 - **tags**: ignore malformed `tags`/`year` frontmatter values instead of crashing the tags page or the build
+- **plugin**: show the "Invalid timezone" / "Could not detect system timezone" warning again on a one-shot `mkdocs build`
