@@ -33,7 +33,7 @@ make test      # ~0.3s, ~430 tests
 make test-e2e  # ~35s, ~190 tests
 ```
 
-**3. Manual acceptance** — build and serve the site from `docs/`, open localhost:8000 in a browser and walk through the checklists in `.local/testscripts/`:
+**3. Manual acceptance** — build and serve the site from `docs/`, open localhost:8000 in a browser and check the pages by hand:
 
 ```bash
 make run                # default (solarized, validation on)
