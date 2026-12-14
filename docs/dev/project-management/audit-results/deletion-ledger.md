@@ -5,7 +5,7 @@ Update Actual after each PRD lands.
 
 | PRD | What it removes/relocates | Est. LOC | Actual |
 |-----|---------------------------|----------|--------|
-| 00050 | Parser staticmethods relocated out of `entities/zettel.py` (entity 540 → 251 lines) | ~190 moved | 296 lines removed from entity (300 deleted / 4 inserted, measured against baseline ref `047c50693524615279b498f853d0ba467d37fd1e`); relocated into `services/zettel_parser.py`, not deleted overall |
+| 00050 | Parser staticmethods relocated out of `entities/zettel.py` (entity 540 → 251 lines) | ~190 moved | 296 lines removed from entity (300 deleted / 4 inserted, measured against baseline ref `047c50693524615279b498f853d0ba467d37fd1e`); relocated into `services/zettel_parser.py`, not deleted overall. Known side effect: the module logger name changed from `mkdocs.plugins.zettelkasten.entities.zettel` to `mkdocs.plugins.zettelkasten.services.zettel_parser` (`zettel_parser.py:26`) — unavoidable for the move, noted here since the PRD's "same log records" goal covers logger identity too; existing `caplog` tests filter by level only, so none broke. |
 | 00060 | Passthrough boilerplate deleted from the Zettel facade (`zettel.py:135-257`) | ~100–125 deleted | — |
 | 00070 | Duplicate config keys/`id_format` (`zettel.py:72-81`) + hand-written `config_scheme` decls | ~30–40 deleted | — |
 | 00080 | 4 of 5 copies of add-file-to-build + `export_json` misfiled in `pipeline_context` | ~50–60 deleted | — |
