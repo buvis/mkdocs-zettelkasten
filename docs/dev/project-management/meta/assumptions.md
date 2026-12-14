@@ -13,3 +13,11 @@
 - Ivan: the `site_url` fixture uses a subpath (`https://example.com/sub/`) to exercise the prefix join.
 - Ivan: the `url_for` fallback warning is asserted only via its return value, not via `caplog` (the plugin logger sets `propagate=False`).
 - Ivan (test-fix pass): real `mkdocs.structure.files.File` objects are an acceptable minimal fake for `files`/`page` in `test_transclusion.py`, matching existing convention elsewhere in the test suite.
+
+### Task 2: Phase 1 - Relationship routes
+- Tess: for the root `index.md` in directory-URL mode, MkDocs `File.url` is `./`, not the empty string `_page_url` gives; `_expected` maps `""` to `./` and confirmed `ctx.url_for` returns `./` on the real build.
+- Tess: a MOC is set with frontmatter `role: moc`; a sequence parent with `sequence: <parent id>`; unlinked mentions, graph, preview and suggestions are enabled via the `graph_enabled`/`preview_enabled`/`suggestions_enabled` plugin options.
+- Tess: the exporters take `url_for` as the 4th positional argument (graph) and the 2nd positional argument (preview); a `url_for` failure propagates unchanged (no fallback) - the brief's "surface errors" rule read as applying here too.
+- Ivan: `materialize_backlinks` keeps its existing `file_suffix` parameter (needed for snippet lookup) and adds `url_for` as a new 4th argument, rather than dropping `file_suffix` as the design doc's 3-arg signature literally shows; `materialize_sequences`/`materialize_unlinked_mentions`/`materialize_suggestions` drop `file_suffix` entirely as specified.
+- Ivan: `ctx.url_for` (built in task 1) is already populated when `RelationshipMaterializer.materialize_all` and the graph/preview/suggestion feature `compute()`/`export()` calls run.
+- Orchestrator: three pre-existing unit test files outside task 2's listed file set (`test_relationship_materializer.py`, `test_graph_exporter.py`, `test_preview_exporter.py`, plus `test_service_chains.py`) called the old `file_suffix`-based signatures and broke as a direct, unavoidable consequence of this task's Contract-mandated API change; updated their call sites to pass an equivalent `url_for` lambda so the full suite stays green, since this repo's pre-commit hook always runs the full suite and blocks a separate red-state test commit.

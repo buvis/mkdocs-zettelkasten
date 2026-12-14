@@ -109,3 +109,9 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797205182,"phase":"build","prd":"00035-vault-compatibility-fixes-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797205204,"phase":"build","prd":"00036-use-mkdocs-page-urls-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797206991,"phase":"build","prd":"00036-use-mkdocs-page-urls-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797207001,"phase":"build","prd":"00036-use-mkdocs-page-urls-v1.md"}
+{"id":"485484dd","kind":"tess","task":"2","queued_at":1797207070,"prompt_bytes":37905}
+{"id":"441c01f6","kind":"devon","task":"2","queued_at":1797207400,"prompt_bytes":5314}
+{"id":"27df6132","kind":"tess","task":"2","queued_at":1797207778,"prompt_bytes":11634}
+{"id":"53bb7209","kind":"ivan","task":"2","queued_at":1797207978,"prompt_bytes":31791}
+{"id":"13ff6238","kind":"pat","task":"2","queued_at":1797208310,"prompt_bytes":57890}
