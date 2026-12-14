@@ -272,3 +272,4 @@
 {"id":"03682b92","kind":"pat","task":"5","queued_at":1797228537,"prompt_bytes":5985}
 {"id":"03682b92","ended_at":1797228672,"elapsed_s":null,"outcome":"ok","detail":"closed-by: artifact"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797228672,"phase":"done","prd":"00080-extract-add-file-helper-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1797228747,"phase":"build","prd":"00080-extract-add-file-helper-v1.md"}
