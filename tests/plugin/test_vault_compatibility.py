@@ -10,7 +10,9 @@ from mkdocs.config import load_config
 from mkdocs.structure.files import File
 
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
+from mkdocs_zettelkasten.plugin.services.tags_service import TagsService
 from mkdocs_zettelkasten.plugin.services.zettel_parser import ZettelParser
+from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -68,6 +70,37 @@ title: Mentioner
 ---
 
 Alpha Topic is relevant here.
+"""
+
+_VALID_TAGGED_ZETTEL = """---
+id: 20261201
+date: 2026-12-01
+title: Tagged Zettel
+tags: [alpha, beta]
+---
+
+Body of tagged zettel.
+"""
+
+_MALFORMED_TAGS_ZETTEL = """---
+id: 20261202
+date: 2026-12-02
+title: Malformed Tags Zettel
+tags: not-a-list
+---
+
+Body of malformed-tags zettel.
+"""
+
+_FALLBACK_MALFORMED_PAGE = """---
+title: Fallback Page
+tags: not-a-list
+year: not-a-year
+---
+
+# Fallback Page
+
+Ordinary page without an id.
 """
 
 _PERMISSIVE_ID = r"^\d+$"
@@ -174,6 +207,59 @@ class TestInvalidZettelRendersAsMarkdown:
             for ref in getattr(target, field):
                 assert ref["title"] != "Dated Note", field
                 assert "dated-id" not in ref["url"], field
+
+    def test_malformed_frontmatter_full_build_keeps_ordinary_pages_and_builds_tag_map(
+        self, tmp_path: Path
+    ) -> None:
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        (docs_dir / "valid-tags.md").write_text(_VALID_TAGGED_ZETTEL)
+        (docs_dir / "malformed-tags.md").write_text(_MALFORMED_TAGS_ZETTEL)
+        (docs_dir / "fallback.md").write_text(_FALLBACK_MALFORMED_PAGE)
+        site_dir = tmp_path / "site"
+        config = _build_config(docs_dir, site_dir, tmp_path / "mkdocs.yml")
+
+        build(config)
+
+        for page in ("valid-tags", "malformed-tags", "fallback"):
+            assert (site_dir / f"{page}.html").is_file(), page
+
+        report = (site_dir / "validation.html").read_text()
+        assert "Invalid files" in report
+        assert "fallback.md" in report
+
+        valid_f = _make_file("valid-tags.md", str(docs_dir / "valid-tags.md"))
+        malformed_f = _make_file(
+            "malformed-tags.md", str(docs_dir / "malformed-tags.md")
+        )
+        fallback_f = _make_file("fallback.md", str(docs_dir / "fallback.md"))
+        valid, invalid = _parse([valid_f, malformed_f, fallback_f])
+
+        assert [z.rel_path for z in valid] == ["valid-tags.md", "malformed-tags.md"]
+        assert [f.src_path for f in invalid] == ["fallback.md"]
+
+        store = ZettelStore(valid)
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([valid_f, malformed_f, fallback_f])
+
+        tags_config = MagicMock()
+        tags_config.get = lambda key, default=None: {
+            "tags_filename": "tags.md",
+            "tags_folder": str(tmp_path / "tagsout"),
+            "tags_template": None,
+        }.get(key, default)
+        tags_config.__getitem__ = lambda self, key: {
+            "docs_dir": str(docs_dir),
+            "site_dir": str(site_dir),
+        }[key]
+
+        svc = TagsService()
+        svc.configure(tags_config)
+        svc.process_metadata(files, store)
+        tag_map = svc._create_tag_map()
+
+        assert set(tag_map) == {"alpha", "beta"}
+        assert "not-a-list" not in tag_map
 
 
 _COLLIDING_ASSET_BODY = "template asset body\n"

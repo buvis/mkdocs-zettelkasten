@@ -133,10 +133,11 @@ class TagsService:
         from collections import defaultdict
 
         tag_map = defaultdict(list)
-        for meta in sorted(self.metadata, key=lambda x: x.get("year", 5000)):
-            if tags := meta.get(self.tags_key):
-                for tag in tags:
-                    tag_map[tag].append(meta)
+        for meta in sorted(self.metadata, key=_year_sort_key):
+            for tag in _valid_tags(
+                meta.get(self.tags_key), meta.get("src_path", "?"), self.tags_key
+            ):
+                tag_map[tag].append(meta)
 
         logger.info("Found %d unique tags: %s", len(tag_map), ", ".join(tag_map))
         return dict(tag_map)
@@ -159,3 +160,38 @@ class TagsService:
         """
         output_path = self.tags_folder / self.tags_filename
         output_path.write_text(content, encoding="utf-8")
+
+
+def _year_sort_key(meta: dict[str, Any]) -> int:
+    year = meta.get("year", 5000)
+    if isinstance(year, bool):
+        return 5000
+    if isinstance(year, int):
+        return year
+    if isinstance(year, str) and year.isdecimal():
+        return int(year)
+    return 5000
+
+
+def _valid_tags(raw_tags: Any, src_path: str, field_name: str) -> list[str]:
+    if not isinstance(raw_tags, list):
+        if raw_tags is not None:
+            logger.warning(
+                "Ignoring unsupported %s value in %s: %r",
+                field_name,
+                src_path,
+                raw_tags,
+            )
+        return []
+    valid = []
+    for entry in raw_tags:
+        if isinstance(entry, str) and entry:
+            valid.append(entry)
+        else:
+            logger.warning(
+                "Ignoring unsupported %s entry in %s: %r",
+                field_name,
+                src_path,
+                entry,
+            )
+    return valid

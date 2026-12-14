@@ -197,3 +197,69 @@ class TestTagsService:
 
         assert len(svc.metadata) == 1
         assert svc.metadata[0]["title"] == "Note"
+
+    def test_malformed_frontmatter_tag_map_ignores_unsupported_tags_value(
+        self, tmp_path: Path
+    ) -> None:
+        svc = TagsService()
+        config = self._make_config(str(tmp_path))
+        svc.configure(config)
+        svc.metadata = [
+            {"title": "Bad", "tags": "not-a-list", "src_path": "bad.md"},
+            {"title": "Good", "tags": ["python"], "src_path": "good.md"},
+        ]
+
+        tag_map = svc._create_tag_map()
+
+        assert tag_map == {"python": [svc.metadata[1]]}
+        assert "n" not in tag_map
+        assert "o" not in tag_map
+        assert "not-a-list" not in tag_map
+
+    def test_malformed_frontmatter_tag_map_ignores_unsupported_tag_entries(
+        self, tmp_path: Path
+    ) -> None:
+        svc = TagsService()
+        config = self._make_config(str(tmp_path))
+        svc.configure(config)
+        svc.metadata = [
+            {
+                "title": "Mixed",
+                "tags": ["python", 42, "", "ok"],
+                "src_path": "mixed.md",
+            },
+            {"title": "Empty", "tags": [], "src_path": "empty.md"},
+        ]
+
+        tag_map = svc._create_tag_map()
+
+        assert set(tag_map) == {"python", "ok"}
+        assert tag_map["python"] == [svc.metadata[0]]
+        assert tag_map["ok"] == [svc.metadata[0]]
+        assert 42 not in tag_map
+        assert "" not in tag_map
+
+    def test_malformed_frontmatter_year_sort_handles_mixed_year_types(
+        self, tmp_path: Path
+    ) -> None:
+        svc = TagsService()
+        config = self._make_config(str(tmp_path))
+        svc.configure(config)
+        svc.metadata = [
+            {"title": "year2020", "year": 2020, "tags": ["shared"]},
+            {"title": "year1999str", "year": "1999", "tags": ["shared"]},
+            {"title": "yearbool", "year": True, "tags": ["shared"]},
+            {"title": "yearbadstr", "year": "not-a-year", "tags": ["shared"]},
+            {"title": "noyear", "tags": ["shared"]},
+        ]
+
+        tag_map = svc._create_tag_map()
+
+        titles = [m["title"] for m in tag_map["shared"]]
+        assert titles == [
+            "year1999str",
+            "year2020",
+            "yearbool",
+            "yearbadstr",
+            "noyear",
+        ]
