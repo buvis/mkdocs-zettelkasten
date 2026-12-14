@@ -1,0 +1,14 @@
+[
+  {
+    "source": "bob",
+    "finding": "Confirm the remaining PRD gates: the browser suite named in the PRD success criteria was not part of this cycle's test gate",
+    "file": "N/A",
+    "command": "make test-e2e"
+  },
+  {
+    "source": "bob",
+    "finding": "Confirm the remaining PRD gates: the public-site strict build named in the PRD success criteria was not part of this cycle's test gate",
+    "file": "N/A",
+    "command": "uv run mkdocs build --strict"
+  }
+]

@@ -121,3 +121,11 @@
 {"id":"27df6132","ended_at":1797208449,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"id":"53bb7209","ended_at":1797208449,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797208449,"phase":"review","prd":"00036-use-mkdocs-page-urls-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797208479,"phase":"review","prd":"00036-use-mkdocs-page-urls-v1.md"}
+{"id":"24d4f647","kind":"bob","task":"review-00036-c1","queued_at":1797208537,"prompt_bytes":13240}
+{"id":"3cca8df0","kind":"carl","task":"review-00036-c1","queued_at":1797208537,"prompt_bytes":6621}
+{"id":"24d4f647","ended_at":1797208976,"elapsed_s":439,"outcome":"ok","detail":null}
+{"id":"3cca8df0","ended_at":1797208979,"elapsed_s":442,"outcome":"ok","detail":null}
+{"id":"24d4f647","ended_at":1797209186,"elapsed_s":649,"outcome":"ok","detail":null}
+{"id":"3cca8df0","ended_at":1797209186,"elapsed_s":649,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797209227,"phase":"review","prd":"00036-use-mkdocs-page-urls-v1.md"}
