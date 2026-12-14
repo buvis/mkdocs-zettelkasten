@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 from mkdocs_zettelkasten.plugin.constants import MOC_ROLES
@@ -60,6 +61,34 @@ def _make_zettel_mock(
     )
     z.sequence_tree = sequence_tree if sequence_tree is not None else []
     z.last_update_date = last_update_date
+
+    z.info = SimpleNamespace(
+        id=zettel_id,
+        title=title,
+        path=z.path,
+        rel_path=rel_path,
+        body=body,
+        last_update_date=last_update_date,
+        meta={},
+        links=links if links is not None else [],
+        link_snippets=link_snippets if link_snippets is not None else {},
+        note_type=note_type,
+        maturity=maturity,
+        source=source,
+        role=role,
+        sequence_parent_id=sequence_parent_id,
+        is_moc=z.is_moc,
+    )
+    z.rels = SimpleNamespace(
+        backlinks=z.backlinks,
+        moc_parents=z.moc_parents,
+        unlinked_mentions=z.unlinked_mentions,
+        suggested_links=z.suggested_links,
+        sequence_parent=sequence_parent,
+        sequence_children=z.sequence_children,
+        sequence_breadcrumb=z.sequence_breadcrumb,
+        sequence_tree=z.sequence_tree,
+    )
 
     z.__hash__ = lambda _self: hash(zettel_id)
     z.__eq__ = lambda _self, other: getattr(other, "id", None) == zettel_id

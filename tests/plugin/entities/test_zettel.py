@@ -172,7 +172,7 @@ class TestZettelInit:
     def test_valid_zettel(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
         assert z.id == 20240101120000
-        assert z.title == "My Zettel"
+        assert z.info.title == "My Zettel"
         assert z.last_update_date == "2024-01-01"
 
     def test_missing_id_raises(self, tmp_path: Path) -> None:
@@ -206,7 +206,7 @@ class TestZettelInit:
     def test_bom_encoding(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, BOM_CONTENT)
         assert z.id == 20240101120000
-        assert z.title == "BOM Test"
+        assert z.info.title == "BOM Test"
 
     def test_oserror_raises_zettel_format_error(self, tmp_path: Path) -> None:
         fp = tmp_path / "test.md"
@@ -240,11 +240,11 @@ class TestZettelInit:
 class TestTitleFallback:
     def test_title_from_frontmatter(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
-        assert z.title == "My Zettel"
+        assert z.info.title == "My Zettel"
 
     def test_title_from_heading(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, NO_TITLE_ZETTEL)
-        assert z.title == "Alt Title From Heading"
+        assert z.info.title == "Alt Title From Heading"
 
     def test_title_from_filename(self, tmp_path: Path) -> None:
         fp = tmp_path / "20240101120000_my_note.md"
@@ -259,7 +259,7 @@ class TestTitleFallback:
             ),
         ):
             z = Zettel(fp, str(fp.relative_to(tmp_path)))
-        assert z.title == "My note"
+        assert z.info.title == "My note"
 
 
 class TestExtractLinks:
@@ -344,7 +344,7 @@ class TestNoteTypeAndMaturity:
     def test_source_from_frontmatter(self, tmp_path: Path) -> None:
         content = '---\nid: 1\nsource: "Ahrens 2017"\ndate: 2024-01-01\n---\n# Title\n'
         z = _make_zettel(tmp_path, content)
-        assert z.source == "Ahrens 2017"
+        assert z.info.source == "Ahrens 2017"
 
     def test_missing_type_is_none(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
@@ -356,7 +356,7 @@ class TestNoteTypeAndMaturity:
 
     def test_missing_source_is_none(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
-        assert z.source is None
+        assert z.info.source is None
 
     def test_custom_type_key(self, tmp_path: Path) -> None:
         content = "---\nid: 1\nkind: literature\ndate: 2024-01-01\n---\n# Title\n"
@@ -386,11 +386,11 @@ class TestRole:
     def test_role_from_frontmatter(self, tmp_path: Path) -> None:
         content = "---\nid: 1\nrole: moc\ndate: 2024-01-01\n---\n# Title\n"
         z = _make_zettel(tmp_path, content)
-        assert z.role == "moc"
+        assert z.info.role == "moc"
 
     def test_missing_role_is_none(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
-        assert z.role is None
+        assert z.info.role is None
 
     def test_custom_role_key(self, tmp_path: Path) -> None:
         content = "---\nid: 1\nnote_role: index\ndate: 2024-01-01\n---\n# Title\n"
@@ -399,7 +399,7 @@ class TestRole:
             content,
             zettel_config=ZettelkastenConfig(role_key="note_role", id_format=r"^\d+$"),
         )
-        assert z.role == "index"
+        assert z.info.role == "index"
 
     def test_is_moc_true_for_moc(self, tmp_path: Path) -> None:
         content = "---\nid: 1\nrole: moc\ndate: 2024-01-01\n---\n# Title\n"
@@ -438,55 +438,55 @@ class TestRole:
 class TestLinkSnippets:
     def test_wiki_link_snippet_extracted(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_WITH_CONTEXT)
-        assert "20240102120000" in z.link_snippets
-        snippet = z.link_snippets["20240102120000"]
+        assert "20240102120000" in z.info.link_snippets
+        snippet = z.info.link_snippets["20240102120000"]
         assert "justified true belief" in snippet
 
     def test_md_link_snippet_extracted(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_MD_LINK_CONTEXT)
-        assert "other.md" in z.link_snippets
-        assert "references" in z.link_snippets["other.md"]
+        assert "other.md" in z.info.link_snippets
+        assert "references" in z.info.link_snippets["other.md"]
 
     def test_link_at_paragraph_start(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_LINK_AT_START)
-        assert "20240102120000" in z.link_snippets
+        assert "20240102120000" in z.info.link_snippets
 
     def test_link_at_paragraph_end(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_LINK_AT_END)
-        assert "20240102120000" in z.link_snippets
-        assert "reference to" in z.link_snippets["20240102120000"]
+        assert "20240102120000" in z.info.link_snippets
+        assert "reference to" in z.info.link_snippets["20240102120000"]
 
     def test_long_paragraph_trimmed(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_LONG_PARAGRAPH)
-        snippet = z.link_snippets["20240102120000"]
+        snippet = z.info.link_snippets["20240102120000"]
         assert len(snippet) <= 250
         assert "..." in snippet
 
     def test_duplicate_link_keeps_first(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_DUPLICATE_LINKS)
-        snippet = z.link_snippets["20240102120000"]
+        snippet = z.info.link_snippets["20240102120000"]
         assert "First mention" in snippet
 
     def test_no_links_empty_snippets(self, tmp_path: Path) -> None:
         content = "---\nid: 1\ndate: 2024-01-01\n---\nNo links here.\n"
         z = _make_zettel(tmp_path, content)
-        assert z.link_snippets == {}
+        assert z.info.link_snippets == {}
 
     def test_snippet_highlights_link_text(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_WITH_CONTEXT)
-        snippet = z.link_snippets["20240102120000"]
+        snippet = z.info.link_snippets["20240102120000"]
         assert "<mark>" in snippet
         assert "other note</mark>" in snippet
 
     def test_snippet_highlights_correct_occurrence(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_DUPLICATE_TEXT_BEFORE_LINK)
-        snippet = z.link_snippets["20240102120000"]
+        snippet = z.info.link_snippets["20240102120000"]
         before_mark = snippet.split("<mark>")[0]
         assert "link to" in before_mark
 
     def test_snippet_escapes_html_special_chars(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_HTML_SPECIAL_CHARS)
-        snippet = z.link_snippets["20240102120000"]
+        snippet = z.info.link_snippets["20240102120000"]
         assert "&lt;" in snippet
         assert "&amp;" in snippet
         assert "&gt;" in snippet
@@ -494,7 +494,7 @@ class TestLinkSnippets:
 
     def test_snippet_does_not_include_link_syntax(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, ZETTEL_WITH_CONTEXT)
-        snippet = z.link_snippets["20240102120000"]
+        snippet = z.info.link_snippets["20240102120000"]
         assert "[[" not in snippet
         assert "]]" not in snippet
 
@@ -503,11 +503,11 @@ class TestSequence:
     def test_sequence_parent_id_from_frontmatter(self, tmp_path: Path) -> None:
         content = "---\nid: 20240201120000\nsequence: 20240101120000\ndate: 2024-02-01\n---\n# Title\n"
         z = _make_zettel(tmp_path, content)
-        assert z.sequence_parent_id == 20240101120000
+        assert z.info.sequence_parent_id == 20240101120000
 
     def test_missing_sequence_is_none(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
-        assert z.sequence_parent_id is None
+        assert z.info.sequence_parent_id is None
 
     def test_custom_sequence_key(self, tmp_path: Path) -> None:
         content = "---\nid: 1\nfollows: 99\ndate: 2024-01-01\n---\n# Title\n"
@@ -518,11 +518,11 @@ class TestSequence:
                 sequence_key="follows", id_format=r"^\d+$"
             ),
         )
-        assert z.sequence_parent_id == 99
+        assert z.info.sequence_parent_id == 99
 
     def test_sequence_parent_initialized_none(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
-        assert z.sequence_parent is None
+        assert z.rels.sequence_parent is None
 
     def test_sequence_children_initialized_empty(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
@@ -540,8 +540,8 @@ class TestSequence:
 class TestBody:
     def test_body_stored(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
-        assert "Some body text" in z.body
+        assert "Some body text" in z.info.body
 
     def test_body_excludes_frontmatter(self, tmp_path: Path) -> None:
         z = _make_zettel(tmp_path, VALID_ZETTEL)
-        assert "id:" not in z.body
+        assert "id:" not in z.info.body
