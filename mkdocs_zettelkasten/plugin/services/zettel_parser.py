@@ -69,22 +69,7 @@ class ZettelParser:
         src_path: str,
         cfg: ZettelkastenConfig,
     ) -> ZettelMeta:
-        try:
-            content = abs_src_path.read_text(encoding="utf-8-sig", errors="strict")
-        except OSError as err:
-            logger.exception("Failed to read file %s", abs_src_path)
-            msg = f"File {abs_src_path} read error"
-            raise ZettelFormatError(msg) from err
-
-        header_text, body_text, has_opening = parse_frontmatter(content)
-        if not header_text:
-            if has_opening:
-                logger.error("Unclosed YAML header in file: %s", abs_src_path)
-                msg = "Unclosed YAML header in file"
-            else:
-                logger.debug("Skipping non-zettel file: %s", abs_src_path)
-                msg = "No frontmatter found"
-            raise ZettelFormatError(msg)
+        header_text, body_text = ZettelParser._read_frontmatter(abs_src_path)
 
         meta = ZettelParser.parse_yaml(header_text, abs_src_path)
         body_lines = body_text.splitlines()
@@ -123,17 +108,43 @@ class ZettelParser:
             source=source,
             role=role,
             sequence_parent_id=seq_parent,
-            _id_key=cfg.id_key,
-            _date_key=cfg.date_key,
-            _last_update_key=cfg.last_update_key,
-            _type_key=cfg.type_key,
-            _maturity_key=cfg.maturity_key,
-            _role_key=cfg.role_key,
-            _sequence_key=cfg.sequence_key,
-            _id_format=cfg.id_format,
-            _tz=cfg.timezone,
-            _date_format=cfg.date_format,
+            **ZettelParser._config_fields(cfg),
         )
+
+    @staticmethod
+    def _read_frontmatter(abs_src_path: Path) -> tuple[str, str]:
+        try:
+            content = abs_src_path.read_text(encoding="utf-8-sig", errors="strict")
+        except OSError as err:
+            logger.exception("Failed to read file %s", abs_src_path)
+            msg = f"File {abs_src_path} read error"
+            raise ZettelFormatError(msg) from err
+
+        header_text, body_text, has_opening = parse_frontmatter(content)
+        if not header_text:
+            if has_opening:
+                logger.error("Unclosed YAML header in file: %s", abs_src_path)
+                msg = "Unclosed YAML header in file"
+            else:
+                logger.debug("Skipping non-zettel file: %s", abs_src_path)
+                msg = "No frontmatter found"
+            raise ZettelFormatError(msg)
+        return header_text, body_text
+
+    @staticmethod
+    def _config_fields(cfg: ZettelkastenConfig) -> dict:
+        return {
+            "_id_key": cfg.id_key,
+            "_date_key": cfg.date_key,
+            "_last_update_key": cfg.last_update_key,
+            "_type_key": cfg.type_key,
+            "_maturity_key": cfg.maturity_key,
+            "_role_key": cfg.role_key,
+            "_sequence_key": cfg.sequence_key,
+            "_id_format": cfg.id_format,
+            "_tz": cfg.timezone,
+            "_date_format": cfg.date_format,
+        }
 
     @staticmethod
     def parse_yaml(header: str, path: Path) -> dict:
