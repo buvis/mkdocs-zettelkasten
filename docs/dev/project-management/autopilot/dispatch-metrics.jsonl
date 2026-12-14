@@ -221,3 +221,5 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797221552,"phase":"done","prd":"00060-adopt-composition-delete-facade-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797221603,"phase":"done","prd":"00060-adopt-composition-delete-facade-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797221673,"phase":"build","prd":"00060-adopt-composition-delete-facade-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797221692,"phase":"build","prd":"00070-single-config-source-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797223381,"phase":"review","prd":"00070-single-config-source-v1.md"}
