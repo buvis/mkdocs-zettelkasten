@@ -257,7 +257,7 @@ page.meta["icons"] = {
 
 ```python
 # mkdocs_zettelkasten/plugin/services/page_transformer.py, replacing line 69
-strip_heading = (ctx.config.transclusion_strip_heading,)
+PageTransformer(strip_heading=ctx.config.transclusion_strip_heading)
 ```
 
 (`ctx.config` is the `ZettelkastenConfig` already threaded through
