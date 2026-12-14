@@ -123,8 +123,8 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 - [x] 00015-exclude-development-docs-from-site-v1 (1 review cycle)
 - [x] 00020-fail-loud-relationship-resolution-v1 (2 review cycles)
 - [x] 00030-rebuild-safety-regression-tests-v1 (2 review cycles) — test-only PRD proving two guarantees already believed true: serve-rebuild does not duplicate per-zettel relationship lists, and generated pages never land under `docs/`. Both held on unmodified code; no production change.
+- [x] 00036-use-mkdocs-page-urls-v1 (2 review cycles) — resolved note destinations now read `File.url`; covers directory URLs, flat URLs, and an unset `site_url` (PRD 00036 / invariant 7 in AGENTS.md is now [HOLDS]).
 - [ ] 00035-vault-compatibility-fixes-v1 (parked, `prds/hold/`) — plugin fixes split from old PRD 00091: invalid-zettel-ID recovery, fenced/unaliased wiki-link fixes, static-asset/note output collision fallback. Stalled; awaits attended un-park.
-- [ ] 00036-use-mkdocs-page-urls-v1 (in progress) — read each route from `File.url` after 00035's collision fallback; update inline links, transclusion, and relationship/graph/preview exports to use resolved destinations.
 - [ ] later backlog PRDs
 
 Observations: PRD 00015 also needed a plugin-level filter that drops
