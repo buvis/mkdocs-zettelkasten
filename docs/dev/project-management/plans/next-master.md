@@ -17,7 +17,7 @@
 - [x] Run PRD 00080 to consolidate generated build output.
 >>> - [ ] Finish PRD 00090 to type-check the whole repo.
   Both implementation commits are present. Autopilot still records task 2 in progress.
-  - [ ] Fix the Ruff formatting failures in the 00090 design doc and rerun `make check`.
+  - [x] Fix the Ruff formatting failures in the 00090 design doc and rerun `make check`.
   - [ ] Close the Autopilot build phase and run the review gate in a fresh session.
 - [ ] Run backlog PRD 00092 to add a real Zettel test factory after PRD 00090.
 - [x] Run the review gate for PRD 00015 in a fresh session (/autopilot:run-autopilot; state next_phase is review).
