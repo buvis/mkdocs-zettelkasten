@@ -287,3 +287,11 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1797231720,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797232052,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797792420,"phase":"review","prd":"00090-type-clean-test-suite-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797794335,"phase":"review","prd":"00090-type-clean-test-suite-v1.md"}
+{"id":"75bb453c","kind":"bob","task":"review-zk90c1","queued_at":1797794412,"prompt_bytes":13272}
+{"id":"dec176cb","kind":"carl","task":"review-zk90c1","queued_at":1797794412,"prompt_bytes":6615}
+{"id":"75bb453c","ended_at":1797794589,"elapsed_s":177,"outcome":"ok","detail":null}
+{"id":"dec176cb","ended_at":1797794589,"elapsed_s":177,"outcome":"error","detail":null}
+{"id":"9ca1e50b","kind":"pat","task":"3","queued_at":1797794675,"prompt_bytes":11219}
+{"id":"9ca1e50b","ended_at":1797794713,"elapsed_s":38,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797794816,"phase":"done","prd":"00090-type-clean-test-suite-v1.md"}
