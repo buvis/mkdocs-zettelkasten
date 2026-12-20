@@ -1,0 +1,12 @@
+[
+  {
+    "cycle": 1,
+    "finding": "The e2e test changed (an `href` local and an `assert href is not None`), but none of the supplied runs executed it. Only `make check`, pyright and the plugin/scripts suites ran.",
+    "file": "tests/e2e/test_transclusion.py:42",
+    "source": "bob",
+    "command": "uv run pytest tests/e2e/test_transclusion.py::TestTransclusion::test_full_embed_has_header_link",
+    "result": {
+      "exit": 0
+    }
+  }
+]

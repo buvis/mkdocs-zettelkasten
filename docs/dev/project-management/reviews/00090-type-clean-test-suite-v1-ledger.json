@@ -1,0 +1,170 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`_set_zettel_attrs` takes 21 positional parameters, which is easy to misorder. A call site passing the wrong order would still pass pyright for same-typed fields (`title` and `rel_path`, for example). This goes away if the refactor is reverted",
+    "file": "tests/plugin/conftest.py:14",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Pattern I changes the nine `validate` fixtures from `\"a.md\"` keys to `z.id` keys. The diff shows no assertion that pins the new keying. For example, no test checks that a keyed zettel is not reported as an orphan. This is harmless and the PRD accepts it, but the fixture correction is untested",
+    "file": "tests/plugin/services/test_validation_service.py:106",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Five edited test files are not in the PRD's file list: `tests/plugin/test_config.py`, `tests/plugin/test_page_urls.py`, `tests/plugin/test_rebuild_idempotency.py`, `tests/plugin/test_vault_compatibility.py` and `tests/plugin/utils/test_build_output.py`. The spec said to report such files, and the commit message (\"19 test files\") understates the count.",
+    "file": "tests/plugin/utils/test_build_output.py:98",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "In `tests/plugin/services/test_validation_service.py`, the `vs.validate(...)` dict keys changed from `\"a.md\"` to `z1.id`. This is a type fix, but it edits test inputs. The tests still pass, so I can't tell whether the keys had any effect.",
+    "file": "tests/plugin/services/test_validation_service.py:106",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`pyproject.toml:65` adds `[tool.pyright]` with `include` and `extraPaths = [\"dev/scripts\"]`. The spec allows this (\"through `pyproject.toml` if a path setting is needed\"), so it is not scope creep.",
+    "file": "pyproject.toml:65",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The new design doc keeps wrong or stale examples. Pattern H cites `page.heading_id`, which does not exist; the assumptions log says the real error was `get_attribute(\"href\")`. Pattern M says \"the design's working name `_page_and_files` above was wrong\". Pattern G calls the line-428 fixture `relationship_ctx`, but its name is `relationship_site`. The data-flow section says \"493 plugin tests\". A future reader of this durable record (PRD 00092 uses it as a map) gets wrong names.",
+    "file": "docs/dev/project-management/designs/00090-type-clean-test-suite-v1-design.md",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The plan step says \"Autopilot still records task 2 in progress\". The review context shows both tasks as completed, so the note is stale.",
+    "file": "docs/dev/project-management/plans/next-master.md",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The diff range has unrelated dependency bumps: the `upload-pages-artifact` SHA, `action-gh-release` v3.1.0 and playwright 1.66.0 in `uv.lock`. They came in with the master merge (dc39e0f / 71288e6), not with PRD work.",
+    "file": ".github/workflows/docs.yml",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The fail-first replay shows that 58 touched tests pass against the base code. This is expected: the PRD changes only types, and its edits keep behavior the same by design.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code: test_transform_calls_feature_adapt_page",
+    "file": "tests/plugin/services/test_page_transformer.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code: test_transform_does_not_mutate_rels",
+    "file": "tests/plugin/services/test_parallel_safety.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "9 touched test(s) pass against the pre-change code: test_backlinks_computed, test_backlink_targets_resolve, test_unlinked_mentions_detected, test_unlinked_mentions_have_snippets, test_graph_nodes_and_edges, test_graph_preserves_zettel_metadata +3 more",
+    "file": "tests/plugin/services/test_service_chains.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "9 touched test(s) pass against the pre-change code: test_stale_fleeting_detected, test_recent_fleeting_not_flagged, test_permanent_note_not_flagged_as_stale, test_missing_type_detected, test_typed_note_not_flagged_as_missing, test_broken_sequence_detected +3 more",
+    "file": "tests/plugin/services/test_validation_service.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code: test_partial_path_lookup_uses_configured_suffix",
+    "file": "tests/plugin/services/test_zettel_service.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "2 touched test(s) pass against the pre-change code: test_each_scheme_validator_accepts_its_dataclass_default, test_log_level_choice_rejects_invalid_value",
+    "file": "tests/plugin/test_config.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "9 touched test(s) pass against the pre-change code: test_empty_list, test_filters_disabled, test_preserves_order_no_deps, test_sorts_by_dependency, test_deep_dependency_chain, test_missing_dependency_raises_plugin_error +3 more",
+    "file": "tests/plugin/test_feature.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "4 touched test(s) pass against the pre-change code: test_page_rendering_context_maps_rel_path_to_file_url",
+    "file": "tests/plugin/test_page_urls.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "11 touched test(s) pass against the pre-change code: test_on_config_with_non_default_settings_enables_features_and_logs, test_on_files_delegates, test_on_files_sets_validation_count, test_on_files_skips_validation_count_when_disabled, test_on_files_exports_graph_json, test_on_files_exports_previews_json +5 more",
+    "file": "tests/plugin/test_plugin.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code: test_invalid_zettel_renders_as_markdown_full_build",
+    "file": "tests/plugin/test_vault_compatibility.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "8 touched test(s) pass against the pre-change code: test_surfaces_error_when_files_collection_is_missing, test_export_json_writes_utf8_json_and_registers_it, test_writes_only_into_ctx_tags_folder, test_overwrites_stale_longer_file_completely +2 more",
+    "file": "tests/plugin/utils/test_build_output.py",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "2 touched test(s) pass against the pre-change code: test_no_frontmatter_logs_debug, test_unclosed_frontmatter_logs_warning",
+    "file": "tests/plugin/utils/test_metadata_utils.py",
+    "reason": "single-voice"
+  }
+]
