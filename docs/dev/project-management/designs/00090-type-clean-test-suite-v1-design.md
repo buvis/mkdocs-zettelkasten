@@ -74,7 +74,7 @@ file may need more than one pattern):
 **Pattern A — widen `_make_zettel_mock`'s `path` parameter** (`tests/plugin/conftest.py:15`):
 
 ```python
-path: str | Path | PurePosixPath | None = None,
+path: str | Path | PurePosixPath | None = None
 ```
 
 No change to the body (`z.path = path if path is not None else PurePosixPath(rel_path)`
@@ -107,6 +107,7 @@ specifically requires passing `None`.**
 
 ```python
 from mkdocs_zettelkasten.plugin.config import ZettelkastenConfig
+
 ...
 resolve_features([], ZettelkastenConfig())
 ```
@@ -120,6 +121,7 @@ own point, so this is the one site that keeps a `cast`:
 
 ```python
 from typing import cast
+
 ...
 add_generated_file_to_build(cast("Files", None), ...)
 ```
@@ -320,7 +322,7 @@ by each zettel's own `id`**, matching `ValidationService.validate`'s real
 signature (`backlinks: dict[int, list[...]]`, unchanged by this PRD):
 
 ```python
-vs.validate(store, {z1.id: [z1]}, [], [])          # was {"a.md": [z1]}
+vs.validate(store, {z1.id: [z1]}, [], [])  # was {"a.md": [z1]}
 ...
 vs.validate(store, {z1.id: [z1], z2.id: [z2]}, [], [])  # the two-zettel case, line 179
 ```
@@ -401,9 +403,12 @@ so the fix changes what `files` *is*, never the call sites):
 ```python
 from mkdocs.structure.files import File, Files
 
+
 def _files_and_page(*src_paths: str) -> tuple[Files, MagicMock]:
     """Real MkDocs Files for the given sources plus a page rendered from index.md."""
-    files = Files([File(p, "/docs", "/site", use_directory_urls=True) for p in src_paths])
+    files = Files(
+        [File(p, "/docs", "/site", use_directory_urls=True) for p in src_paths]
+    )
     page = MagicMock()
     page.file = File("index.md", "/docs", "/site", use_directory_urls=True)
     return files, page
