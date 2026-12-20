@@ -285,3 +285,5 @@
 {"id":"7c99cefd","ended_at":1797231720,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"id":"f0d40295","ended_at":1797231720,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797231720,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797232052,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797792420,"phase":"review","prd":"00090-type-clean-test-suite-v1.md"}
