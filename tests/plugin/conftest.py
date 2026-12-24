@@ -156,31 +156,24 @@ def _build_zettel(
         role=role,
         sequence_parent_id=sequence_parent_id,
     )
-    rels = _build_rels(
-        backlinks=backlinks,
-        moc_parents=moc_parents,
-        unlinked_mentions=unlinked_mentions,
-        suggested_links=suggested_links,
-        sequence_parent=sequence_parent,
-        sequence_children=sequence_children,
-        sequence_breadcrumb=sequence_breadcrumb,
-        sequence_tree=sequence_tree,
-    )
-    return Zettel.from_parts(info, rels)
+    link_lists = (backlinks, moc_parents, unlinked_mentions)
+    sequence = (sequence_parent, sequence_children, sequence_breadcrumb, sequence_tree)
+    return Zettel.from_parts(info, _build_rels(link_lists, suggested_links, sequence))
 
 
 def _build_rels(
-    *,
-    backlinks: list[LinkRef] | None,
-    moc_parents: list[LinkRef] | None,
-    unlinked_mentions: list[LinkRef] | None,
+    link_lists: tuple[list[LinkRef] | None, list[LinkRef] | None, list[LinkRef] | None],
     suggested_links: list[SuggestionRef] | None,
-    sequence_parent: SequenceRef | None,
-    sequence_children: list[SequenceRef] | None,
-    sequence_breadcrumb: list[SequenceRef] | None,
-    sequence_tree: list[SequenceTreeNode] | None,
+    sequence: tuple[
+        SequenceRef | None,
+        list[SequenceRef] | None,
+        list[SequenceRef] | None,
+        list[SequenceTreeNode] | None,
+    ],
 ) -> ZettelRelationships:
     """Build relationships, keeping the identity of any supplied collection."""
+    backlinks, moc_parents, unlinked_mentions = link_lists
+    sequence_parent, sequence_children, sequence_breadcrumb, sequence_tree = sequence
     return ZettelRelationships(
         backlinks=backlinks if backlinks is not None else [],
         moc_parents=moc_parents if moc_parents is not None else [],
