@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from mkdocs.structure.files import File
 
 from mkdocs_zettelkasten.plugin.adapters.prev_next_page import get_prev_next_page
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 
 def _make_file(src_path: str, abs_src_path: str | None = None) -> MagicMock:
@@ -28,7 +28,7 @@ def _make_page(src_path: str, is_zettel: bool = True, zettel_id: int = 1) -> Mag
 class TestGetPrevNextPage:
     def test_index_page_returns_first_zettel(self) -> None:
         page = _make_page("index.md", is_zettel=False)
-        z = _make_zettel_mock(1, path="/docs/note.md")
+        z = _build_zettel(1, path="/docs/note.md")
         f = _make_file("note.md", "/docs/note.md")
         files = MagicMock()
         files.__iter__ = lambda self: iter([f])
@@ -55,9 +55,9 @@ class TestGetPrevNextPage:
         assert next_p is None
 
     def test_zettel_navigation(self) -> None:
-        z1 = _make_zettel_mock(1, path="/docs/a.md")
-        z2 = _make_zettel_mock(2, path="/docs/b.md")
-        z3 = _make_zettel_mock(3, path="/docs/c.md")
+        z1 = _build_zettel(1, path="/docs/a.md")
+        z2 = _build_zettel(2, path="/docs/b.md")
+        z3 = _build_zettel(3, path="/docs/c.md")
 
         f_index = _make_file("index.md")
         f1 = _make_file("a.md", "/docs/a.md")
@@ -74,8 +74,8 @@ class TestGetPrevNextPage:
         assert next_p is f3.page
 
     def test_first_zettel_has_homepage_as_prev(self) -> None:
-        z1 = _make_zettel_mock(1, path="/docs/a.md")
-        z2 = _make_zettel_mock(2, path="/docs/b.md")
+        z1 = _build_zettel(1, path="/docs/a.md")
+        z2 = _build_zettel(2, path="/docs/b.md")
 
         f_index = _make_file("index.md")
         f1 = _make_file("a.md", "/docs/a.md")
@@ -91,8 +91,8 @@ class TestGetPrevNextPage:
         assert next_p is f2.page
 
     def test_last_zettel_has_no_next(self) -> None:
-        z1 = _make_zettel_mock(1, path="/docs/a.md")
-        z2 = _make_zettel_mock(2, path="/docs/b.md")
+        z1 = _build_zettel(1, path="/docs/a.md")
+        z2 = _build_zettel(2, path="/docs/b.md")
 
         f_index = _make_file("index.md")
         f1 = _make_file("a.md", "/docs/a.md")

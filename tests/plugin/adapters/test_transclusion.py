@@ -7,7 +7,7 @@ from mkdocs_zettelkasten.plugin.adapters.transclusion import (
     _extract_section,
     adapt_transclusion,
 )
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 
 def _files_and_page(*src_paths: str) -> tuple[Files, MagicMock]:
@@ -61,7 +61,7 @@ class TestExtractSection:
 
 class TestAdaptTransclusion:
     def test_embeds_full_note(self) -> None:
-        zettel = _make_zettel_mock(
+        zettel = _build_zettel(
             0, title="Target", rel_path="target.md", body="\nHello world.\n"
         )
         lookup = MagicMock(return_value=zettel)
@@ -81,7 +81,7 @@ class TestAdaptTransclusion:
         assert "after" in result
 
     def test_embed_header_links_to_source(self) -> None:
-        zettel = _make_zettel_mock(
+        zettel = _build_zettel(
             0, title="Target", rel_path="target.md", body="\nContent.\n"
         )
         lookup = MagicMock(return_value=zettel)
@@ -98,7 +98,7 @@ class TestAdaptTransclusion:
         assert '<a href="https://example.com/target/">Target</a>' in result
 
     def test_alias_overrides_header_text(self) -> None:
-        zettel = _make_zettel_mock(
+        zettel = _build_zettel(
             0, title="Target", rel_path="target.md", body="\nContent.\n"
         )
         lookup = MagicMock(return_value=zettel)
@@ -115,7 +115,7 @@ class TestAdaptTransclusion:
         assert "My Alias</a>" in result
 
     def test_strips_h1_when_configured(self) -> None:
-        zettel = _make_zettel_mock(
+        zettel = _build_zettel(
             0, title="T", rel_path="target.md", body="\n# Title\n\nBody.\n"
         )
         lookup = MagicMock(return_value=zettel)
@@ -134,7 +134,7 @@ class TestAdaptTransclusion:
         assert "Body." in result
 
     def test_keeps_h1_when_strip_disabled(self) -> None:
-        zettel = _make_zettel_mock(
+        zettel = _build_zettel(
             0, title="T", rel_path="target.md", body="\n# Title\n\nBody.\n"
         )
         lookup = MagicMock(return_value=zettel)
@@ -166,7 +166,7 @@ class TestAdaptTransclusion:
         assert "nonexistent" in result
 
     def test_section_embed(self) -> None:
-        zettel = _make_zettel_mock(
+        zettel = _build_zettel(
             0,
             title="T",
             rel_path="target.md",
@@ -187,7 +187,7 @@ class TestAdaptTransclusion:
         assert "Second." not in result
 
     def test_section_not_found_renders_warning(self) -> None:
-        zettel = _make_zettel_mock(
+        zettel = _build_zettel(
             0, title="T", rel_path="target.md", body="\n## Intro\n\nText.\n"
         )
         lookup = MagicMock(return_value=zettel)
@@ -214,8 +214,8 @@ class TestAdaptTransclusion:
         lookup.assert_not_called()
 
     def test_circular_embed_renders_warning(self) -> None:
-        za = _make_zettel_mock(0, title="A", rel_path="a.md", body="\n![[2]]\n")
-        zb = _make_zettel_mock(0, title="B", rel_path="b.md", body="\n![[1]]\n")
+        za = _build_zettel(0, title="A", rel_path="a.md", body="\n![[2]]\n")
+        zb = _build_zettel(0, title="B", rel_path="b.md", body="\n![[1]]\n")
         files, page = _files_and_page("a.md", "b.md")
 
         def lookup(path: str):
@@ -236,8 +236,8 @@ class TestAdaptTransclusion:
         assert 'warning "Circular embed"' in result
 
     def test_recursive_embed(self) -> None:
-        zo = _make_zettel_mock(0, title="Outer", rel_path="outer.md", body="\n![[2]]\n")
-        zi = _make_zettel_mock(
+        zo = _build_zettel(0, title="Outer", rel_path="outer.md", body="\n![[2]]\n")
+        zi = _build_zettel(
             0, title="Inner", rel_path="inner.md", body="\nInner content.\n"
         )
         files, page = _files_and_page("outer.md", "inner.md")
@@ -261,9 +261,9 @@ class TestAdaptTransclusion:
 
     def test_custom_max_embed_depth(self) -> None:
         """With max_embed_depth=1, a 3-level chain should only resolve 1 level deep."""
-        z1 = _make_zettel_mock(0, title="Z1", rel_path="z1.md", body="\n![[2]]\n")
-        z2 = _make_zettel_mock(0, title="Z2", rel_path="z2.md", body="\n![[3]]\n")
-        z3 = _make_zettel_mock(0, title="Z3", rel_path="z3.md", body="\nLeaf.\n")
+        z1 = _build_zettel(0, title="Z1", rel_path="z1.md", body="\n![[2]]\n")
+        z2 = _build_zettel(0, title="Z2", rel_path="z2.md", body="\n![[3]]\n")
+        z3 = _build_zettel(0, title="Z3", rel_path="z3.md", body="\nLeaf.\n")
         files, page = _files_and_page("z1.md", "z2.md", "z3.md")
 
         def lookup(path: str):
@@ -293,10 +293,8 @@ class TestAdaptTransclusion:
         zettels = {}
         for i in range(1, chain_len + 1):
             body = f"\n![[{i + 1}]]\n" if i < chain_len else "\nLeaf content.\n"
-            zettels[i] = _make_zettel_mock(
-                0, title=f"Z{i}", rel_path=f"z{i}.md", body=body
-            )
-        files, page = _files_and_page(*(z.rel_path for z in zettels.values()))
+            zettels[i] = _build_zettel(0, title=f"Z{i}", rel_path=f"z{i}.md", body=body)
+        files, page = _files_and_page(*(z.info.rel_path for z in zettels.values()))
 
         def lookup(path: str):
             for zid, z in zettels.items():

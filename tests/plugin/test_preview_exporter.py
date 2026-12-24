@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from mkdocs_zettelkasten.plugin.services.preview_exporter import PreviewExporter
 from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 
 def _url_for(rel_path: str) -> str:
@@ -14,13 +14,13 @@ class TestPreviewExporter:
         self.exporter = PreviewExporter()
 
     def test_export_returns_correct_structure(self) -> None:
-        z1 = _make_zettel_mock(
+        z1 = _build_zettel(
             1,
             title="One",
             rel_path="notes/one.md",
             body="\n\nThis is the first paragraph for one.",
         )
-        z2 = _make_zettel_mock(
+        z2 = _build_zettel(
             2,
             title="Two",
             rel_path="notes/two.md",
@@ -51,7 +51,7 @@ class TestPreviewExporter:
         )
         store = ZettelStore(
             [
-                _make_zettel_mock(
+                _build_zettel(
                     3, title="Long", rel_path="long.md", body=f"\n\n{paragraph}"
                 )
             ]
@@ -68,7 +68,7 @@ class TestPreviewExporter:
     def test_headings_skipped(self) -> None:
         store = ZettelStore(
             [
-                _make_zettel_mock(
+                _build_zettel(
                     4,
                     title="Heading",
                     rel_path="heading.md",
@@ -84,7 +84,7 @@ class TestPreviewExporter:
     def test_blank_lines_skipped(self) -> None:
         store = ZettelStore(
             [
-                _make_zettel_mock(
+                _build_zettel(
                     5,
                     title="Blank",
                     rel_path="blank.md",
@@ -102,7 +102,7 @@ class TestPreviewExporter:
     def test_markdown_links_stripped(self) -> None:
         store = ZettelStore(
             [
-                _make_zettel_mock(
+                _build_zettel(
                     6,
                     title="Links",
                     rel_path="links.md",
@@ -118,7 +118,7 @@ class TestPreviewExporter:
     def test_wiki_links_stripped(self) -> None:
         store = ZettelStore(
             [
-                _make_zettel_mock(
+                _build_zettel(
                     12,
                     title="Wiki",
                     rel_path="wiki.md",
@@ -135,7 +135,7 @@ class TestPreviewExporter:
 
     def test_empty_body_returns_empty_excerpt(self) -> None:
         store = ZettelStore(
-            [_make_zettel_mock(7, title="Empty", rel_path="empty.md", body="")]
+            [_build_zettel(7, title="Empty", rel_path="empty.md", body="")]
         )
 
         result = self.exporter.export(store, _url_for)
@@ -145,13 +145,13 @@ class TestPreviewExporter:
     def test_multiple_zettels(self) -> None:
         store = ZettelStore(
             [
-                _make_zettel_mock(
+                _build_zettel(
                     8, title="A", rel_path="a.md", body="\n\nFirst paragraph A."
                 ),
-                _make_zettel_mock(
+                _build_zettel(
                     9, title="B", rel_path="b.md", body="\n\nFirst paragraph B."
                 ),
-                _make_zettel_mock(
+                _build_zettel(
                     10, title="C", rel_path="c.md", body="\n\nFirst paragraph C."
                 ),
             ]
@@ -164,7 +164,7 @@ class TestPreviewExporter:
     def test_url_format(self) -> None:
         store = ZettelStore(
             [
-                _make_zettel_mock(
+                _build_zettel(
                     11,
                     title="URL",
                     rel_path="notes/nested/url.md",
@@ -180,11 +180,7 @@ class TestPreviewExporter:
     def test_custom_excerpt_length(self) -> None:
         paragraph = "alpha beta gamma delta epsilon zeta eta theta iota kappa"
         store = ZettelStore(
-            [
-                _make_zettel_mock(
-                    1, title="Short", rel_path="s.md", body=f"\n\n{paragraph}"
-                )
-            ]
+            [_build_zettel(1, title="Short", rel_path="s.md", body=f"\n\n{paragraph}")]
         )
 
         result = self.exporter.export(store, _url_for, max_excerpt_length=20)
