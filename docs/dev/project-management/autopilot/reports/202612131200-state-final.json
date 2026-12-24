@@ -1,0 +1,320 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612131200",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00015-exclude-development-docs-from-site-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 2,
+        "escalated_decisions": 0,
+        "tasks_completed": 2,
+        "tasks_total": 2,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00020-fail-loud-relationship-resolution-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 8,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00030-rebuild-safety-regression-tests-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 14,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00036-use-mkdocs-page-urls-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 15,
+        "escalated_decisions": 0,
+        "tasks_completed": 8,
+        "tasks_total": 8,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00040-fix-docs-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 2,
+        "escalated_decisions": 0,
+        "tasks_completed": 3,
+        "tasks_total": 3,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00050-extract-zettel-parser-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 21,
+        "escalated_decisions": 0,
+        "tasks_completed": 6,
+        "tasks_total": 6,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00055-validate-frontmatter-types-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 10,
+        "escalated_decisions": 0,
+        "tasks_completed": 6,
+        "tasks_total": 6,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00060-adopt-composition-delete-facade-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 10,
+        "escalated_decisions": 0,
+        "tasks_completed": 12,
+        "tasks_total": 12,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00070-single-config-source-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 22,
+        "escalated_decisions": 0,
+        "tasks_completed": 10,
+        "tasks_total": 10,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00080-extract-add-file-helper-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 6,
+        "escalated_decisions": 0,
+        "tasks_completed": 6,
+        "tasks_total": 6,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00090-type-clean-test-suite-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 3,
+        "escalated_decisions": 0,
+        "tasks_completed": 3,
+        "tasks_total": 3,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00092-real-zettel-test-factory-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 6,
+        "escalated_decisions": 0,
+        "tasks_completed": 7,
+        "tasks_total": 7,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "catchup_head_sha": "66aa5b3d9a4589020ac8360af7842e46083f97cb",
+    "catchup_completed_at": "2026-12-24T14:22:29Z",
+    "parks_consecutive": 0,
+    "minted_stubs": [
+      "00095-triage-the-shared-on-files-hook-removes-exclude-v1.md",
+      "00096-triage-prd-00020-cycle-2-r1-the-excluded-file-r-v1.md",
+      "00097-triage-r2-53730f4-r3-0682661-v1.md",
+      "00098-triage-r2-the-r2-fix-also-changes-existing-mark-v1.md",
+      "00099-triage-r3-collision-handling-still-drops-markdo-v1.md"
+    ]
+  },
+  "prd": "00092-real-zettel-test-factory-v1.md",
+  "catchup_mode": "force",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "design",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202612131200",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-13T16:00:58Z"
+  },
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "applied_review_batches": [
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00015-exclude-development-docs-from-site-v1-review-01.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00020-fail-loud-relationship-resolution-v1-review-01.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00030-rebuild-safety-regression-tests-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00030-rebuild-safety-regression-tests-v1-review-2.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00035-vault-compatibility-fixes-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00036-use-mkdocs-page-urls-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00036-use-mkdocs-page-urls-v1-review-2.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00036-use-mkdocs-page-urls-v1-review-2.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00040-fix-docs-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00050-extract-zettel-parser-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00050-extract-zettel-parser-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00055-validate-frontmatter-types-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00060-adopt-composition-delete-facade-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00060-adopt-composition-delete-facade-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00070-single-config-source-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00070-single-config-source-v1-review-2.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00070-single-config-source-v1-review-2.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00080-extract-add-file-helper-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00080-extract-add-file-helper-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00090-type-clean-test-suite-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00090-type-clean-test-suite-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00092-real-zettel-test-factory-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten/docs/dev/project-management/reviews/00092-real-zettel-test-factory-v1-review-1.md::tail-sweep"
+  ],
+  "phases_completed": [
+    "review"
+  ],
+  "cycle": 1,
+  "replan_count": 0,
+  "state": {
+    "design_doc": "docs/dev/project-management/designs/00070-single-config-source-v1-design.md"
+  },
+  "contract_card": "step: PRD 00092 converged at cycle 1; tail sweep (tasks 6, 7) done and verified | invariants: review is complete, do not re-review or increment cycle | next: done gate (phase-done.md), Phase 9 finalize",
+  "prd_budget_since": "2026-12-24T14:21:24Z",
+  "design_mode": "run",
+  "loop_entry": {
+    "entered_by": "loop",
+    "prd": "00092-real-zettel-test-factory-v1.md",
+    "result": {
+      "stop": null,
+      "detail": "",
+      "prd": "00092-real-zettel-test-factory-v1.md",
+      "source": "backlog",
+      "parked": null,
+      "custody_pending": 0,
+      "lane_effective": "full",
+      "catchup": "full",
+      "design": "run",
+      "resume_target": "build: catchup then planning",
+      "batch": "open"
+    }
+  },
+  "design_doc": "docs/dev/project-management/designs/00092-real-zettel-test-factory-v1-design.md",
+  "autonomous_decisions": [
+    {
+      "cycle": 1,
+      "severity": "low",
+      "issue": "Design approach for PRD 00092; 7 non-blockers and 2 questions recorded in the design Review log",
+      "action": "Keyword-compatible _build_zettel over Zettel.from_parts; keep the mock",
+      "reason": "tests/plugin/test_zettel_mock.py still uses the mock and is outside the 15 named files"
+    },
+    {
+      "cycle": 1,
+      "issue": "`_build_zettel` is 55 lines, over the 50-line limit (PRD 00090 split the sibling mock for the same limit). Move the `ZettelRelationships(...)` construction (lines 159-170) into a small `_build_rels` helper and keep the public signature and the identity semantics for supplied collections",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The refreshed GitHub State paragraph contradicts itself (\"382 commits since v0.6.1\" at line 156, \"380 commits since that tag\" at line 157) and still says the open PR is \"not blocking 00080\". Update both to match the 2026-12-24 check",
+      "severity": "low",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "issue": "Assumptions ledger was replaced for PRD 00092 (R2, two voices)",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded",
+      "reason": "The ledger is per-plan: the first completed task of a plan replaces the file; earlier entries stay in git history (edca89a)"
+    },
+    {
+      "issue": "R4 to R25: 7 single-voice reviewer findings and 15 replay rows",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discarded, recorded in the review ledger",
+      "reason": "Single-voice policy; replay rows are expected because the PRD changes only tests"
+    },
+    {
+      "issue": "R1 _build_zettel is 55 lines; R3 stale GitHub State text in the capsule",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "queued for the tail sweep",
+      "reason": "Two voices each and a bounded, behavior-preserving fix"
+    }
+  ],
+  "tasks": [],
+  "work_start_sha": "66aa5b3d9a4589020ac8360af7842e46083f97cb",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/mkdocs-zettelkasten",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "failed",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [
+    "6",
+    "7"
+  ]
+}

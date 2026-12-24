@@ -1,0 +1,815 @@
+{
+  "fixture": "mkdocs-zettelkasten",
+  "authorization": {
+    "route": "invocation",
+    "source": "autoclaude-drain"
+  },
+  "target_integrity": {
+    "status": "unchanged",
+    "violations": [],
+    "touched": []
+  },
+  "findings": [
+    {
+      "domain": "integration",
+      "severity": "CRITICAL",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/plugin.py"
+      ],
+      "status": "verified",
+      "title": "Draft notes left out of `mkdocs build` are still published (title, excerpt, snippets, tags)",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/unlinked_mention_service.py"
+      ],
+      "status": "verified",
+      "title": "Build time grows about 4x each time the vault doubles; 2,000 notes take about 2 minutes",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/base.html"
+      ],
+      "status": "verified",
+      "title": "The \"Graph view\" menu link gives a 404 from every page, in both URL modes",
+      "lanes": [
+        "walter",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/graph.js"
+      ],
+      "status": "verified",
+      "title": "Opening a node in the graph view goes to a 404 page",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html",
+        "mkdocs_zettelkasten/plugin/services/tags_service.py",
+        "mkdocs_zettelkasten/plugin/services/graph_exporter.py",
+        "CHANGELOG.md"
+      ],
+      "status": "verified",
+      "title": "A non-list `tags:` value (such as `tags: 5`) fails the whole build with the default config; a string tag is split into letters",
+      "lanes": [
+        "wendy",
+        "walter",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/suggestion_service.py",
+        "mkdocs_zettelkasten/plugin/services/graph_exporter.py"
+      ],
+      "status": "verified",
+      "title": "With link suggestions on, an empty or nested `tags:` kills the build, leaves `serve` stuck, and string tags invent suggestions",
+      "lanes": [
+        "walter",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html",
+        "mkdocs_zettelkasten/themes/zettelkasten/base.html",
+        "mkdocs_zettelkasten/themes/zettelkasten/nav-sub.html",
+        "mkdocs_zettelkasten/themes/zettelkasten/sidebar-nav-item.html",
+        "mkdocs_zettelkasten/plugin/services/page_transformer.py"
+      ],
+      "status": "verified",
+      "title": "HTML in a note's title, heading, tags, type or maturity runs as JavaScript for readers, on other pages too",
+      "lanes": [
+        "trudy",
+        "walter"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/adapters/transclusion.py",
+        "mkdocs.yml"
+      ],
+      "status": "verified",
+      "title": "Embedded notes (`![[id]]`) show raw Markdown such as `## Introduction`, including on the project's own demo site",
+      "lanes": [
+        "judy",
+        "walter"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/base.js",
+        "mkdocs_zettelkasten/themes/zettelkasten/js/editor.js"
+      ],
+      "status": "mocked",
+      "title": "An arrow key pressed during an edit leaves the page and loses unsaved text without warning",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "HIGH",
+      "paths": [
+        "dev/scripts/import_obsidian.py"
+      ],
+      "status": "verified",
+      "title": "An Obsidian import produces a site with no zettels at all",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "HIGH",
+      "paths": [
+        "dev/scripts/import_obsidian.py"
+      ],
+      "status": "verified",
+      "title": "Imported links and images break, shell code is rewritten, and `build --strict` aborts",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/zettel_store.py"
+      ],
+      "status": "verified",
+      "title": "A second note with a duplicate `id` is silently dropped",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/utils/build_output.py"
+      ],
+      "status": "verified",
+      "title": "A user's own `tags.md`, `workflow.md` or `validation.md` is silently replaced by the generated page",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/css/schemes/registry.json",
+        "CHANGELOG.md",
+        ".github/workflows/publish.yml"
+      ],
+      "status": "verified",
+      "title": "Upgrading removes 8 color schemes; an old `color_scheme` builds \"successfully\" with a missing stylesheet",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "HIGH",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/config.py",
+        "CHANGELOG.md"
+      ],
+      "status": "verified",
+      "title": "Upgrading silently switches in-browser editor commits from `main` to `master`",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/templates/workflow.md.j2",
+        "mkdocs_zettelkasten/plugin/templates/tags.md.j2",
+        "mkdocs_zettelkasten/plugin/templates/outline.md.j2",
+        "mkdocs_zettelkasten/plugin/templates/validation.md.j2"
+      ],
+      "status": "verified",
+      "title": "A note title can plant a clickable `javascript:` link on the Workflow page",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html"
+      ],
+      "status": "verified",
+      "title": "A crafted filename runs JavaScript on its page when the editor is enabled",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/editor.js",
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html"
+      ],
+      "status": "mocked",
+      "title": "After \"Forget token\", the GitHub token is still readable from the page",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "dev/scripts/import_obsidian.py"
+      ],
+      "status": "verified",
+      "title": "The Obsidian importer copies files from outside the vault through symlinks",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/utils/git_utils.py"
+      ],
+      "status": "verified",
+      "title": "`git init` plus `git add` before the first commit crashes the build",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/utils/git_utils.py"
+      ],
+      "status": "verified",
+      "title": "In a shallow clone, pages show the tip commit's date as their last update",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/graph_exporter.py",
+        "mkdocs_zettelkasten/plugin/services/suggestion_service.py",
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html"
+      ],
+      "status": "verified",
+      "title": "With `tags_key` set, the graph and suggestions come out with no tags",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/preview.js"
+      ],
+      "status": "verified",
+      "title": "Hover previews never appear for notes whose filename is not the 14-digit ID",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/editor.js"
+      ],
+      "status": "mocked",
+      "title": "The editor reads and saves the wrong path for a filename containing `#`",
+      "lanes": [
+        "trudy",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/editor.js"
+      ],
+      "status": "mocked",
+      "title": "After GitHub rejects a token, the editor reuses it and never asks again",
+      "lanes": [
+        "judy",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/graph.js"
+      ],
+      "status": "mocked",
+      "title": "A graph that fails to load with an HTTP error is a blank area with no message",
+      "lanes": [
+        "judy",
+        "heidi"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "MEDIUM",
+      "paths": [
+        "pyproject.toml"
+      ],
+      "status": "verified",
+      "title": "Renovate PR #207 as written makes dependencies unresolvable (unmerged)",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/editor.js"
+      ],
+      "status": "mocked",
+      "title": "Cancel throws away edits without asking",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/editor.js"
+      ],
+      "status": "mocked",
+      "title": "\"Saved successfully!\" is followed by a reload that shows the old text",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/sidebar-nav.html",
+        "mkdocs_zettelkasten/themes/zettelkasten/js/base.js"
+      ],
+      "status": "verified",
+      "title": "Keyboard users tab into the closed, off-screen sidebar and Enter follows an invisible link",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/search-modal.html"
+      ],
+      "status": "mocked",
+      "title": "When the search index fails to load, searching shows nothing at all",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/css/schemes",
+        "dev/scripts/check_contrast.py"
+      ],
+      "status": "verified",
+      "title": "Links and the Edit control are hard to read in many color schemes",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/graph.js"
+      ],
+      "status": "verified",
+      "title": "Graph tag filters cannot be used with a keyboard",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        "docs/20260224141223.md",
+        "README.md",
+        "Makefile",
+        "tests/e2e/configs/mkdocs-selenized.yml"
+      ],
+      "status": "verified",
+      "title": "The Color Schemes page offers schemes that do not exist and omits 8 that do",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        "README.md",
+        "docs/20260224072143.md",
+        ".github/workflows/docs.yml"
+      ],
+      "status": "verified",
+      "title": "The README and docs describe features that `pip install` does not give",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/plugin.py",
+        "CHANGELOG.md"
+      ],
+      "status": "verified",
+      "title": "Excluding your own `tags.md` also removes the generated tags page while the log says it was added",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "MEDIUM",
+      "paths": [
+        "CHANGELOG.md",
+        ".github/workflows/publish.yml",
+        "pyproject.toml"
+      ],
+      "status": "verified",
+      "title": "The changelog omits everything added, changed or removed since 0.6.1",
+      "lanes": [
+        "wendy"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/adapters/page_links_to_zettels.py"
+      ],
+      "status": "verified",
+      "title": "Heading links do not jump to the heading",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/validation_service.py"
+      ],
+      "status": "verified",
+      "title": "Valid heading links and embeds are reported as broken links",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/plugin.py"
+      ],
+      "status": "verified",
+      "title": "`build --strict` succeeds with broken links and unreadable notes",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html"
+      ],
+      "status": "verified",
+      "title": "The card's \"copy link\" button copies `None` when `site_url` is unset",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/adapters/page_links_to_zettels.py"
+      ],
+      "status": "verified",
+      "title": "Wiki links inside inline code are rewritten",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "dev/scripts/import_obsidian.py"
+      ],
+      "status": "verified",
+      "title": "Two vault notes with the same slug overwrite each other on import",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "MEDIUM",
+      "paths": [
+        "dev/scripts/import_obsidian.py"
+      ],
+      "status": "verified",
+      "title": "One template-style frontmatter value aborts the whole import with a traceback",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html",
+        "mkdocs_zettelkasten/plugin/templates/outline.md.j2"
+      ],
+      "status": "verified",
+      "title": "A note sequence of about 400 or more fails the build with RecursionError",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html"
+      ],
+      "status": "verified",
+      "title": "Long sequences grow page size quadratically: 300 chained notes give 23.6 MB of HTML",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/utils/git_utils.py",
+        "mkdocs_zettelkasten/plugin/services/zettel_parser.py"
+      ],
+      "status": "verified",
+      "title": "In a git repository the build starts 2 git processes per note and takes about 2.7x longer",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "MEDIUM",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/graph.js",
+        "mkdocs_zettelkasten/themes/zettelkasten/js/preview.js"
+      ],
+      "status": "verified",
+      "title": "Every note page downloads the whole graph and all previews (1.2 MB of 1.56 MB at 2,000 notes)",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "integration",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/plugin.py"
+      ],
+      "status": "verified",
+      "title": "An absolute `ZETTELKASTEN_TZ` path crashes the build instead of falling back to UTC",
+      "lanes": [
+        "heidi"
+      ]
+    },
+    {
+      "domain": "security",
+      "severity": "LOW",
+      "paths": [
+        "dev/scripts/import_obsidian.py"
+      ],
+      "status": "verified",
+      "title": "The Obsidian importer copies plugin settings and trashed notes into docs",
+      "lanes": [
+        "trudy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/settings-modal.js"
+      ],
+      "status": "mocked",
+      "title": "A failed color scheme list leaves an empty Settings section",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/settings-modal.js"
+      ],
+      "status": "verified",
+      "title": "Screen readers cannot tell which color scheme is selected",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/base.js"
+      ],
+      "status": "verified",
+      "title": "Escape does not close the Tools menu",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "ux",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/preview.js"
+      ],
+      "status": "verified",
+      "title": "Note previews appear on hover only, never on keyboard focus",
+      "lanes": [
+        "judy"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/sequence_service.py",
+        "mkdocs_zettelkasten/plugin/services/validation_service.py"
+      ],
+      "status": "verified",
+      "title": "A sequence loop is not reported",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "LOW",
+      "paths": [
+        "docs/20211122195311.md"
+      ],
+      "status": "verified",
+      "title": "Following \"Run a demo\" with `mkdocs.yaml` silently gives the default theme",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "journey",
+      "severity": "LOW",
+      "paths": [
+        "docs/20211122195311.md"
+      ],
+      "status": "verified",
+      "title": "The documented demo reports its own homepage as an invalid zettel",
+      "lanes": [
+        "walter"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/adapters/page_links_to_zettels.py"
+      ],
+      "status": "verified",
+      "title": "Link conversion scans the whole file list for every link",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/adapters/prev_next_page.py"
+      ],
+      "status": "verified",
+      "title": "Previous/next navigation scans all notes on every page",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/suggestion_service.py"
+      ],
+      "status": "verified",
+      "title": "Link suggestions compare every pair of notes",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/themes/zettelkasten/js/graph.js"
+      ],
+      "status": "verified",
+      "title": "The graph page freezes for about 0.7 s on load at 2,000 notes",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "performance",
+      "severity": "LOW",
+      "paths": [
+        "mkdocs_zettelkasten/plugin/services/unlinked_mention_service.py",
+        "mkdocs_zettelkasten/themes/zettelkasten/content.html"
+      ],
+      "status": "verified",
+      "title": "A note with a common-word title lists every note using the word, with no cap",
+      "lanes": [
+        "peggy"
+      ]
+    },
+    {
+      "domain": "release",
+      "severity": "LOW",
+      "paths": [
+        "docs/20260224072143.md",
+        "mkdocs_zettelkasten/plugin/config.py",
+        "mkdocs_zettelkasten/plugin/plugin.py"
+      ],
+      "status": "verified",
+      "title": "The Configuration Reference omits accepted options and misstates timezone precedence",
+      "lanes": [
+        "wendy"
+      ]
+    }
+  ]
+}
