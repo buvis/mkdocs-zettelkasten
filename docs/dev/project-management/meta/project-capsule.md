@@ -132,7 +132,7 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 - [x] 00070-single-config-source-v1 (2 review cycles) — `zk_config` is the single source of truth for plugin options; raw `config["extra"]` reads for `transclusion_strip_heading` removed, timezone-warning logging order preserved across the reorder (AGENTS.md invariant 1 → [HOLDS], deferred as a doc follow-up).
 - [x] 00080-extract-add-file-helper-v1 (1 review cycle) — consolidated the five near-identical "materialize a generated file and register it with mkdocs" copies into `plugin/utils/build_output.py`; `pipeline_context.py` now has no file I/O; byte-identical site build confirmed against the pre-change baseline.
 - [x] 00090-type-clean-test-suite-v1 (1 review cycle) — whole repo, tests included, type-checks clean; `make` and CI run unscoped Pyright.
-- [ ] 00092-real-zettel-test-factory-v1 (backlog)
+- [ ] 00092-real-zettel-test-factory-v1 (wip, build gate)
 
 Observations: PRD 00015 also needed a plugin-level filter that drops
 MkDocs-EXCLUDED files at the top of `on_files`; `exclude_docs` alone left dev
@@ -145,22 +145,22 @@ filter to the demo (hold stub 00095).
 
 ## Related context
 
-Topic: "master Extract the add-file-to-build helper" (PRD 00080's title; no feature branch — working on master).
-- `mkdocs_zettelkasten/plugin/services/outline_service.py:56-69` and `workflow_service.py:86-100` — two of the five `add_to_build` copies the PRD names directly.
-- `tests/plugin/services/test_outline_service.py:64-88` — existing `TestAddToBuild` coverage to mirror in the new helper's tests.
-- No prior-session work on 00080 itself found (hits are the PRD file, a same-topic line in another repo's transcript, and the call sites it targets).
-Portfolio staleness (`engram status --scope portfolio`): exit 1 — `discovery:mkdocs-zettelkasten` and `decision:mkdocs-zettelkasten` indexes are current for this repo; other repos' memory/transcript tables show scattered stale/dead rows, unrelated to this PRD.
+Topic: "Replace the MagicMock zettel helper with a real-Zettel test factory" (PRD 00092).
+- `tests/plugin/services/test_validation_service.py:27-33` — score 0.0156, `_make_store` helper in a file to migrate.
+- `tests/plugin/services/test_unlinked_mention_service.py:12-15` — score 0.0154, `_make_store` helper in a file to migrate.
+- Portfolio hits beyond the PRD itself are `gems` zettel mocks (score 0.0159 and lower), unrelated code.
+Staleness (`engram status --scope portfolio`, 2026-12-24): exit 1, stale/dead rows across code, prd and transcript tables.
 
 ## GitHub State
 
-Checked 2026-12-14. Zero open issues. One open PR (#207, Renovate: `pymdown-extensions` `>=10,<14` → `>=14,<15`), carrying a Renovate artifact-update-problem comment and the only failing check on master-targeting branches (`PR check` on that branch); not blocking 00080. CodeQL, Dependency Graph and docs green on master. Latest release is v0.6.1
+Checked 2026-12-24 (link check green; 382 commits since v0.6.1). Zero open issues. One open PR (#207, Renovate: `pymdown-extensions` `>=10,<14` → `>=14,<15`), carrying a Renovate artifact-update-problem comment and the only failing check on master-targeting branches (`PR check` on that branch); not blocking 00080. CodeQL, Dependency Graph and docs green on master. Latest release is v0.6.1
 (2026-02-24), with 380 commits since that tag.
 The last recorded link-check failure (run 35851140188, 2026-09-23) was redirects from doc edit links to GitHub login — a lychee false positive on auth-walled edit URLs, not a real broken link.
 
 ## Project Health
 
 - `make check`, 493 plugin tests, 202 browser tests and the strict docs build passed.
-  Whole-repo pyright has 68 existing errors covered by PRD 00090.
+  Whole-repo pyright is clean since PRD 00090.
 - The installed package and the real BIM pipeline have different gates.
   Candidate verification needs both a plugin wheel and a corrected sync image.
 - Move URL handling to MkDocs's assigned routes. Flat URLs otherwise work for

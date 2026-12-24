@@ -297,3 +297,15 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797794816,"phase":"done","prd":"00090-type-clean-test-suite-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798122040,"phase":"done","prd":"00090-type-clean-test-suite-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798122065,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798122085,"phase":"build","prd":"00092-real-zettel-test-factory-v1.md"}
+{"id":"8971606c","kind":"ivan","task":"1","queued_at":1798122641,"prompt_bytes":12052}
+{"id":"8971606c","ended_at":1798122729,"elapsed_s":88,"outcome":"ok","detail":null}
+{"id":"afffca6b","kind":"ivan","task":"1","queued_at":1798122753,"prompt_bytes":10149}
+{"id":"afffca6b","ended_at":1798122823,"elapsed_s":70,"outcome":"ok","detail":null}
+{"id":"7d68e6ff","kind":"ivan","task":"2","queued_at":1798122857,"prompt_bytes":12299}
+{"id":"7d68e6ff","ended_at":1798122894,"elapsed_s":37,"outcome":"ok","detail":null}
+{"id":"422438e9","kind":"ivan","task":"3","queued_at":1798122912,"prompt_bytes":12890}
+{"id":"422438e9","ended_at":1798122980,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"7e0ff4ca","kind":"ivan","task":"4","queued_at":1798123014,"prompt_bytes":12530}
+{"id":"7e0ff4ca","ended_at":1798123064,"elapsed_s":50,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798123174,"phase":"review","prd":"00092-real-zettel-test-factory-v1.md"}
