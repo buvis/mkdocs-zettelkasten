@@ -156,7 +156,32 @@ def _build_zettel(
         role=role,
         sequence_parent_id=sequence_parent_id,
     )
-    rels = ZettelRelationships(
+    rels = _build_rels(
+        backlinks=backlinks,
+        moc_parents=moc_parents,
+        unlinked_mentions=unlinked_mentions,
+        suggested_links=suggested_links,
+        sequence_parent=sequence_parent,
+        sequence_children=sequence_children,
+        sequence_breadcrumb=sequence_breadcrumb,
+        sequence_tree=sequence_tree,
+    )
+    return Zettel.from_parts(info, rels)
+
+
+def _build_rels(
+    *,
+    backlinks: list[LinkRef] | None,
+    moc_parents: list[LinkRef] | None,
+    unlinked_mentions: list[LinkRef] | None,
+    suggested_links: list[SuggestionRef] | None,
+    sequence_parent: SequenceRef | None,
+    sequence_children: list[SequenceRef] | None,
+    sequence_breadcrumb: list[SequenceRef] | None,
+    sequence_tree: list[SequenceTreeNode] | None,
+) -> ZettelRelationships:
+    """Build relationships, keeping the identity of any supplied collection."""
+    return ZettelRelationships(
         backlinks=backlinks if backlinks is not None else [],
         moc_parents=moc_parents if moc_parents is not None else [],
         unlinked_mentions=unlinked_mentions if unlinked_mentions is not None else [],
@@ -168,4 +193,3 @@ def _build_zettel(
         ),
         sequence_tree=sequence_tree if sequence_tree is not None else [],
     )
-    return Zettel.from_parts(info, rels)
