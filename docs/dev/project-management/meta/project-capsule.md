@@ -132,7 +132,7 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 - [x] 00070-single-config-source-v1 (2 review cycles) — `zk_config` is the single source of truth for plugin options; raw `config["extra"]` reads for `transclusion_strip_heading` removed, timezone-warning logging order preserved across the reorder (AGENTS.md invariant 1 → [HOLDS], deferred as a doc follow-up).
 - [x] 00080-extract-add-file-helper-v1 (1 review cycle) — consolidated the five near-identical "materialize a generated file and register it with mkdocs" copies into `plugin/utils/build_output.py`; `pipeline_context.py` now has no file I/O; byte-identical site build confirmed against the pre-change baseline.
 - [x] 00090-type-clean-test-suite-v1 (1 review cycle) — whole repo, tests included, type-checks clean; `make` and CI run unscoped Pyright.
-- [ ] 00092-real-zettel-test-factory-v1 (wip, build gate)
+- [x] 00092-real-zettel-test-factory-v1 (1 review cycle) — the `MagicMock` zettel helper is replaced by a real-`Zettel` test factory; test-only change.
 
 Observations: PRD 00015 also needed a plugin-level filter that drops
 MkDocs-EXCLUDED files at the top of `on_files`; `exclude_docs` alone left dev

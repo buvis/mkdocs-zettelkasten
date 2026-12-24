@@ -323,3 +323,4 @@
 {"id":"ed7bb5f0","kind":"pat","task":"6","queued_at":1798123626,"prompt_bytes":5798}
 {"id":"ed7bb5f0","ended_at":1798123645,"elapsed_s":19,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798123785,"phase":"done","prd":"00092-real-zettel-test-factory-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798123814,"phase":"done","prd":"00092-real-zettel-test-factory-v1.md"}
