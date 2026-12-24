@@ -16,12 +16,7 @@ from mkdocs_zettelkasten.plugin.entities.zettel import (
 from tests.plugin.conftest import _build_zettel
 
 if TYPE_CHECKING:
-    from mkdocs_zettelkasten.plugin.entities.zettel import (
-        LinkRef,
-        SequenceRef,
-        SequenceTreeNode,
-        SuggestionRef,
-    )
+    from typing import Any
 
 
 @pytest.fixture
@@ -212,29 +207,53 @@ class TestZettelFacade:
             assert getattr(Zettel, name).fset is None
 
 
+_META_COLLECTIONS = ("links", "link_snippets", "meta")
+_REL_LISTS = (
+    "backlinks",
+    "moc_parents",
+    "unlinked_mentions",
+    "suggested_links",
+    "sequence_children",
+    "sequence_breadcrumb",
+    "sequence_tree",
+)
+
+
+def _populated_collections() -> dict[str, Any]:
+    return {
+        "links": ["target"],
+        "link_snippets": {"target": "see <mark>target</mark>"},
+        "meta": {"tags": ["a"]},
+        "backlinks": [{"url": "back/", "title": "Back", "snippet": None}],
+        "moc_parents": [{"url": "moc/", "title": "Moc", "snippet": None}],
+        "unlinked_mentions": [
+            {"url": "mention/", "title": "Mention", "snippet": "text"}
+        ],
+        "suggested_links": [
+            {
+                "url": "suggest/",
+                "title": "Suggest",
+                "reason": "shared tag",
+                "confidence": "high",
+            }
+        ],
+        "sequence_parent": {"url": "parent/", "title": "Parent"},
+        "sequence_children": [{"url": "child/", "title": "Child"}],
+        "sequence_breadcrumb": [{"url": "crumb/", "title": "Crumb"}],
+        "sequence_tree": [
+            {"url": "tree/", "title": "Tree", "current": True, "children": []}
+        ],
+    }
+
+
+def _assert_stored_as_is(zettel: Zettel, supplied: dict[str, Any]) -> None:
+    for name, value in supplied.items():
+        owner = zettel.info if name in _META_COLLECTIONS else zettel.rels
+        assert getattr(owner, name) is value, name
+
+
 def test_build_zettel_returns_populated_real_zettel() -> None:
-    links = ["target"]
-    link_snippets = {"target": "see <mark>target</mark>"}
-    meta = {"tags": ["a"]}
-    backlinks: list[LinkRef] = [{"url": "back/", "title": "Back", "snippet": None}]
-    moc_parents: list[LinkRef] = [{"url": "moc/", "title": "Moc", "snippet": None}]
-    unlinked_mentions: list[LinkRef] = [
-        {"url": "mention/", "title": "Mention", "snippet": "text"}
-    ]
-    suggested_links: list[SuggestionRef] = [
-        {
-            "url": "suggest/",
-            "title": "Suggest",
-            "reason": "shared tag",
-            "confidence": "high",
-        }
-    ]
-    sequence_parent: SequenceRef = {"url": "parent/", "title": "Parent"}
-    sequence_children: list[SequenceRef] = [{"url": "child/", "title": "Child"}]
-    sequence_breadcrumb: list[SequenceRef] = [{"url": "crumb/", "title": "Crumb"}]
-    sequence_tree: list[SequenceTreeNode] = [
-        {"url": "tree/", "title": "Tree", "current": True, "children": []}
-    ]
+    supplied = _populated_collections()
 
     zettel = _build_zettel(
         7,
@@ -243,22 +262,12 @@ def test_build_zettel_returns_populated_real_zettel() -> None:
         path="/vault/built.md",
         note_type="permanent",
         maturity="evergreen",
-        links=links,
         role="moc",
         body="Body",
         sequence_parent_id=3,
         source="book",
-        backlinks=backlinks,
-        moc_parents=moc_parents,
-        link_snippets=link_snippets,
-        unlinked_mentions=unlinked_mentions,
-        suggested_links=suggested_links,
-        sequence_parent=sequence_parent,
-        sequence_children=sequence_children,
-        sequence_breadcrumb=sequence_breadcrumb,
-        sequence_tree=sequence_tree,
         last_update_date="2024-02-03",
-        meta=meta,
+        **supplied,
     )
 
     assert type(zettel) is Zettel
@@ -274,79 +283,29 @@ def test_build_zettel_returns_populated_real_zettel() -> None:
     assert zettel.info.sequence_parent_id == 3
     assert zettel.info.source == "book"
     assert zettel.info.last_update_date == "2024-02-03"
-    for actual, supplied in (
-        (zettel.info.links, links),
-        (zettel.info.link_snippets, link_snippets),
-        (zettel.info.meta, meta),
-        (zettel.rels.backlinks, backlinks),
-        (zettel.rels.moc_parents, moc_parents),
-        (zettel.rels.unlinked_mentions, unlinked_mentions),
-        (zettel.rels.suggested_links, suggested_links),
-        (zettel.rels.sequence_parent, sequence_parent),
-        (zettel.rels.sequence_children, sequence_children),
-        (zettel.rels.sequence_breadcrumb, sequence_breadcrumb),
-        (zettel.rels.sequence_tree, sequence_tree),
-    ):
-        assert actual is supplied
+    _assert_stored_as_is(zettel, supplied)
 
-    empty_links: list[str] = []
-    empty_snippets: dict[str, str] = {}
-    empty_meta: dict = {}
-    empty_backlinks: list[LinkRef] = []
-    empty_moc_parents: list[LinkRef] = []
-    empty_mentions: list[LinkRef] = []
-    empty_suggestions: list[SuggestionRef] = []
-    empty_children: list[SequenceRef] = []
-    empty_breadcrumb: list[SequenceRef] = []
-    empty_tree: list[SequenceTreeNode] = []
 
-    empty = _build_zettel(
-        8,
-        path=PurePosixPath("posix/note.md"),
-        links=empty_links,
-        link_snippets=empty_snippets,
-        meta=empty_meta,
-        backlinks=empty_backlinks,
-        moc_parents=empty_moc_parents,
-        unlinked_mentions=empty_mentions,
-        suggested_links=empty_suggestions,
-        sequence_children=empty_children,
-        sequence_breadcrumb=empty_breadcrumb,
-        sequence_tree=empty_tree,
-    )
+def test_build_zettel_keeps_supplied_empty_collections() -> None:
+    supplied: dict[str, Any] = {name: [] for name in ("links", *_REL_LISTS)}
+    supplied |= {"link_snippets": {}, "meta": {}}
+
+    empty = _build_zettel(8, path=PurePosixPath("posix/note.md"), **supplied)
 
     assert isinstance(empty.info.path, Path)
     assert empty.info.path == Path("posix/note.md")
-    for actual, supplied in (
-        (empty.info.links, empty_links),
-        (empty.info.link_snippets, empty_snippets),
-        (empty.info.meta, empty_meta),
-        (empty.rels.backlinks, empty_backlinks),
-        (empty.rels.moc_parents, empty_moc_parents),
-        (empty.rels.unlinked_mentions, empty_mentions),
-        (empty.rels.suggested_links, empty_suggestions),
-        (empty.rels.sequence_children, empty_children),
-        (empty.rels.sequence_breadcrumb, empty_breadcrumb),
-        (empty.rels.sequence_tree, empty_tree),
-    ):
-        assert actual is supplied
+    _assert_stored_as_is(empty, supplied)
 
+
+def test_build_zettel_defaults_are_empty_and_not_shared() -> None:
     first = _build_zettel(9, rel_path="dir/default.md")
     second = _build_zettel(10)
 
     assert isinstance(first.info.path, Path)
     assert first.info.path == Path("dir/default.md")
-    for name in ("links", "link_snippets", "meta"):
+    for name in _META_COLLECTIONS:
         assert not getattr(first.info, name)
         assert getattr(first.info, name) is not getattr(second.info, name)
-    for name in (
-        "backlinks",
-        "moc_parents",
-        "unlinked_mentions",
-        "suggested_links",
-        "sequence_children",
-        "sequence_breadcrumb",
-        "sequence_tree",
-    ):
+    for name in _REL_LISTS:
         assert getattr(first.rels, name) == []
         assert getattr(first.rels, name) is not getattr(second.rels, name)
