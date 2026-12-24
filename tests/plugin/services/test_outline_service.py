@@ -6,7 +6,7 @@ from mkdocs.structure.files import Files
 
 from mkdocs_zettelkasten.plugin.services.outline_service import OutlineService
 from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 
 class TestConfigure:
@@ -34,10 +34,10 @@ class TestGenerate:
     def test_writes_outline_file(self, tmp_path):
         svc = OutlineService()
         svc.configure(tmp_path, str(tmp_path))
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["a.md"]
         )
-        a = _make_zettel_mock(10, title="A", rel_path="a.md", body="Preview text here.")
+        a = _build_zettel(10, title="A", rel_path="a.md", body="Preview text here.")
         store = ZettelStore([moc, a])
         outlines = svc.compute(store, {}, file_suffix=".md")
         svc.generate(outlines)
@@ -49,10 +49,8 @@ class TestGenerate:
     def test_renders_sequence_outlines(self, tmp_path):
         svc = OutlineService()
         svc.configure(tmp_path, str(tmp_path))
-        root = _make_zettel_mock(1, title="Root", rel_path="r.md")
-        child = _make_zettel_mock(
-            2, title="Child", rel_path="c.md", sequence_parent_id=1
-        )
+        root = _build_zettel(1, title="Root", rel_path="r.md")
+        child = _build_zettel(2, title="Child", rel_path="c.md", sequence_parent_id=1)
         store = ZettelStore([root, child])
         outlines = svc.compute(store, {1: [2]}, file_suffix=".md")
         svc.generate(outlines)
@@ -93,21 +91,21 @@ class TestMocOutlines:
         self.service = OutlineService()
 
     def test_moc_entries_in_document_order(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["b.md", "a.md"]
         )
-        a = _make_zettel_mock(10, title="A", rel_path="a.md")
-        b = _make_zettel_mock(20, title="B", rel_path="b.md")
+        a = _build_zettel(10, title="A", rel_path="a.md")
+        b = _build_zettel(20, title="B", rel_path="b.md")
         store = ZettelStore([moc, a, b])
         result = self.service.compute(store, {}, file_suffix=".md")
         entries = result["moc_outlines"][0]["entries"]
         assert [e["title"] for e in entries] == ["B", "A"]
 
     def test_preview_text(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["a.md"]
         )
-        a = _make_zettel_mock(
+        a = _build_zettel(
             10, title="A", rel_path="a.md", body="First sentence here. More text."
         )
         store = ZettelStore([moc, a])
@@ -115,10 +113,10 @@ class TestMocOutlines:
         assert "First sentence" in result["moc_outlines"][0]["entries"][0]["preview"]
 
     def test_entry_metadata(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["a.md"]
         )
-        a = _make_zettel_mock(
+        a = _build_zettel(
             10,
             title="A",
             rel_path="a.md",
@@ -132,26 +130,26 @@ class TestMocOutlines:
         assert entry["maturity"] == "evergreen"
 
     def test_skips_unresolvable_links(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1,
             title="MOC",
             rel_path="moc.md",
             role="moc",
             links=["missing.md", "a.md"],
         )
-        a = _make_zettel_mock(10, title="A", rel_path="a.md")
+        a = _build_zettel(10, title="A", rel_path="a.md")
         store = ZettelStore([moc, a])
         result = self.service.compute(store, {}, file_suffix=".md")
         assert len(result["moc_outlines"][0]["entries"]) == 1
 
     def test_no_moc_outlines_when_no_mocs(self):
-        a = _make_zettel_mock(10, title="A", rel_path="a.md")
+        a = _build_zettel(10, title="A", rel_path="a.md")
         store = ZettelStore([a])
         result = self.service.compute(store, {}, file_suffix=".md")
         assert result["moc_outlines"] == []
 
     def test_moc_with_no_resolvable_links_excluded(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["missing.md"]
         )
         store = ZettelStore([moc])
@@ -164,11 +162,11 @@ class TestGapDetection:
         self.service = OutlineService()
 
     def test_gap_when_no_mutual_links(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["a.md", "b.md"]
         )
-        a = _make_zettel_mock(10, title="A", rel_path="a.md")
-        b = _make_zettel_mock(20, title="B", rel_path="b.md")
+        a = _build_zettel(10, title="A", rel_path="a.md")
+        b = _build_zettel(20, title="B", rel_path="b.md")
         store = ZettelStore([moc, a, b])
         result = self.service.compute(store, {}, file_suffix=".md")
         entries = result["moc_outlines"][0]["entries"]
@@ -176,22 +174,22 @@ class TestGapDetection:
         assert entries[1]["gap_before"] is True
 
     def test_no_gap_when_linked(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["a.md", "b.md"]
         )
-        a = _make_zettel_mock(10, title="A", rel_path="a.md", links=["b.md"])
-        b = _make_zettel_mock(20, title="B", rel_path="b.md")
+        a = _build_zettel(10, title="A", rel_path="a.md", links=["b.md"])
+        b = _build_zettel(20, title="B", rel_path="b.md")
         store = ZettelStore([moc, a, b])
         result = self.service.compute(store, {}, file_suffix=".md")
         entries = result["moc_outlines"][0]["entries"]
         assert entries[1]["gap_before"] is False
 
     def test_no_gap_when_reverse_linked(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["a.md", "b.md"]
         )
-        a = _make_zettel_mock(10, title="A", rel_path="a.md")
-        b = _make_zettel_mock(20, title="B", rel_path="b.md", links=["a.md"])
+        a = _build_zettel(10, title="A", rel_path="a.md")
+        b = _build_zettel(20, title="B", rel_path="b.md", links=["a.md"])
         store = ZettelStore([moc, a, b])
         result = self.service.compute(store, {}, file_suffix=".md")
         entries = result["moc_outlines"][0]["entries"]
@@ -203,10 +201,8 @@ class TestSequenceOutlines:
         self.service = OutlineService()
 
     def test_builds_tree_from_root(self):
-        root = _make_zettel_mock(1, title="Root", rel_path="r.md")
-        child = _make_zettel_mock(
-            2, title="Child", rel_path="c.md", sequence_parent_id=1
-        )
+        root = _build_zettel(1, title="Root", rel_path="r.md")
+        child = _build_zettel(2, title="Child", rel_path="c.md", sequence_parent_id=1)
         store = ZettelStore([root, child])
         seq_children = {1: [2]}
         result = self.service.compute(store, seq_children, file_suffix=".md")
@@ -216,11 +212,9 @@ class TestSequenceOutlines:
         assert tree[0]["children"][0]["title"] == "Child"
 
     def test_nested_children(self):
-        root = _make_zettel_mock(1, title="Root", rel_path="r.md")
-        child = _make_zettel_mock(
-            2, title="Child", rel_path="c.md", sequence_parent_id=1
-        )
-        grandchild = _make_zettel_mock(
+        root = _build_zettel(1, title="Root", rel_path="r.md")
+        child = _build_zettel(2, title="Child", rel_path="c.md", sequence_parent_id=1)
+        grandchild = _build_zettel(
             3, title="Grand", rel_path="g.md", sequence_parent_id=2
         )
         store = ZettelStore([root, child, grandchild])
@@ -230,9 +224,7 @@ class TestSequenceOutlines:
         assert gc[0]["title"] == "Grand"
 
     def test_excludes_non_root(self):
-        child = _make_zettel_mock(
-            2, title="Child", rel_path="c.md", sequence_parent_id=1
-        )
+        child = _build_zettel(2, title="Child", rel_path="c.md", sequence_parent_id=1)
         store = ZettelStore([child])
         seq_children = {}
         result = self.service.compute(store, seq_children, file_suffix=".md")
@@ -244,11 +236,9 @@ class TestFlattenTree:
         self.service = OutlineService()
 
     def test_flattens_nested_tree(self):
-        root = _make_zettel_mock(1, title="Root", rel_path="r.md")
-        child = _make_zettel_mock(
-            2, title="Child", rel_path="c.md", sequence_parent_id=1
-        )
-        grandchild = _make_zettel_mock(
+        root = _build_zettel(1, title="Root", rel_path="r.md")
+        child = _build_zettel(2, title="Child", rel_path="c.md", sequence_parent_id=1)
+        grandchild = _build_zettel(
             3, title="Grand", rel_path="g.md", sequence_parent_id=2
         )
         store = ZettelStore([root, child, grandchild])
@@ -266,11 +256,11 @@ class TestTransclusionText:
         self.service = OutlineService()
 
     def test_moc_transclusion_text(self):
-        moc = _make_zettel_mock(
+        moc = _build_zettel(
             1, title="MOC", rel_path="moc.md", role="moc", links=["a.md", "b.md"]
         )
-        a = _make_zettel_mock(10, title="A", rel_path="a.md")
-        b = _make_zettel_mock(20, title="B", rel_path="b.md")
+        a = _build_zettel(10, title="A", rel_path="a.md")
+        b = _build_zettel(20, title="B", rel_path="b.md")
         store = ZettelStore([moc, a, b])
         result = self.service.compute(store, {}, file_suffix=".md")
         text = result["moc_outlines"][0]["transclusion_text"]

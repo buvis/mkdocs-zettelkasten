@@ -7,7 +7,7 @@ import pytest
 
 from mkdocs_zettelkasten.plugin.services.workflow_service import WorkflowService
 from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 TODAY = date(2026, 2, 27)
 _UTC = ZoneInfo("UTC")
@@ -20,13 +20,13 @@ class TestStats:
 
     def test_counts_by_type(self):
         zettels = [
-            _make_zettel_mock(
+            _build_zettel(
                 20260227000001, title="A", rel_path="a.md", note_type="fleeting"
             ),
-            _make_zettel_mock(
+            _build_zettel(
                 20260227000002, title="B", rel_path="b.md", note_type="permanent"
             ),
-            _make_zettel_mock(20260227000003, title="C", rel_path="c.md"),
+            _build_zettel(20260227000003, title="C", rel_path="c.md"),
         ]
         store = ZettelStore(zettels)
         result = self.service.compute(store, {}, {}, today=TODAY)
@@ -39,13 +39,11 @@ class TestStats:
 
     def test_counts_by_maturity(self):
         zettels = [
-            _make_zettel_mock(
-                20260227000001, title="A", rel_path="a.md", maturity="draft"
-            ),
-            _make_zettel_mock(
+            _build_zettel(20260227000001, title="A", rel_path="a.md", maturity="draft"),
+            _build_zettel(
                 20260227000002, title="B", rel_path="b.md", maturity="evergreen"
             ),
-            _make_zettel_mock(20260227000003, title="C", rel_path="c.md"),
+            _build_zettel(20260227000003, title="C", rel_path="c.md"),
         ]
         store = ZettelStore(zettels)
         result = self.service.compute(store, {}, {}, today=TODAY)
@@ -57,10 +55,10 @@ class TestStats:
         }
 
     def test_total_and_connection_counts(self):
-        z1 = _make_zettel_mock(
+        z1 = _build_zettel(
             20260227000001, title="A", rel_path="a.md", links=["b.md", "c.md"]
         )
-        z2 = _make_zettel_mock(20260227000002, title="B", rel_path="b.md")
+        z2 = _build_zettel(20260227000002, title="B", rel_path="b.md")
         store = ZettelStore([z1, z2])
         backlinks = {20260227000002: [z1]}
         mentions = {2: [(1, "snip")]}
@@ -77,7 +75,7 @@ class TestInbox:
         self.service.configure(Path(), ".")
 
     def test_includes_fleeting(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000, title="Quick", rel_path="q.md", note_type="fleeting"
         )
         store = ZettelStore([z])
@@ -86,7 +84,7 @@ class TestInbox:
         assert result["inbox"][0]["title"] == "Quick"
 
     def test_excludes_non_fleeting(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000, title="Perm", rel_path="p.md", note_type="permanent"
         )
         store = ZettelStore([z])
@@ -94,10 +92,10 @@ class TestInbox:
         assert len(result["inbox"]) == 0
 
     def test_stale_flag(self):
-        old = _make_zettel_mock(
+        old = _build_zettel(
             20260201000000, title="Old", rel_path="o.md", note_type="fleeting"
         )
-        new = _make_zettel_mock(
+        new = _build_zettel(
             20260226000000, title="New", rel_path="n.md", note_type="fleeting"
         )
         store = ZettelStore([old, new])
@@ -107,10 +105,10 @@ class TestInbox:
         assert by_title["New"]["stale"] is False
 
     def test_sorted_newest_first(self):
-        old = _make_zettel_mock(
+        old = _build_zettel(
             20260201000000, title="Old", rel_path="o.md", note_type="fleeting"
         )
-        new = _make_zettel_mock(
+        new = _build_zettel(
             20260227000000, title="New", rel_path="n.md", note_type="fleeting"
         )
         store = ZettelStore([old, new])
@@ -124,7 +122,7 @@ class TestNeedsConnection:
         self.service.configure(Path(), ".")
 
     def test_permanent_no_links(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000, title="Lonely", rel_path="l.md", note_type="permanent"
         )
         store = ZettelStore([z])
@@ -132,7 +130,7 @@ class TestNeedsConnection:
         assert len(result["needs_connection"]) == 1
 
     def test_permanent_one_link(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000,
             title="One",
             rel_path="o.md",
@@ -144,7 +142,7 @@ class TestNeedsConnection:
         assert len(result["needs_connection"]) == 1
 
     def test_excludes_well_connected(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000,
             title="Connected",
             rel_path="c.md",
@@ -156,7 +154,7 @@ class TestNeedsConnection:
         assert len(result["needs_connection"]) == 0
 
     def test_excludes_non_permanent(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000, title="Fleeting", rel_path="f.md", note_type="fleeting"
         )
         store = ZettelStore([z])
@@ -170,7 +168,7 @@ class TestReviewQueue:
         self.service.configure(Path(), ".")
 
     def test_stale_developing(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20250101000000, title="Old dev", rel_path="o.md", maturity="developing"
         )
         store = ZettelStore([z])
@@ -178,7 +176,7 @@ class TestReviewQueue:
         assert len(result["review_queue"]) == 1
 
     def test_excludes_recent_developing(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000, title="Recent", rel_path="r.md", maturity="developing"
         )
         store = ZettelStore([z])
@@ -186,7 +184,7 @@ class TestReviewQueue:
         assert len(result["review_queue"]) == 0
 
     def test_excludes_non_developing(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20250101000000, title="Old draft", rel_path="o.md", maturity="draft"
         )
         store = ZettelStore([z])
@@ -200,14 +198,14 @@ class TestOrphans:
         self.service.configure(Path(), ".")
 
     def test_includes_unlinked(self):
-        z = _make_zettel_mock(20260227000000, title="Orphan", rel_path="o.md")
+        z = _build_zettel(20260227000000, title="Orphan", rel_path="o.md")
         store = ZettelStore([z])
         result = self.service.compute(store, {}, {}, today=TODAY)
         assert len(result["orphans"]) == 1
 
     def test_excludes_backlinked(self):
-        z1 = _make_zettel_mock(20260227000001, title="Target", rel_path="t.md")
-        z2 = _make_zettel_mock(
+        z1 = _build_zettel(20260227000001, title="Target", rel_path="t.md")
+        z2 = _build_zettel(
             20260227000002, title="Source", rel_path="s.md", links=["t.md"]
         )
         store = ZettelStore([z1, z2])
@@ -217,7 +215,7 @@ class TestOrphans:
         assert 20260227000001 not in orphan_ids
 
     def test_excludes_sequence_children(self):
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227000000, title="Child", rel_path="c.md", sequence_parent_id=999
         )
         store = ZettelStore([z])
@@ -231,8 +229,8 @@ class TestUnlinkedMentionHotspots:
         self.service.configure(Path(), ".")
 
     def test_ranked_by_count(self):
-        z1 = _make_zettel_mock(20260227000001, title="Hot", rel_path="h.md")
-        z2 = _make_zettel_mock(20260227000002, title="Cold", rel_path="c.md")
+        z1 = _build_zettel(20260227000001, title="Hot", rel_path="h.md")
+        z2 = _build_zettel(20260227000002, title="Cold", rel_path="c.md")
         store = ZettelStore([z1, z2])
         mentions = {
             20260227000001: [(3, "s1"), (4, "s2"), (5, "s3")],
@@ -244,8 +242,7 @@ class TestUnlinkedMentionHotspots:
 
     def test_limited_to_max(self):
         zettels = [
-            _make_zettel_mock(i, title=f"Z{i}", rel_path=f"z{i}.md")
-            for i in range(1, 15)
+            _build_zettel(i, title=f"Z{i}", rel_path=f"z{i}.md") for i in range(1, 15)
         ]
         store = ZettelStore(zettels)
         mentions = {i: [(100 + i, "s")] for i in range(1, 15)}
@@ -253,10 +250,8 @@ class TestUnlinkedMentionHotspots:
         assert len(result["mention_hotspots"]) <= 10
 
     def test_includes_backlink_count(self):
-        z1 = _make_zettel_mock(20260227000001, title="Target", rel_path="t.md")
-        z2 = _make_zettel_mock(
-            20260227000002, title="Src", rel_path="s.md", links=["t.md"]
-        )
+        z1 = _build_zettel(20260227000001, title="Target", rel_path="t.md")
+        z2 = _build_zettel(20260227000002, title="Src", rel_path="s.md", links=["t.md"])
         store = ZettelStore([z1, z2])
         backlinks = {20260227000001: [z2]}
         mentions = {20260227000001: [(20260227000002, "s")]}
@@ -286,14 +281,14 @@ class TestMalformedIds:
         self.service.configure(Path(), ".")
 
     def test_short_id_skipped_in_inbox(self):
-        z = _make_zettel_mock(999, title="Short", rel_path="s.md", note_type="fleeting")
+        z = _build_zettel(999, title="Short", rel_path="s.md", note_type="fleeting")
         store = ZettelStore([z])
         result = self.service.compute(store, {}, {}, today=TODAY)
         assert result["inbox"] == []
 
     def test_invalid_date_id_skipped_in_inbox(self):
         """Month=13 should be skipped."""
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20261301000000, title="Bad month", rel_path="b.md", note_type="fleeting"
         )
         store = ZettelStore([z])
@@ -302,7 +297,7 @@ class TestMalformedIds:
 
     def test_invalid_day_id_skipped_in_review(self):
         """Day=32 should be skipped."""
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20250132000000,
             title="Bad day",
             rel_path="b.md",
@@ -314,7 +309,7 @@ class TestMalformedIds:
 
     def test_non_numeric_prefix_skipped(self):
         """ID whose first 8 chars aren't all digits."""
-        z = _make_zettel_mock(0, title="Zero", rel_path="z.md", note_type="fleeting")
+        z = _build_zettel(0, title="Zero", rel_path="z.md", note_type="fleeting")
         store = ZettelStore([z])
         result = self.service.compute(store, {}, {}, today=TODAY)
         assert result["inbox"] == []
@@ -350,7 +345,7 @@ class TestInboxTimezoneBoundary:
         # Fleeting created Feb 27. "Now" is Mar 7 03:00 UTC.
         # UTC: today=Mar 7, age=8 → stale (>7)
         # America/New_York (UTC-5): today=Mar 6, age=7 → NOT stale
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260227120000, title="Edge", rel_path="e.md", note_type="fleeting"
         )
         store = ZettelStore([z])
@@ -384,7 +379,7 @@ class TestReviewQueueTimezoneBoundary:
         # Developing created Feb 5. "Now" is Mar 8 03:00 UTC.
         # UTC: today=Mar 8, age=31 → in queue (>30)
         # America/New_York (UTC-5): today=Mar 7, age=30 → NOT in queue
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260205120000, title="Dev", rel_path="d.md", maturity="developing"
         )
         store = ZettelStore([z])
@@ -420,7 +415,7 @@ class TestDstTransitionDay:
         # America/New_York (UTC-5→UTC-4 at 2am): local time is 1am EST pre-transition.
         # But datetime.now(tz=NY).date() = March 8 regardless of DST offset.
         # age = 8 days → stale (>7)
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260228120000, title="DST", rel_path="dst.md", note_type="fleeting"
         )
         store = ZettelStore([z])
@@ -443,7 +438,7 @@ class TestCustomThresholds:
 
     def test_custom_fleeting_stale_days(self):
         """With stale_days=1, a 2-day-old fleeting is stale."""
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260225000000, title="Recent", rel_path="r.md", note_type="fleeting"
         )
         store = ZettelStore([z])
@@ -452,7 +447,7 @@ class TestCustomThresholds:
 
     def test_custom_fleeting_stale_days_not_stale(self):
         """With stale_days=365, a 26-day-old fleeting is not stale."""
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260201000000, title="Old", rel_path="o.md", note_type="fleeting"
         )
         store = ZettelStore([z])
@@ -463,7 +458,7 @@ class TestCustomThresholds:
 
     def test_custom_review_stale_days(self):
         """With review_stale_days=5, a 10-day-old developing note is in queue."""
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260217000000, title="Dev", rel_path="d.md", maturity="developing"
         )
         store = ZettelStore([z])
@@ -472,7 +467,7 @@ class TestCustomThresholds:
 
     def test_custom_review_stale_days_excludes_recent(self):
         """With review_stale_days=365, a 27-day-old developing note is not in queue."""
-        z = _make_zettel_mock(
+        z = _build_zettel(
             20260201000000, title="Dev", rel_path="d.md", maturity="developing"
         )
         store = ZettelStore([z])
