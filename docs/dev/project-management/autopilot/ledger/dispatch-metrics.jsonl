@@ -295,3 +295,5 @@
 {"id":"9ca1e50b","kind":"pat","task":"3","queued_at":1797794675,"prompt_bytes":11219}
 {"id":"9ca1e50b","ended_at":1797794713,"elapsed_s":38,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797794816,"phase":"done","prd":"00090-type-clean-test-suite-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798122040,"phase":"done","prd":"00090-type-clean-test-suite-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798122065,"phase":"build","prd":"00090-type-clean-test-suite-v1.md"}

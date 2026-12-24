@@ -15,11 +15,11 @@
   On hold until the stable release is available.
 - [x] Run PRDs 00050, 00055, 00060, and 00070 for parser and config work.
 - [x] Run PRD 00080 to consolidate generated build output.
->>> - [ ] Finish PRD 00090 to type-check the whole repo.
+- [x] Finish PRD 00090 to type-check the whole repo.
   Review cycle 1 closed both mock findings in d6e1d15. Finalize PRD 00090 in a fresh session.
   - [x] Fix the Ruff formatting failures in the 00090 design doc and rerun `make check`.
   - [x] Close the Autopilot build phase and run the review gate in a fresh session.
-- [ ] Run backlog PRD 00092 to add a real Zettel test factory after PRD 00090.
+>>> - [ ] Run backlog PRD 00092 to add a real Zettel test factory after PRD 00090.
 - [x] Run the review gate for PRD 00015 in a fresh session (/autopilot:run-autopilot; state next_phase is review).
 - [x] Decide on the plugin-wide exclude_docs filter (commit 9d26a87, hold stub 00095): scope it to the demo, or accept it and amend PRD 00015 to record the deviation.
 - [x] Decide whether to add a CHANGELOG.md; AGENTS.md requires entries for fix commits but the repo has none.
