@@ -6,9 +6,21 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock
 
 from mkdocs_zettelkasten.plugin.constants import MOC_ROLES
+from mkdocs_zettelkasten.plugin.entities.zettel import (
+    Zettel,
+    ZettelMeta,
+    ZettelRelationships,
+)
 
 if TYPE_CHECKING:
     from typing import Any
+
+    from mkdocs_zettelkasten.plugin.entities.zettel import (
+        LinkRef,
+        SequenceRef,
+        SequenceTreeNode,
+        SuggestionRef,
+    )
 
 
 def _finish_zettel_mock(
@@ -100,3 +112,60 @@ def _make_zettel_mock(
     z.sequence_tree = sequence_tree if sequence_tree is not None else []
     z.last_update_date = last_update_date
     return _finish_zettel_mock(z, links, link_snippets)
+
+
+def _build_zettel(
+    zettel_id: int,
+    *,
+    title: str = "Untitled",
+    rel_path: str = "note.md",
+    path: str | Path | PurePosixPath | None = None,
+    note_type: str | None = None,
+    maturity: str | None = None,
+    links: list[str] | None = None,
+    role: str | None = None,
+    body: str = "",
+    sequence_parent_id: int | None = None,
+    source: str | None = None,
+    backlinks: list[LinkRef] | None = None,
+    moc_parents: list[LinkRef] | None = None,
+    link_snippets: dict[str, str] | None = None,
+    unlinked_mentions: list[LinkRef] | None = None,
+    suggested_links: list[SuggestionRef] | None = None,
+    sequence_parent: SequenceRef | None = None,
+    sequence_children: list[SequenceRef] | None = None,
+    sequence_breadcrumb: list[SequenceRef] | None = None,
+    sequence_tree: list[SequenceTreeNode] | None = None,
+    last_update_date: str = "",
+    meta: dict | None = None,
+) -> Zettel:
+    """Build a real Zettel with all standard attributes."""
+    info = ZettelMeta(
+        id=zettel_id,
+        title=title,
+        path=Path(path) if path is not None else Path(rel_path),
+        rel_path=rel_path,
+        body=body,
+        last_update_date=last_update_date,
+        meta=meta if meta is not None else {},
+        links=links if links is not None else [],
+        link_snippets=link_snippets if link_snippets is not None else {},
+        note_type=note_type,
+        maturity=maturity,
+        source=source,
+        role=role,
+        sequence_parent_id=sequence_parent_id,
+    )
+    rels = ZettelRelationships(
+        backlinks=backlinks if backlinks is not None else [],
+        moc_parents=moc_parents if moc_parents is not None else [],
+        unlinked_mentions=unlinked_mentions if unlinked_mentions is not None else [],
+        suggested_links=suggested_links if suggested_links is not None else [],
+        sequence_parent=sequence_parent,
+        sequence_children=sequence_children if sequence_children is not None else [],
+        sequence_breadcrumb=(
+            sequence_breadcrumb if sequence_breadcrumb is not None else []
+        ),
+        sequence_tree=sequence_tree if sequence_tree is not None else [],
+    )
+    return Zettel.from_parts(info, rels)

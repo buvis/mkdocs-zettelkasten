@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -12,6 +13,15 @@ from mkdocs_zettelkasten.plugin.entities.zettel import (
     ZettelMeta,
     ZettelRelationships,
 )
+from tests.plugin.conftest import _build_zettel
+
+if TYPE_CHECKING:
+    from mkdocs_zettelkasten.plugin.entities.zettel import (
+        LinkRef,
+        SequenceRef,
+        SequenceTreeNode,
+        SuggestionRef,
+    )
 
 
 @pytest.fixture
@@ -200,3 +210,143 @@ class TestZettelFacade:
         assert actual == expected
         for name in expected:
             assert getattr(Zettel, name).fset is None
+
+
+def test_build_zettel_returns_populated_real_zettel() -> None:
+    links = ["target"]
+    link_snippets = {"target": "see <mark>target</mark>"}
+    meta = {"tags": ["a"]}
+    backlinks: list[LinkRef] = [{"url": "back/", "title": "Back", "snippet": None}]
+    moc_parents: list[LinkRef] = [{"url": "moc/", "title": "Moc", "snippet": None}]
+    unlinked_mentions: list[LinkRef] = [
+        {"url": "mention/", "title": "Mention", "snippet": "text"}
+    ]
+    suggested_links: list[SuggestionRef] = [
+        {
+            "url": "suggest/",
+            "title": "Suggest",
+            "reason": "shared tag",
+            "confidence": "high",
+        }
+    ]
+    sequence_parent: SequenceRef = {"url": "parent/", "title": "Parent"}
+    sequence_children: list[SequenceRef] = [{"url": "child/", "title": "Child"}]
+    sequence_breadcrumb: list[SequenceRef] = [{"url": "crumb/", "title": "Crumb"}]
+    sequence_tree: list[SequenceTreeNode] = [
+        {"url": "tree/", "title": "Tree", "current": True, "children": []}
+    ]
+
+    zettel = _build_zettel(
+        7,
+        title="Built",
+        rel_path="dir/built.md",
+        path="/vault/built.md",
+        note_type="permanent",
+        maturity="evergreen",
+        links=links,
+        role="moc",
+        body="Body",
+        sequence_parent_id=3,
+        source="book",
+        backlinks=backlinks,
+        moc_parents=moc_parents,
+        link_snippets=link_snippets,
+        unlinked_mentions=unlinked_mentions,
+        suggested_links=suggested_links,
+        sequence_parent=sequence_parent,
+        sequence_children=sequence_children,
+        sequence_breadcrumb=sequence_breadcrumb,
+        sequence_tree=sequence_tree,
+        last_update_date="2024-02-03",
+        meta=meta,
+    )
+
+    assert type(zettel) is Zettel
+    assert zettel.info.id == 7
+    assert zettel.info.title == "Built"
+    assert zettel.info.rel_path == "dir/built.md"
+    assert isinstance(zettel.info.path, Path)
+    assert zettel.info.path == Path("/vault/built.md")
+    assert zettel.info.note_type == "permanent"
+    assert zettel.info.maturity == "evergreen"
+    assert zettel.info.role == "moc"
+    assert zettel.info.body == "Body"
+    assert zettel.info.sequence_parent_id == 3
+    assert zettel.info.source == "book"
+    assert zettel.info.last_update_date == "2024-02-03"
+    for actual, supplied in (
+        (zettel.info.links, links),
+        (zettel.info.link_snippets, link_snippets),
+        (zettel.info.meta, meta),
+        (zettel.rels.backlinks, backlinks),
+        (zettel.rels.moc_parents, moc_parents),
+        (zettel.rels.unlinked_mentions, unlinked_mentions),
+        (zettel.rels.suggested_links, suggested_links),
+        (zettel.rels.sequence_parent, sequence_parent),
+        (zettel.rels.sequence_children, sequence_children),
+        (zettel.rels.sequence_breadcrumb, sequence_breadcrumb),
+        (zettel.rels.sequence_tree, sequence_tree),
+    ):
+        assert actual is supplied
+
+    empty_links: list[str] = []
+    empty_snippets: dict[str, str] = {}
+    empty_meta: dict = {}
+    empty_backlinks: list[LinkRef] = []
+    empty_moc_parents: list[LinkRef] = []
+    empty_mentions: list[LinkRef] = []
+    empty_suggestions: list[SuggestionRef] = []
+    empty_children: list[SequenceRef] = []
+    empty_breadcrumb: list[SequenceRef] = []
+    empty_tree: list[SequenceTreeNode] = []
+
+    empty = _build_zettel(
+        8,
+        path=PurePosixPath("posix/note.md"),
+        links=empty_links,
+        link_snippets=empty_snippets,
+        meta=empty_meta,
+        backlinks=empty_backlinks,
+        moc_parents=empty_moc_parents,
+        unlinked_mentions=empty_mentions,
+        suggested_links=empty_suggestions,
+        sequence_children=empty_children,
+        sequence_breadcrumb=empty_breadcrumb,
+        sequence_tree=empty_tree,
+    )
+
+    assert isinstance(empty.info.path, Path)
+    assert empty.info.path == Path("posix/note.md")
+    for actual, supplied in (
+        (empty.info.links, empty_links),
+        (empty.info.link_snippets, empty_snippets),
+        (empty.info.meta, empty_meta),
+        (empty.rels.backlinks, empty_backlinks),
+        (empty.rels.moc_parents, empty_moc_parents),
+        (empty.rels.unlinked_mentions, empty_mentions),
+        (empty.rels.suggested_links, empty_suggestions),
+        (empty.rels.sequence_children, empty_children),
+        (empty.rels.sequence_breadcrumb, empty_breadcrumb),
+        (empty.rels.sequence_tree, empty_tree),
+    ):
+        assert actual is supplied
+
+    first = _build_zettel(9, rel_path="dir/default.md")
+    second = _build_zettel(10)
+
+    assert isinstance(first.info.path, Path)
+    assert first.info.path == Path("dir/default.md")
+    for name in ("links", "link_snippets", "meta"):
+        assert not getattr(first.info, name)
+        assert getattr(first.info, name) is not getattr(second.info, name)
+    for name in (
+        "backlinks",
+        "moc_parents",
+        "unlinked_mentions",
+        "suggested_links",
+        "sequence_children",
+        "sequence_breadcrumb",
+        "sequence_tree",
+    ):
+        assert getattr(first.rels, name) == []
+        assert getattr(first.rels, name) is not getattr(second.rels, name)
