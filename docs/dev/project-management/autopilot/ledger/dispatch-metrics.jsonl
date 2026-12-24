@@ -309,3 +309,13 @@
 {"id":"7e0ff4ca","kind":"ivan","task":"4","queued_at":1798123014,"prompt_bytes":12530}
 {"id":"7e0ff4ca","ended_at":1798123064,"elapsed_s":50,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"build","edge":"leave","at":1798123174,"phase":"review","prd":"00092-real-zettel-test-factory-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798123202,"phase":"review","prd":"00092-real-zettel-test-factory-v1.md"}
+{"id":"b3c83d31","kind":"bob","task":"review-00092c1","queued_at":1798123255,"prompt_bytes":13513}
+{"id":"34fd019c","kind":"carl","task":"review-00092c1","queued_at":1798123255,"prompt_bytes":6618}
+{"id":"34fd019c","ended_at":1798123299,"elapsed_s":44,"outcome":"error","detail":"exit 1"}
+{"id":"9d1b2322","kind":"carl","task":"review-00092c1","queued_at":1798123300,"detail":"retry of 34fd019c"}
+{"id":"b3c83d31","ended_at":1798123441,"elapsed_s":186,"outcome":"ok","detail":null}
+{"id":"9d1b2322","ended_at":1798123442,"elapsed_s":142,"outcome":"error","detail":"retry: exit 1"}
+{"id":"b3c83d31","ended_at":1798123489,"elapsed_s":234,"outcome":"ok","detail":null}
+{"id":"9d1b2322","ended_at":1798123489,"elapsed_s":189,"outcome":"error","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798123509,"phase":"review","prd":"00092-real-zettel-test-factory-v1.md"}

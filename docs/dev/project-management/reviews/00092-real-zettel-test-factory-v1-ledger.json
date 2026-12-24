@@ -1,0 +1,186 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The assumptions ledger was overwritten for PRD 00092, which drops the recorded entries for PRDs 00035, 00036, 00050, 00080 and 00090 that earlier commits had appended. Restore them and append the 00092 section",
+    "file": "docs/dev/project-management/meta/assumptions.md:1",
+    "reason": "rejected on evidence: the ledger is per-plan and the first completed task of a plan replaces the file (autopilot work/references/attempt-logging.md, Assumption ledger); the earlier entries stay in git history (edca89a)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "`_populated_collections()` returns `dict[str, Any]`. Unpacking it bypasses Pyright checks on every relationship argument. Use a typed mapping with the existing reference types so missing keys and invalid values fail type checking.",
+    "file": "tests/plugin/entities/test_zettel_composition.py:222",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Not verified, no defect found: \"no assert line removed or changed\" needs a diff, which this blind lane must not read; B1 and B15 fail only for this reason (\"cannot evaluate counts as fail\"). Clear them with `git diff -U0 <base> --` on the 15 migrated files and look for removed `assert` lines",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`_make_zettel_mock` and `_finish_zettel_mock` stay only because the mock's own self-test uses them. This follows the deletion rule, because that file is outside the 15, but the run report must name it as the remaining user; a follow-up can delete the mock and its test together",
+    "file": "tests/plugin/test_zettel_mock.py:1",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "A migrated file still hand-builds a `MagicMock` zettel in `_make_page` (only `.id` is set), where `_build_zettel(zettel_id)` would work. It is not a `_make_zettel_mock` call, so no requirement is broken, but it keeps the any-attribute risk the PRD describes",
+    "file": "tests/plugin/adapters/test_prev_next_page.py:22",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The metadata default test accepts any false value. Check `links == []`, `link_snippets == {}` and `meta == {}` explicitly. Keep the identity checks.",
+    "file": "tests/plugin/entities/test_zettel_composition.py:307",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The design describes mock paths as `PurePosixPath`, although its review log confirms explicit string paths remained strings. Distinguish supplied paths from default paths.",
+    "file": "docs/dev/project-management/designs/00092-real-zettel-test-factory-v1-design.md:88",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "`test_non_numeric_prefix_skipped` supplies `0`, whose string representation contains only digits. It exercises a short ID without proving rejection of a nonnumeric prefix. This predates the migration, whose contract prohibits changing these inputs.",
+    "file": "tests/plugin/services/test_workflow_service.py:310",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "4 touched test(s) pass against the pre-change code: test_index_page_returns_first_zettel, test_zettel_navigation, test_first_zettel_has_homepage_as_prev, test_last_zettel_has_no_next",
+    "file": "tests/plugin/adapters/test_prev_next_page.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "11 touched test(s) pass against the pre-change code: test_embeds_full_note, test_embed_header_links_to_source, test_alias_overrides_header_text, test_strips_h1_when_configured, test_keeps_h1_when_strip_disabled, test_section_embed +5 more",
+    "file": "tests/plugin/adapters/test_transclusion.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "3 touched test(s) pass against the pre-change code: test_build_zettel_returns_populated_real_zettel, test_build_zettel_keeps_supplied_empty_collections, test_build_zettel_defaults_are_empty_and_not_shared",
+    "file": "tests/plugin/entities/test_zettel_composition.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "4 touched test(s) pass against the pre-change code: test_creates_backlinks, test_no_backlinks_for_unresolved, test_multiple_sources_to_same_target, test_ignores_ids_not_in_store",
+    "file": "tests/plugin/services/test_backlink_processor.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "20 touched test(s) pass against the pre-change code: test_single_zettel_no_links, test_two_zettels_with_link, test_broken_link_skipped, test_duplicate_edges_deduplicated, test_tags_from_metadata, test_tags_missing_for_zettel +14 more",
+    "file": "tests/plugin/services/test_graph_exporter.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "9 touched test(s) pass against the pre-change code: test_basic_resolution, test_broken_links_collected, test_self_links_included, test_multiple_links_to_same_target_deduplicated, test_external_links_skipped, test_non_default_file_suffix +3 more",
+    "file": "tests/plugin/services/test_link_resolver.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "16 touched test(s) pass against the pre-change code: test_writes_outline_file, test_renders_sequence_outlines, test_moc_entries_in_document_order, test_preview_text, test_entry_metadata, test_skips_unresolvable_links +10 more",
+    "file": "tests/plugin/services/test_outline_service.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "17 touched test(s) pass against the pre-change code: test_no_suggestions_for_isolated_note, test_shared_link_produces_suggestion, test_shared_link_reason_format, test_already_linked_excluded, test_reverse_link_excluded, test_shared_tags_produce_suggestion +11 more",
+    "file": "tests/plugin/services/test_suggestion_service.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code: test_process_metadata_uses_configured_suffix_for_store_lookup",
+    "file": "tests/plugin/services/test_tags_service.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "23 touched test(s) pass against the pre-change code: test_finds_title_mention, test_case_insensitive, test_skips_self_mention, test_skips_already_linked, test_skips_mention_inside_wiki_link, test_skips_mention_inside_md_link +17 more",
+    "file": "tests/plugin/services/test_unlinked_mention_service.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "2 touched test(s) pass against the pre-change code: test_broken_sequence_detected, test_valid_sequence_not_flagged",
+    "file": "tests/plugin/services/test_validation_service.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "31 touched test(s) pass against the pre-change code: test_counts_by_type, test_counts_by_maturity, test_total_and_connection_counts, test_includes_fleeting, test_excludes_non_fleeting, test_stale_flag +25 more",
+    "file": "tests/plugin/services/test_workflow_service.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "1 touched test(s) pass against the pre-change code: test_partial_path_lookup_uses_configured_suffix",
+    "file": "tests/plugin/services/test_zettel_service.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "9 touched test(s) pass against the pre-change code: test_update_sorts_by_id, test_deduplicates_by_id, test_get_by_path, test_get_by_partial_path, test_partial_path_no_substring_match, test_partial_path_exact_stem_match +3 more",
+    "file": "tests/plugin/services/test_zettel_store.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "10 touched test(s) pass against the pre-change code: test_export_returns_correct_structure, test_excerpt_truncated_at_200_chars, test_headings_skipped, test_blank_lines_skipped, test_markdown_links_stripped, test_wiki_links_stripped +4 more",
+    "file": "tests/plugin/test_preview_exporter.py",
+    "reason": "single-voice; behavior-preserving test refactor, so its tests pass against the unchanged production code by design"
+  }
+]
