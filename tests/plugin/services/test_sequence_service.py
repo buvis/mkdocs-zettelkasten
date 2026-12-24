@@ -2,11 +2,11 @@ from pathlib import Path
 
 from mkdocs_zettelkasten.plugin.services.sequence_service import SequenceService
 from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 
 def _seq_zettel(zettel_id: int, sequence_parent_id: int | None = None):
-    return _make_zettel_mock(
+    return _build_zettel(
         zettel_id,
         path=Path(f"/docs/{zettel_id}.md"),
         rel_path=f"{zettel_id}.md",

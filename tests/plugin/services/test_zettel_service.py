@@ -113,9 +113,9 @@ class TestZettelService:
 
     def test_partial_path_lookup_uses_configured_suffix(self) -> None:
         from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
-        from tests.plugin.conftest import _make_zettel_mock
+        from tests.plugin.conftest import _build_zettel
 
-        z = _make_zettel_mock(1, title="Note", rel_path="note.txt")
+        z = _build_zettel(1, title="Note", rel_path="note.txt")
         svc = ZettelService()
         svc.configure(ZettelkastenConfig(file_suffix=".txt"))
         svc.store = ZettelStore([z])

@@ -10,7 +10,7 @@ from mkdocs_zettelkasten.plugin.services.tags_service import (
     _year_sort_key,
 )
 from mkdocs_zettelkasten.plugin.services.zettel_store import ZettelStore
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 
 class TestTagsService:
@@ -182,13 +182,13 @@ class TestTagsService:
     def test_process_metadata_uses_configured_suffix_for_store_lookup(
         self, tmp_path: Path
     ) -> None:
-        z = _make_zettel_mock(
+        z = _build_zettel(
             1,
             title="Note",
             rel_path="note.txt",
             path=Path("/docs/note.txt"),
+            meta={"id": 1, "title": "Note", "tags": ["demo"]},
         )
-        z.meta = {"id": 1, "title": "Note", "tags": ["demo"]}
         store = ZettelStore([z])
 
         f = MagicMock()

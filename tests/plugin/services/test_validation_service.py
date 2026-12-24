@@ -6,7 +6,7 @@ import pytest
 from mkdocs_zettelkasten.plugin.services.validation_service import (
     ValidationService,
 )
-from tests.plugin.conftest import _make_zettel_mock
+from tests.plugin.conftest import _build_zettel
 
 
 class TestValidationService:
@@ -16,12 +16,14 @@ class TestValidationService:
         rel_path: str,
         links: list[str] | None = None,
         note_type: str | None = "permanent",
+        sequence_parent_id: int | None = None,
     ):
-        return _make_zettel_mock(
+        return _build_zettel(
             zettel_id,
             rel_path=rel_path,
             links=links,
             note_type=note_type,
+            sequence_parent_id=sequence_parent_id,
         )
 
     def _make_store(self, zettels):
@@ -155,8 +157,7 @@ class TestValidationService:
         assert len(missing) == 0
 
     def test_broken_sequence_detected(self, tmp_path: Path) -> None:
-        z1 = self._make_zettel(1, "a.md")
-        z1.info.sequence_parent_id = 999
+        z1 = self._make_zettel(1, "a.md", sequence_parent_id=999)
         store = self._make_store([z1])
 
         vs = ValidationService()
@@ -169,8 +170,7 @@ class TestValidationService:
         assert "999" in broken[0].message
 
     def test_valid_sequence_not_flagged(self, tmp_path: Path) -> None:
-        z1 = self._make_zettel(1, "a.md")
-        z1.info.sequence_parent_id = 2
+        z1 = self._make_zettel(1, "a.md", sequence_parent_id=2)
         z2 = self._make_zettel(2, "b.md")
         store = self._make_store([z1, z2])
 
