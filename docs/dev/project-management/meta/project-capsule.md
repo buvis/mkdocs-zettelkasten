@@ -153,8 +153,8 @@ Staleness (`engram status --scope portfolio`, 2026-12-24): exit 1, stale/dead ro
 
 ## GitHub State
 
-Checked 2026-12-24 (link check green; 382 commits since v0.6.1). Zero open issues. One open PR (#207, Renovate: `pymdown-extensions` `>=10,<14` → `>=14,<15`), carrying a Renovate artifact-update-problem comment and the only failing check on master-targeting branches (`PR check` on that branch); not blocking 00080. CodeQL, Dependency Graph and docs green on master. Latest release is v0.6.1
-(2026-02-24), with 380 commits since that tag.
+Checked 2026-12-24 (link check green). Zero open issues. One open PR (#207, Renovate: `pymdown-extensions` `>=10,<14` → `>=14,<15`), carrying a Renovate artifact-update-problem comment and the only failing check on master-targeting branches (`PR check` on that branch). CodeQL, Dependency Graph and docs green on master. Latest release is v0.6.1
+(2026-02-24), with 584 commits since that tag at `66aa5b3`.
 The last recorded link-check failure (run 35851140188, 2026-09-23) was redirects from doc edit links to GitHub login — a lychee false positive on auth-walled edit URLs, not a real broken link.
 
 ## Project Health
