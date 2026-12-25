@@ -2,7 +2,7 @@
 - [x] Finish PRD 00015 in Autopilot and confirm development records are absent from the public site and search.
 - [x] Run PRD 00020 to report ambiguous links and invalid dependencies.
 - [x] Run PRD 00030 to test rebuild safety.
-- [ ] Run PRD 00035 to fix real vault build failures.
+>>> - [ ] Run PRD 00035 to fix real vault build failures.
   On hold. Resume with attended triage of review findings 00097, 00098, and 00099.
 - [x] Run PRD 00036 to use MkDocs page URLs for links and exports.
 - [x] Run PRD 00040 to correct setup, defaults, and release docs.
@@ -19,7 +19,7 @@
   Review cycle 1 closed both mock findings in d6e1d15. Finalize PRD 00090 in a fresh session.
   - [x] Fix the Ruff formatting failures in the 00090 design doc and rerun `make check`.
   - [x] Close the Autopilot build phase and run the review gate in a fresh session.
->>> - [ ] Run backlog PRD 00092 to add a real Zettel test factory after PRD 00090.
+- [x] Run backlog PRD 00092 to add a real Zettel test factory after PRD 00090.
 - [x] Run the review gate for PRD 00015 in a fresh session (/autopilot:run-autopilot; state next_phase is review).
 - [x] Decide on the plugin-wide exclude_docs filter (commit 9d26a87, hold stub 00095): scope it to the demo, or accept it and amend PRD 00015 to record the deviation.
 - [x] Decide whether to add a CHANGELOG.md; AGENTS.md requires entries for fix commits but the repo has none.
