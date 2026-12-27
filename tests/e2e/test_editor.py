@@ -113,6 +113,23 @@ def test_forget_token_clears_cached_token(page, editor_site):
     expect(forget_btn).not_to_be_visible()
 
 
+def test_token_does_not_stay_in_the_page(page, editor_site):
+    page.goto(f"{editor_site}/{ZETTEL_INSTALL}/")
+    field = page.locator("#zettel-token-input")
+
+    page.click("#zettel-edit-btn")
+    page.locator(".zettel-edit-dropdown-item", has_text="Edit here").click()
+    field.fill("ghp_closed")
+    page.locator("#zettel-token-dialog .modal-close").click()
+    expect(field).to_have_value("")
+
+    page.click("#zettel-edit-btn")
+    page.locator(".zettel-edit-dropdown-item", has_text="Edit here").click()
+    field.fill("ghp_submitted")
+    page.click("#zettel-token-submit")
+    expect(field).to_have_value("")
+
+
 def test_forget_token_hidden_when_no_token(page, editor_site):
     page.goto(f"{editor_site}/{ZETTEL_INSTALL}/")
     page.evaluate("sessionStorage.removeItem('zettel-pat')")

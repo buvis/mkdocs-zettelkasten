@@ -40,6 +40,7 @@
       input.focus();
 
       const cleanup = () => {
+        input.value = ''; // Other scripts on the page can read the field.
         submit.removeEventListener('click', onSubmit);
         input.removeEventListener('keydown', onKeydown);
         dialog.removeEventListener('close', onClose);
