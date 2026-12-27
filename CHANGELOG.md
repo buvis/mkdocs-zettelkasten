@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **theme**: go back to the configured color scheme when the browser remembers one that no longer exists
 - **theme**: show HTML in note titles, tags, types, maturity and link text as text, so that note metadata cannot run scripts in the page
 - **tags**: check `tags` once for all pages, so a value that is not a list of text no longer stops the build or shows up letter by letter in the note header
 - **tags**: use the configured `tags_key` in the note header, the graph and suggestions too

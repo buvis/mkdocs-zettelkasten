@@ -59,3 +59,12 @@ def test_scheme_stored_in_localstorage(page, default_site):
     page.click('.scheme-card[data-scheme-id="vesper"]')
     value = page.evaluate("localStorage.getItem('color-scheme')")
     assert value == "vesper"
+
+
+def test_stored_scheme_that_no_longer_exists_is_forgotten(page, default_site):
+    page.goto(default_site)
+    page.evaluate("localStorage.setItem('color-scheme', 'nord')")
+    page.reload()
+    _wait_for_scheme_css(page, SCHEME_BG["solarized"])
+    assert page.locator("html").get_attribute("data-color-scheme") == "solarized"
+    assert page.evaluate("localStorage.getItem('color-scheme')") is None

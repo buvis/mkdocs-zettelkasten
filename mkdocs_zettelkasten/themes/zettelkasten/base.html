@@ -23,7 +23,8 @@
         <link href="{{ 'css/base.css'|url }}" rel="stylesheet">
         <link href="{{ 'css/theme.css'|url }}" rel="stylesheet">
         <link id="scheme-css" rel="stylesheet" href="{{ 'css/schemes/'|url }}{{ config.theme.color_scheme }}.css">
-        <script>if(window.__zkScheme){document.getElementById('scheme-css').href='{{ "css/schemes/"|url }}'+window.__zkScheme+'.css'}</script>
+        {#- A reader can have a scheme stored that a later version removed: forget it. #}
+        <script>if(window.__zkScheme)(function(){var l=document.getElementById('scheme-css'),d='{{ config.theme.color_scheme }}',b='{{ "css/schemes/"|url }}';l.onerror=function(){l.onerror=null;localStorage.removeItem('color-scheme');window.__zkScheme=d;document.documentElement.setAttribute('data-color-scheme',d);l.href=b+d+'.css'};l.href=b+window.__zkScheme+'.css'})()</script>
         {%- if page and page.meta.editor %}
         <link rel="stylesheet" href="{{ 'css/vendor/easymde.min.css'|url }}">
         {%- endif %}

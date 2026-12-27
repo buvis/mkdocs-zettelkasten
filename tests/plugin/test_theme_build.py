@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING
 
@@ -266,3 +267,39 @@ class TestNoteMetadataIsShownAsText:
 
         html = (site_dir / "a" / "index.html").read_text("utf-8")
         assert "<li>Broken link: no&lt;b&gt;such</li>" in html
+
+
+class TestUnknownColorSchemeFallsBack:
+    def test_removed_scheme_warns_and_uses_the_default(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        logger = logging.getLogger("mkdocs.plugins.zettelkasten")
+        logger.addHandler(caplog.handler)
+        try:
+            site_dir = _build(
+                tmp_path, {"index.md": "# Home\n"}, theme={"color_scheme": "nord"}
+            )
+        finally:
+            logger.removeHandler(caplog.handler)
+
+        html = (site_dir / "index.html").read_text("utf-8")
+        assert "schemes/nord" not in html
+        assert "css/schemes/solarized.css" in html
+        assert "nord" in caplog.text
+        assert "solarized" in caplog.text
+
+    @pytest.mark.parametrize("home", ["docs", "overrides"])
+    def test_scheme_supplied_by_the_user_is_kept(
+        self, tmp_path: Path, home: str
+    ) -> None:
+        scheme = tmp_path / home / "css" / "schemes" / "mine.css"
+        scheme.parent.mkdir(parents=True)
+        scheme.write_text(":root {}\n", encoding="utf-8")
+        theme: dict[str, object] = {"color_scheme": "mine"}
+        if home == "overrides":
+            theme["custom_dir"] = str(tmp_path / home)
+
+        site_dir = _build(tmp_path, {"index.md": "# Home\n"}, theme=theme)
+
+        assert "css/schemes/mine.css" in (site_dir / "index.html").read_text("utf-8")
+        assert (site_dir / "css" / "schemes" / "mine.css").is_file()

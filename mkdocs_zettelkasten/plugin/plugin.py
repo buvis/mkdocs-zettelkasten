@@ -46,6 +46,7 @@ from mkdocs_zettelkasten.plugin.services.tags_service import TagsService
 from mkdocs_zettelkasten.plugin.services.zettel_service import ZettelService
 
 _LOG_LEVEL_CHOICES = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+_DEFAULT_COLOR_SCHEME = "solarized"
 
 
 def _build_config_scheme() -> tuple[tuple[str, BaseConfigOption], ...]:
@@ -138,7 +139,26 @@ class ZettelkastenPlugin(BasePlugin):
         if self.zk_config.editor_enabled:
             config["extra"]["editor_enabled"] = True
         config["extra"]["plugin_version"] = version("mkdocs-zettelkasten")
+        self._replace_unknown_color_scheme(config)
         self.logger.info("Configured ZettelkastenPlugin with MkDocs config.")
+
+    def _replace_unknown_color_scheme(self, config: MkDocsConfig) -> None:
+        """Use the default when no stylesheet exists for the configured scheme."""
+        theme = config.get("theme")
+        if theme is None or theme.name != "zettelkasten":
+            return
+        scheme = theme["color_scheme"]
+        # Users can add a scheme of their own through custom_dir or docs_dir.
+        roots = [*theme.dirs, config["docs_dir"]]
+        if any(Path(r, "css", "schemes", f"{scheme}.css").is_file() for r in roots):
+            return
+        self.logger.warning(
+            "Unknown color_scheme '%s', using '%s'. The changelog lists the schemes "
+            "that were removed.",
+            scheme,
+            _DEFAULT_COLOR_SCHEME,
+        )
+        theme["color_scheme"] = _DEFAULT_COLOR_SCHEME
 
     def _resolve_timezone(self) -> ZoneInfo:
         tz_name = (
