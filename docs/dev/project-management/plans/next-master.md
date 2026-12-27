@@ -18,13 +18,14 @@ Scope: Release 0.7.0 and run BIM on it.
   The repo is public. The report (commit 2e1cfeb) is unpushed. `dev/bin/release` pushes `master` too.
   Decided 2026-12-27: fix the open security findings 16-19, then publish the report with `master`.
   Fixed: 16 (00a4fcf), 17 (e21af65), 18 (695969e), 19 (b22feb6, be063da), and 50 (9fd957b, same function as 19).
->>> - [ ] Fix the sync builder stall in buvis/container-images and record the image digest
+- [x] Fix the sync builder stall in buvis/container-images and record the image digest
   `apps/mkdocs-git-sync/container-files/syncer/mkdocs/builder.py` reads all of stdout, then stderr.
   Inherit both streams, keep the exit code, add a bounded test whose child writes 1 MiB to stderr.
   Fixed in commit e5b7b0cd (image 0.6.1), pushed 2026-12-27. The Test run passed.
-  Open: the Release run 52114965677 must end, then record the digest of 0.6.1 here.
-  Then rerun Release 52085615976 (clara, #793) there: the push of e5b7b0cd cancelled it in the queue.
-- [ ] Run attended PRD 00093 Phase 0: verify the candidate pair against the BIM vault
+  Released as `buvis/mkdocs-git-sync:v0.6.1` (also `latest`), amd64 and arm64, digest:
+  `sha256:0be1ebfbfd9c601de0db9f83551fdcfcb8c3a3ba2435cb076964748bc624c1f4`
+  Open for the user: rerun Release 52085615976 (clara, #793) there. The push of e5b7b0cd cancelled it.
+>>> - [ ] Run attended PRD 00093 Phase 0: verify the candidate pair against the BIM vault
   Needs PRD 00035 in `prds/done/` and the image digest.
 - [ ] Run attended PRD 00094: release 0.7.0
   Needs PRD 00093 Phase 0 to pass. Its release candidate step pushes `master`.
