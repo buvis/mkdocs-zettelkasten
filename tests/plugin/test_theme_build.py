@@ -158,15 +158,19 @@ _PAYLOAD = "<img src=x onerror=alert(1)>"
 
 
 class _LiveHandlers(HTMLParser):
-    """Collects elements that a browser would run an onerror handler for."""
+    """Collects elements that would run a test payload on load, on a click or on hover."""
 
     def __init__(self) -> None:
         super().__init__()
         self.found: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if any(name == "onerror" for name, _ in attrs):
-            self.found.append(tag)
+        for name, value in attrs:
+            payload = "window.a" in (value or "")
+            if name == "onerror" or (payload and name.startswith("on")):
+                self.found.append(tag)
+            if payload and name == "href" and (value or "").startswith("javascript:"):
+                self.found.append(tag)
 
 
 def _pages_with_live_handlers(site_dir: Path) -> dict[str, list[str]]:
@@ -267,6 +271,44 @@ class TestNoteMetadataIsShownAsText:
 
         html = (site_dir / "a" / "index.html").read_text("utf-8")
         assert "<li>Broken link: no&lt;b&gt;such</li>" in html
+
+
+class TestFilenamesCannotAddScripts:
+    def test_editor_settings_are_data_for_any_filename(self, tmp_path: Path) -> None:
+        name = 'q",z:window.a=1,y:"<script>.md'
+        site_dir = _build(
+            tmp_path,
+            {name: _note(20240101000001, title="Alpha")},
+            options={"editor_enabled": True, "editor_repo": "owner/repo"},
+        )
+
+        (page,) = [
+            p
+            for p in site_dir.rglob("index.html")
+            if "__zettelkasten_editor" in p.read_text("utf-8")
+        ]
+        html = page.read_text("utf-8")
+        settings = html.split("window.__zettelkasten_editor=")[1].split(";</script>")[0]
+        assert json.loads(settings) == {
+            "repo": "owner/repo",
+            "branch": "master",
+            "docsPrefix": "docs",
+            "srcPath": name,
+            "editUrl": "",
+        }
+
+    def test_edit_link_adds_no_attribute(self, tmp_path: Path) -> None:
+        site_dir = _build(
+            tmp_path,
+            {
+                'q" onmouseover="window.a=1" x=".md': _note(
+                    20240101000001, title="Alpha"
+                )
+            },
+            repo_url="https://github.com/owner/repo",
+        )
+
+        assert _pages_with_live_handlers(site_dir) == {}
 
 
 class TestUnknownColorSchemeFallsBack:

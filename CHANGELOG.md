@@ -38,6 +38,7 @@
 
 - **plugin**: keep `draft_docs` pages out of a build: their text, titles and tags no longer reach the tags page, backlinks, the graph, previews, suggestions or generated pages. `mkdocs serve` still shows them
 - **theme**: show HTML in note titles, tags, types, maturity and link text as text, instead of adding it to the page
+- **editor**: treat a filename with quotes or brackets as text in the editor settings and in the edit link
 - **editor**: clear the GitHub token from the input field after use, so that other scripts on the page cannot read it there
 - **import_obsidian**: skip links that lead out of the vault and name them, instead of copying the files behind them
 - **import_obsidian**: skip hidden files such as plugin settings and trashed notes, instead of copying them into the docs
