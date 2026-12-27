@@ -20,7 +20,7 @@ from mkdocs.utils import get_relative_url
 from mkdocs_zettelkasten.plugin.utils.patterns import (
     MD_LINK,
     WIKI_LINK,
-    escape_html_in_title,
+    escape_title,
     process_outside_code_blocks,
 )
 
@@ -40,7 +40,7 @@ def _title_for_match(
 ) -> str:
     if f.page and not has_explicit_label:
         target_zettel = zettel_lookup(url_with_suffix)
-        return escape_html_in_title(target_zettel.info.title) if target_zettel else url
+        return escape_title(target_zettel.info.title) if target_zettel else url
     return title
 
 

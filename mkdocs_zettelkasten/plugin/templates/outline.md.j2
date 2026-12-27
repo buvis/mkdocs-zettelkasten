@@ -5,12 +5,12 @@ title: Outlines
 # Outlines
 {% for outline in moc_outlines %}
 
-## {{ outline.title }}
+## {{ outline.title|md_text }}
 {% for entry in outline.entries %}
 {% if entry.gap_before %}
 * **[GAP]** — no direct link between adjacent notes
 {% endif %}
-* [{{ entry.title }}]({{ entry.rel_path }}){% if entry.note_type %} ({{ entry.note_type }}{% if entry.maturity %}, {{ entry.maturity }}{% endif %}){% endif %}{% if entry.preview %}
+* [{{ entry.title|md_text }}]({{ entry.rel_path|urlencode }}){% if entry.note_type %} ({{ entry.note_type|md_text }}{% if entry.maturity %}, {{ entry.maturity|md_text }}{% endif %}){% endif %}{% if entry.preview %}
     {{ entry.preview }}{% endif %}
 {% endfor %}
 
@@ -25,9 +25,9 @@ title: Outlines
 ---
 {% for tree in sequence_outlines %}
 
-## Sequence: {{ tree.title }}
+## Sequence: {{ tree.title|md_text }}
 {% for item in tree.flat_entries %}
-{{ "    " * item.indent }}* [{{ item.title }}]({{ item.rel_path }})
+{{ "    " * item.indent }}* [{{ item.title|md_text }}]({{ item.rel_path|urlencode }})
 {% endfor %}
 {% endfor %}
 {% endif %}

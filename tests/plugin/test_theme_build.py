@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import html as html_lib
 import io
 import json
 import logging
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING
+from urllib.parse import quote
 
 import pytest
 import yaml
@@ -248,6 +250,109 @@ class TestNoteMetadataIsShownAsText:
         )
 
         assert _pages_with_live_handlers(site_dir) == {}
+
+    def test_markdown_in_metadata_or_a_filename_adds_no_link_or_attribute(
+        self, tmp_path: Path
+    ) -> None:
+        link = "[t](javascript:window.a=1)"
+        title = "x](javascript:window.a=1) [y **b**{: onclick=window.a=1 }"
+        site_dir = _build(
+            tmp_path,
+            {
+                "a.md": _note(20240101000001, "See [[b]].", title="Alpha", role="moc"),
+                "b.md": _note(
+                    20240101000002,
+                    title=title,
+                    tags=[link],
+                    type=link,
+                    maturity=link,
+                    sequence=20240101000001,
+                ),
+                "fence.md": _note(20240101000003, title=f"z\n```\n{link}", role="moc"),
+                "map.md": _note(
+                    20240101000004, "[[fence]] [[b]]", title=title, role="moc"
+                ),
+                "p) [z](javascript:window.a=1) (q.md": _note(
+                    20240101000005, tags=["ok"]
+                ),
+                "javascript:window.a=(1)/x.md": _note(
+                    20240101000006, title="Gamma", tags=["ok"], role="moc"
+                ),
+                "javascript&#58;window.a=(1)/y.md": _note(
+                    20240101000007, title="Delta", tags=["ok"], role="moc"
+                ),
+            },
+            markdown_extensions=["attr_list"],
+        )
+
+        assert _pages_with_live_handlers(site_dir) == {}
+        # The link to the note still works and shows the whole title.
+        html = (site_dir / "a" / "index.html").read_text("utf-8")
+        assert '<a href="https://example.com/b/">x](javascript:window.a=1) [y ' in (
+            html.replace("&#91;", "[").replace("&#93;", "]")
+        )
+
+    @pytest.mark.parametrize(
+        ("title", "shown"),
+        [
+            (r"The \_\_init\_\_ method", "The __init__ method"),
+            (r"\[Draft\] plan", "[Draft] plan"),
+            ("`__init__` in dict[str]", "<code>__init__</code> in dict[str]"),
+            (
+                r"Area \(\frac{a}{b} \in \{1, 2\}\)",
+                r'Area <span class="arithmatex">\(\frac{a}{b} \in \{1, 2\}\)</span>',
+            ),
+            (
+                r"Set $\{1, 2\}$",
+                r'Set <span class="arithmatex">\(\{1, 2\}\)</span>',
+            ),
+        ],
+    )
+    def test_escapes_code_and_math_in_a_title_keep_their_meaning(
+        self, tmp_path: Path, title: str, shown: str
+    ) -> None:
+        site_dir = _build(
+            tmp_path,
+            {
+                "a.md": _note(20240101000001, "See [[b]].", title="Alpha"),
+                "b.md": _note(
+                    20240101000002, title=title, tags=["ok"], type="fleeting"
+                ),
+            },
+            markdown_extensions=[{"pymdownx.arithmatex": {"generic": True}}],
+        )
+
+        for page in ("a/index.html", "b/index.html", "tags.html", "workflow.html"):
+            html = html_lib.unescape((site_dir / page).read_text("utf-8"))
+            assert f">{shown}</" in html, page
+
+    @pytest.mark.parametrize("title", [{}, {"title": None}, {"title": ""}])
+    def test_tags_page_names_a_note_without_a_title_by_its_heading(
+        self, tmp_path: Path, title: dict[str, object]
+    ) -> None:
+        note = _note(20240101000001, "# Alpha\n", tags=["ok"], **title)
+        site_dir = _build(tmp_path, {"a (1).md": note})
+
+        assert ">Alpha</a></li>" in (site_dir / "tags.html").read_text("utf-8")
+
+    def test_tags_page_names_a_page_without_id_and_title_by_its_path(
+        self, tmp_path: Path
+    ) -> None:
+        site_dir = _build(tmp_path, {"a (1).md": "---\ntags: [ok]\n---\n\nBody.\n"})
+
+        assert ">a (1).md</a></li>" in (site_dir / "tags.html").read_text("utf-8")
+
+    def test_generated_pages_link_to_a_filename_with_punctuation(
+        self, tmp_path: Path
+    ) -> None:
+        name = "a (1) [x] #2 100% ž"
+        site_dir = _build(
+            tmp_path, {f"{name}.md": _note(20240101000001, title="A", tags=["ok"])}
+        )
+
+        for page in ("tags.html", "workflow.html", "validation.html"):
+            html = (site_dir / page).read_text("utf-8")
+            assert f'href="{quote(name)}/"' in html, page
 
     def test_code_in_a_title_is_shown_as_code(self, tmp_path: Path) -> None:
         site_dir = _build(

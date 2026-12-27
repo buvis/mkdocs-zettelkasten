@@ -71,7 +71,10 @@ class OutlineService:
             if not entries:
                 continue
             self._mark_gaps(entries)
-            transclusion = "\n".join(f"![[{e['id']}|{e['title']}]]" for e in entries)
+            # One line per note: a line break in a title could end the code block.
+            transclusion = "\n".join(
+                f"![[{e['id']}|{' '.join(e['title'].split())}]]" for e in entries
+            )
             outlines.append(
                 {
                     "id": z.id,

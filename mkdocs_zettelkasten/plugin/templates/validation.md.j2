@@ -9,6 +9,6 @@ title: Validation Report
 
 ## {{ section.title }}
 {% for issue in section.issues %}
-* [{{ issue.path }}]({{ issue.path }}) — {{ issue.message }}
+* [{{ issue.path|md_text }}]({{ issue.path|urlencode }}) — {{ issue.message|md_text }}
 {% endfor %}
 {% endfor %}

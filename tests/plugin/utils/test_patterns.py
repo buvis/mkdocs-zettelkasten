@@ -4,7 +4,7 @@ from mkdocs_zettelkasten.plugin.utils.patterns import (
     EMBED_LINK,
     MD_LINK,
     WIKI_LINK,
-    escape_html_in_title,
+    escape_title,
 )
 
 
@@ -106,12 +106,19 @@ class TestEmbedLink:
     [
         ("Plain & simple", "Plain & simple"),
         ("Vec<T>", "Vec&lt;T>"),
+        ("[Draft] a {b}", "&#91;Draft&#93; a &#123;b}"),
+        ("`a[0] & b`", "<code>a&#91;0&#93; &amp; b</code>"),
         ("Only `code`", "Only `code`"),
         ("`<a>` vs <b>", "<code>&lt;a&gt;</code> vs &lt;b>"),
         ("odd ` <b>", "odd &#96; &lt;b>"),
+        (r"\_a\_ \[b\]", r"\_a\_ &#91;b&#93;"),
+        (r"\\[b", r"\\&#91;b"),
+        ("ends in \\", "ends in &#92;"),
+        (r"\(\{a\}\)", r"\(\&#123;a\}\)"),
+        (r"$\{a\}$", r"$\&#123;a\}$"),
     ],
 )
-def test_escape_html_in_title_does_not_depend_on_nearby_backticks(
+def test_escape_title_does_not_depend_on_nearby_backticks(
     title: str, expected: str
 ) -> None:
-    assert escape_html_in_title(title) == expected
+    assert escape_title(title) == expected

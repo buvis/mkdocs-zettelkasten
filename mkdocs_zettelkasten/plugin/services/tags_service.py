@@ -102,7 +102,7 @@ class TagsService:
                 else None
             )
             if zettel:
-                meta = dict(zettel.meta)
+                meta = {**zettel.meta, "title": zettel.info.title}
             else:
                 meta = extract_file_metadata(file.src_path, self._docs_dir)
                 if not meta:

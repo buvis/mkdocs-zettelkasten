@@ -6,7 +6,7 @@ title: Tags
 {% set moc_roles = ['moc', 'index', 'hub', 'structure'] %}
 {% for tag, pages in tags %}
 
-## <span class="tag">{{tag}}</span>
+## <span class="tag">{{ tag|md_text }}</span>
 {% set mocs = [] %}
 {% set regular = [] %}
 {% for page in pages %}
@@ -19,12 +19,12 @@ title: Tags
 {% if mocs %}
 **Entry points**
 {% for page in mocs %}
-  * [{{page.title}}]({{page.src_path}})
+  * [{{ (page.title or page.src_path)|md_text }}]({{ page.src_path|urlencode }})
 {% endfor %}
 
 {% endif %}
 {% for page in regular %}
-  * [{{page.title}}]({{page.src_path}})
+  * [{{ (page.title or page.src_path)|md_text }}]({{ page.src_path|urlencode }})
 {% endfor %}
 
 {% endfor %}

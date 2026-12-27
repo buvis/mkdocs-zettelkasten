@@ -13,6 +13,10 @@ EMBED_LINK = re.compile(
 
 _CODE_FENCE = re.compile(r"```", re.DOTALL)
 _CODE_SPAN = re.compile(r"`([^`]+)`")
+# Math, a pair of backslashes, a character that starts or ends a link, an attribute list
+# or a code span (after the backslash that escapes it), or a backslash at the end.
+_MARKUP = re.compile(r"\\\(.+?\\\)|\$[^$]+\$|\\\\|\\?([\[\]{`])|\\\Z")
+_ENTITIES = str.maketrans({char: f"&#{ord(char)};" for char in "[]{`"})
 
 
 def process_outside_code_blocks(markdown: str, processor: Callable[[str], str]) -> str:
@@ -23,15 +27,31 @@ def process_outside_code_blocks(markdown: str, processor: Callable[[str], str]) 
     return "```".join(parts)
 
 
-def escape_html_in_title(title: str) -> str:
-    """Return *title* as Markdown that shows HTML in it as text.
+def escape_title(title: str) -> str:
+    """Return *title* as Markdown that shows its HTML, links and attributes as text.
 
-    Code spans become <code> elements. Backticks cannot protect a "<" here: a stray one
-    in the text around the title can pair with them and end the code span early.
+    Emphasis, math and escaped characters keep their meaning. Code spans become <code>
+    elements. Backticks cannot protect a "<" here: a stray one in the text around the
+    title can pair with them and end the code span early.
     """
-    if "<" not in title:
+    if not re.search(r"[<\[\]{\\]", title):
         return title
     parts = _CODE_SPAN.split(title)
-    parts[::2] = [p.replace("<", "&lt;").replace("`", "&#96;") for p in parts[::2]]
-    parts[1::2] = [f"<code>{html.escape(p, quote=False)}</code>" for p in parts[1::2]]
+    parts[::2] = [_escape_text(part) for part in parts[::2]]
+    parts[1::2] = [f"<code>{_escape_code(part)}</code>" for part in parts[1::2]]
     return "".join(parts)
+
+
+def _escape_text(text: str) -> str:
+    def replace(m: re.Match[str]) -> str:
+        found = m[1] or m[0]
+        return "&#92;" if found == "\\" else found.translate(_ENTITIES)
+
+    return _MARKUP.sub(replace, text.replace("<", "&lt;"))
+
+
+def _escape_code(code: str) -> str:
+    # Markdown reads the text of a <code> element, so no punctuation can stay.
+    return re.sub(
+        r"[^\w\s&;]|_", lambda m: f"&#{ord(m[0])};", html.escape(code, quote=False)
+    )
