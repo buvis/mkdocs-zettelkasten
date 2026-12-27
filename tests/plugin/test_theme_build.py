@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import io
+import json
 from typing import TYPE_CHECKING
 
+import pytest
 import yaml
 from mkdocs.commands.build import build
 from mkdocs.config import load_config
@@ -89,3 +91,62 @@ class TestDraftsStayOutOfTheBuiltSite:
             if path.suffix in {".html", ".json"} and "DRAFT-" in path.read_text("utf-8")
         ]
         assert leaks == []
+
+
+class TestTagsAreCheckedOnceForAllConsumers:
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            (5, []),
+            ("python", []),
+            (None, []),
+            ({"a": "b"}, []),
+            (["ok", 2024, ["nested"], None], ["ok"]),
+        ],
+    )
+    def test_malformed_tags_build_and_show_only_valid_tags(
+        self, tmp_path: Path, raw: object, expected: list[str]
+    ) -> None:
+        site_dir = _build(
+            tmp_path,
+            {
+                "a.md": _note(20240101000001, title="Alpha", tags=raw),
+                "b.md": _note(20240101000002, title="Beta", tags=raw),
+            },
+        )
+
+        html = (site_dir / "a" / "index.html").read_text("utf-8")
+        assert html.count("tags.html#") == len(expected)
+        for tag in expected:
+            assert f'tags.html#{tag}">#{tag}</a>' in html
+        graph = json.loads((site_dir / "graph.json").read_text("utf-8"))
+        assert [node["tags"] for node in graph["nodes"]] == [expected, expected]
+
+    def test_configured_tags_key_reaches_header_and_graph(self, tmp_path: Path) -> None:
+        site_dir = _build(
+            tmp_path,
+            {"a.md": _note(20240101000001, title="Alpha", keywords=["ok"], tags=5)},
+            options={"tags_key": "keywords"},
+        )
+
+        assert '#ok">#ok</a>' in (site_dir / "a" / "index.html").read_text("utf-8")
+        graph = json.loads((site_dir / "graph.json").read_text("utf-8"))
+        assert graph["nodes"][0]["tags"] == ["ok"]
+
+    def test_notes_with_the_same_filename_keep_their_own_tags(
+        self, tmp_path: Path
+    ) -> None:
+        site_dir = _build(
+            tmp_path,
+            {
+                "note.md": _note(20240101000002, title="Root", tags=["root-tag"]),
+                "sub/note.md": _note(20240101000001, title="Sub", tags=["sub-tag"]),
+            },
+        )
+
+        root = (site_dir / "note" / "index.html").read_text("utf-8")
+        sub = (site_dir / "sub" / "note" / "index.html").read_text("utf-8")
+        assert '#root-tag">#root-tag</a>' in root
+        assert "sub-tag" not in root
+        assert '#sub-tag">#sub-tag</a>' in sub
+        assert "root-tag" in (site_dir / "tags.html").read_text("utf-8")

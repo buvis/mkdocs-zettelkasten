@@ -34,6 +34,7 @@ class TagsService:
         self.tags_key: str = "tags"
         self.role_key: str = "role"
         self.metadata: list[dict[str, Any]] = []
+        self._tags_by_path: dict[str, list[str]] = {}
         self._docs_dir: str = ""
         self._site_dir: str = ""
 
@@ -84,25 +85,37 @@ class TagsService:
 
         Uses pre-parsed Zettel metadata when available (via store),
         falling back to extract_file_metadata for non-zettel files.
+
+        Tags are checked here, once: every consumer (tags page, graph,
+        suggestions, page header) gets the same list of strings in "tags",
+        whatever tags_key is.
         """
         self.metadata.clear()
+        self._tags_by_path.clear()
         for file in files:
             if not file.src_path.endswith(self.file_suffix):
                 continue
+            # The exact path: notes in different folders can share a filename.
             zettel = (
-                store.get_by_partial_path(file.src_path, self.file_suffix)
-                if store
+                store.get_by_path(Path(file.abs_src_path))
+                if store and file.abs_src_path
                 else None
             )
             if zettel:
                 meta = dict(zettel.meta)
-                meta["src_path"] = file.src_path
-                self.metadata.append(meta)
             else:
                 meta = extract_file_metadata(file.src_path, self._docs_dir)
-                if meta:
-                    meta["src_path"] = file.src_path
-                    self.metadata.append(meta)
+                if not meta:
+                    continue
+            tags = _valid_tags(meta.get(self.tags_key), file.src_path, self.tags_key)
+            meta["src_path"] = file.src_path
+            meta[self.tags_key] = meta["tags"] = tags
+            self._tags_by_path[file.src_path] = tags
+            self.metadata.append(meta)
+
+    def tags_for(self, src_path: str) -> list[str]:
+        """Return the valid tags of one source file."""
+        return self._tags_by_path.get(src_path, [])
 
     def generate_tags_file(self) -> None:
         """

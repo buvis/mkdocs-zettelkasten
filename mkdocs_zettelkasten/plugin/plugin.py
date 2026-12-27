@@ -307,6 +307,7 @@ class ZettelkastenPlugin(BasePlugin):
                 "branch": self.zk_config.editor_branch,
                 "docs_prefix": self.zk_config.editor_docs_prefix,
             }
+        page.meta["zettel_tags"] = self.tags_service.tags_for(page.file.src_path)
         page.meta["icons"] = {
             "references": self.zk_config.icon_references,
             "backlinks": self.zk_config.icon_backlinks,

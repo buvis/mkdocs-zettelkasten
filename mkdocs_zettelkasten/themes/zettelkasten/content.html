@@ -99,7 +99,7 @@
         </div>
         {% endif %}
       </div>
-      {% set has_secondary = page.meta.zettel.moc_parents or page.meta.zettel.sequence_breadcrumb or page.meta.zettel.sequence_children or page.meta.tags or page.meta.zettel.last_update_date %}
+      {% set has_secondary = page.meta.zettel.moc_parents or page.meta.zettel.sequence_breadcrumb or page.meta.zettel.sequence_children or page.meta.zettel_tags or page.meta.zettel.last_update_date %}
       {% if has_secondary %}
       <details class="file-header-secondary" open>
         <summary class="file-header-secondary-toggle">Context</summary>
@@ -147,7 +147,7 @@
           </span>
         </div>
         {% endif %}
-        {% if page.meta.tags %}
+        {% if page.meta.zettel_tags %}
         <div class="file-header-secondary-item">
           <span class="file-header-tags">
             <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-tags" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -156,7 +156,7 @@
               <path fill-rule="evenodd" d="M5.5 5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm0 1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>
               <path d="M1 7.086a1 1 0 0 0 .293.707L8.75 15.25l-.043.043a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 0 7.586V3a1 1 0 0 1 1-1v5.086z"/>
             </svg>
-            {% for tag in page.meta.tags %}<a href="{{ 'tags.html'|url }}#{{tag}}">#{{tag}}</a> {% endfor %}
+            {% for tag in page.meta.zettel_tags %}<a href="{{ 'tags.html'|url }}#{{ tag|e }}">#{{ tag|e }}</a> {% endfor %}
           </span>
         </div>
         {% endif %}

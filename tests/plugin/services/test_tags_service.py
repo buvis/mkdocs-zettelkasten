@@ -193,6 +193,7 @@ class TestTagsService:
 
         f = MagicMock()
         f.src_path = "note.txt"
+        f.abs_src_path = "/docs/note.txt"
 
         files = MagicMock()
         files.__iter__ = lambda self: iter([f])
