@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+from html.parser import HTMLParser
 from typing import TYPE_CHECKING
 
 import pytest
@@ -150,3 +151,118 @@ class TestTagsAreCheckedOnceForAllConsumers:
         assert "sub-tag" not in root
         assert '#sub-tag">#sub-tag</a>' in sub
         assert "root-tag" in (site_dir / "tags.html").read_text("utf-8")
+
+
+_PAYLOAD = "<img src=x onerror=alert(1)>"
+
+
+class _LiveHandlers(HTMLParser):
+    """Collects elements that a browser would run an onerror handler for."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.found: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if any(name == "onerror" for name, _ in attrs):
+            self.found.append(tag)
+
+
+def _pages_with_live_handlers(site_dir: Path) -> dict[str, list[str]]:
+    live = {}
+    for path in site_dir.rglob("*.html"):
+        parser = _LiveHandlers()
+        parser.feed(path.read_text("utf-8"))
+        if parser.found:
+            live[str(path.relative_to(site_dir))] = parser.found
+    return live
+
+
+class TestNoteMetadataIsShownAsText:
+    @pytest.mark.parametrize("nav_position", ["sidebar", "top"])
+    def test_html_in_metadata_is_never_live(
+        self, tmp_path: Path, nav_position: str
+    ) -> None:
+        site_dir = _build(
+            tmp_path,
+            {
+                "index.md": "# Home\n",
+                "hostile.md": _note(
+                    20240101000001,
+                    "Mentions Plain Target. See [[heading]].",
+                    title=f"T {_PAYLOAD}",
+                    tags=[f"tag{_PAYLOAD}", "shared"],
+                    type=f"type{_PAYLOAD}",
+                    maturity=f"m{_PAYLOAD}",
+                ),
+                "sub/heading.md": _note(
+                    20240101000002,
+                    f"# Use `{_PAYLOAD}` & more\n\nSee [[hostile]] and [[plain]].",
+                    sequence=20240101000001,
+                ),
+                "sub/deep/plain.md": _note(
+                    20240101000003,
+                    "Body.",
+                    title="Plain Target",
+                    tags=["shared", f"tag{_PAYLOAD}"],
+                    sequence=20240101000002,
+                ),
+                "map.md": _note(
+                    20240101000004,
+                    "[[hostile]] [[heading]] [[plain]]",
+                    title=f"Map {_PAYLOAD}",
+                    role="moc",
+                ),
+            },
+            theme={"nav_position": nav_position},
+        )
+
+        assert _pages_with_live_handlers(site_dir) == {}
+
+        # The reader still sees the title, escaped once.
+        hostile = (site_dir / "hostile" / "index.html").read_text("utf-8")
+        assert "T &lt;img src=x onerror=alert(1)&gt;</h1>" in hostile
+        heading = (site_dir / "sub" / "heading" / "index.html").read_text("utf-8")
+        assert "&amp; more - fixture</title>" in heading
+        assert "&amp;lt;" not in heading
+        assert "&amp;amp;" not in heading
+
+    @pytest.mark.parametrize(
+        "title",
+        [f"The `{_PAYLOAD}` tag", f"Two ` lines\n\n{_PAYLOAD}\n\n` here"],
+    )
+    def test_backticks_around_a_title_do_not_make_its_html_live(
+        self, tmp_path: Path, title: str
+    ) -> None:
+        site_dir = _build(
+            tmp_path,
+            {
+                "a.md": _note(20240101000001, "A stray `x [[b]] here.", title="Alpha"),
+                "b.md": _note(20240101000002, title=title),
+            },
+        )
+
+        assert _pages_with_live_handlers(site_dir) == {}
+
+    def test_code_in_a_title_is_shown_as_code(self, tmp_path: Path) -> None:
+        site_dir = _build(
+            tmp_path,
+            {
+                "a.md": _note(20240101000001, "See [[b]].", title="Alpha"),
+                "b.md": _note(20240101000002, title="The `<details>` tag"),
+            },
+        )
+
+        shown = "The <code>&lt;details&gt;</code> tag"
+        for name in ("a", "b"):
+            html = (site_dir / name / "index.html").read_text("utf-8")
+            assert shown in html.replace("&lt;details>", "&lt;details&gt;")
+
+    def test_link_text_in_a_validation_message_is_escaped(self, tmp_path: Path) -> None:
+        site_dir = _build(
+            tmp_path,
+            {"a.md": _note(20240101000001, "See [[no<b>such]].", title="Alpha")},
+        )
+
+        html = (site_dir / "a" / "index.html").read_text("utf-8")
+        assert "<li>Broken link: no&lt;b&gt;such</li>" in html

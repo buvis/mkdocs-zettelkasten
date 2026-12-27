@@ -8,6 +8,8 @@ if TYPE_CHECKING:
 
     from mkdocs_zettelkasten.plugin.entities.zettel import Zettel
 
+from mkdocs_zettelkasten.plugin.utils.patterns import escape_html_in_title
+
 logger = logging.getLogger(
     __name__.replace("mkdocs_zettelkasten.plugin.", "mkdocs.plugins.zettelkasten.")
 )
@@ -23,7 +25,7 @@ def adapt_page_title(markdown: str, page: Page, zettel: Zettel | None) -> str:
 
     logger.debug("Adding H1 with title to %s", page.url)
 
-    return prepend_h1_title(markdown, zettel.info.title)
+    return prepend_h1_title(markdown, escape_html_in_title(zettel.info.title))
 
 
 def has_h1_title(markdown: str) -> bool:

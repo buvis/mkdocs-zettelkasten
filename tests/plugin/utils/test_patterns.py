@@ -1,6 +1,11 @@
 import pytest
 
-from mkdocs_zettelkasten.plugin.utils.patterns import EMBED_LINK, MD_LINK, WIKI_LINK
+from mkdocs_zettelkasten.plugin.utils.patterns import (
+    EMBED_LINK,
+    MD_LINK,
+    WIKI_LINK,
+    escape_html_in_title,
+)
 
 
 class TestWikiLink:
@@ -94,3 +99,19 @@ class TestEmbedLink:
 
     def test_does_not_match_image(self) -> None:
         assert EMBED_LINK.search("![alt](image.png)") is None
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Plain & simple", "Plain & simple"),
+        ("Vec<T>", "Vec&lt;T>"),
+        ("Only `code`", "Only `code`"),
+        ("`<a>` vs <b>", "<code>&lt;a&gt;</code> vs &lt;b>"),
+        ("odd ` <b>", "odd &#96; &lt;b>"),
+    ],
+)
+def test_escape_html_in_title_does_not_depend_on_nearby_backticks(
+    title: str, expected: str
+) -> None:
+    assert escape_html_in_title(title) == expected

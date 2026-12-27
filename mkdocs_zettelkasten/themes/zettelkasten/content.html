@@ -1,3 +1,5 @@
+  {#- MkDocs does not escape in templates. Text from a note needs |e. A page or nav title can
+      already hold entities (MkDocs renders it from the H1), so there only "<" is replaced. #}
   <div class="zettel">
     {% if page %}
     {% if page.meta.is_zettel %}
@@ -30,7 +32,7 @@
                   <div class="validation-popover" role="tooltip">
                     <ul>
                       {% for issue in actionable %}
-                      <li>{{ issue.message }}</li>
+                      <li>{{ issue.message|e }}</li>
                       {% endfor %}
                     </ul>
                   </div>
@@ -76,7 +78,7 @@
           {% if page.meta.zettel.note_type or (page.meta.zettel.maturity and not page.meta.zettel.is_moc) %}
           <span class="zettel-badges">
             {% if page.meta.zettel.note_type %}
-              <span class="zettel-type-badge" data-type="{{ page.meta.zettel.note_type }}">
+              <span class="zettel-type-badge" data-type="{{ page.meta.zettel.note_type|e }}">
                 {% if page.meta.zettel.note_type == "fleeting" %}
                   <svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><title>Fleeting note</title><path d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9H5.5zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518l.087.02z"/><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11zm0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12z"/></svg>
                 {% elif page.meta.zettel.note_type == "literature" %}
@@ -86,12 +88,12 @@
                 {% else %}
                   <svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><title>Note</title><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a1.964 1.964 0 0 0-.453-.618A5.984 5.984 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/></svg>
                 {% endif %}
-                {{ page.meta.zettel.note_type }}
+                {{ page.meta.zettel.note_type|e }}
               </span>
             {% endif %}
             {% if page.meta.zettel.maturity and not page.meta.zettel.is_moc %}
-              <span class="zettel-maturity-badge" data-maturity="{{ page.meta.zettel.maturity }}">
-                <span class="maturity-dot"></span>{{ page.meta.zettel.maturity }}
+              <span class="zettel-maturity-badge" data-maturity="{{ page.meta.zettel.maturity|e }}">
+                <span class="maturity-dot"></span>{{ page.meta.zettel.maturity|e }}
               </span>
             {% endif %}
           </span>
@@ -113,7 +115,7 @@
             </svg>
             Part of:
             {% for moc in page.meta.zettel.moc_parents %}
-              <a href="{{ moc.url|url }}">{{ moc.title }}</a>{% if not loop.last %}, {% endif %}
+              <a href="{{ moc.url|url }}">{{ moc.title|e }}</a>{% if not loop.last %}, {% endif %}
             {% endfor %}
           </span>
         </div>
@@ -127,9 +129,9 @@
               <path d="M.5 12a1.5 1.5 0 0 1 1.5-1.5h1A1.5 1.5 0 0 1 5 12v1A1.5 1.5 0 0 1 3.5 14.5h-1A1.5 1.5 0 0 1 .5 13v-1zm5 0a1.5 1.5 0 0 1 1.5-1.5h1A1.5 1.5 0 0 1 10 12v1A1.5 1.5 0 0 1 8.5 14.5h-1A1.5 1.5 0 0 1 5.5 13v-1zm5 0a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-1z"/>
             </svg>
             {% for ancestor in page.meta.zettel.sequence_breadcrumb %}
-              <a href="{{ ancestor.url|url }}">{{ ancestor.title }}</a> &rsaquo;
+              <a href="{{ ancestor.url|url }}">{{ ancestor.title|e }}</a> &rsaquo;
             {% endfor %}
-            <strong>{{ page.title }}</strong>
+            <strong>{{ page.title|replace('<', '&lt;') }}</strong>
           </span>
         </div>
         {% endif %}
@@ -142,7 +144,7 @@
             </svg>
             Branches:
             {% for child in page.meta.zettel.sequence_children %}
-              <a href="{{ child.url|url }}">{{ child.title }}</a>{% if not loop.last %} &middot; {% endif %}
+              <a href="{{ child.url|url }}">{{ child.title|e }}</a>{% if not loop.last %} &middot; {% endif %}
             {% endfor %}
           </span>
         </div>
@@ -200,7 +202,7 @@
         <ul class="sequence-tree-list">
           {% for node in page.meta.zettel.sequence_tree recursive %}
             <li{% if node.current %} class="current"{% endif %}>
-              {% if node.current %}<strong>{{ node.title }}</strong>{% else %}<a href="{{ node.url|url }}">{{ node.title }}</a>{% endif %}
+              {% if node.current %}<strong>{{ node.title|e }}</strong>{% else %}<a href="{{ node.url|url }}">{{ node.title|e }}</a>{% endif %}
               {% if node.children %}<ul>{{ loop(node.children) }}</ul>{% endif %}
             </li>
           {% endfor %}
@@ -255,7 +257,7 @@
           <ul>
             {% for link in page.meta.zettel.backlinks %}
               <li>
-                <a href="{{link.url|url}}">{{link.title}}</a>
+                <a href="{{link.url|url}}">{{ link.title|e }}</a>
                 {% if link.snippet %}
                   <div class="backlink-snippet">{{link.snippet|safe}}</div>
                 {% endif %}
@@ -270,7 +272,7 @@
           <ul>
             {% for mention in page.meta.zettel.unlinked_mentions %}
               <li>
-                <a href="{{mention.url|url}}">{{mention.title}}</a>
+                <a href="{{mention.url|url}}">{{ mention.title|e }}</a>
                 {% if mention.snippet %}
                   <div class="backlink-snippet">{{mention.snippet|safe}}</div>
                 {% endif %}
@@ -285,7 +287,7 @@
           <ul>
             {% for sugg in page.meta.zettel.suggested_links %}
               <li>
-                <a href="{{sugg.url|url}}">{{sugg.title}}</a>
+                <a href="{{sugg.url|url}}">{{ sugg.title|e }}</a>
                 <span class="suggestion-reason">{{sugg.reason}}, {{sugg.confidence}}</span>
               </li>
             {% endfor %}

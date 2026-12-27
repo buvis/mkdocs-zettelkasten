@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **theme**: show HTML in note titles, tags, types, maturity and link text as text, so that note metadata cannot run scripts in the page
 - **tags**: check `tags` once for all pages, so a value that is not a list of text no longer stops the build or shows up letter by letter in the note header
 - **tags**: use the configured `tags_key` in the note header, the graph and suggestions too
 - **tags**: list each note with its own tags when notes in different folders share a filename
