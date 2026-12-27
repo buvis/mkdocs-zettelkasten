@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import sys
 from pathlib import Path
 
 import yaml
@@ -129,13 +130,19 @@ def convert_file_content(
 
 
 def process_vault(input_dir: Path, output_dir: Path) -> int:
-    """Walk input_dir, convert .md files, copy everything else. Returns file count."""
+    """Walk input_dir, convert .md files, copy everything else. Returns file count.
+
+    Skips a symlink that leaves the vault: its target could be a private file.
+    """
     count = 0
+    vault = input_dir.resolve()
     for src in input_dir.rglob("*"):
+        rel = src.relative_to(input_dir)
         if src.is_dir():
             continue
-
-        rel = src.relative_to(input_dir)
+        if not src.resolve().is_relative_to(vault):
+            print(f"Skipped, links outside the vault: {src}", file=sys.stderr)
+            continue
 
         # Slugify each path component for .md files
         if src.suffix == ".md":

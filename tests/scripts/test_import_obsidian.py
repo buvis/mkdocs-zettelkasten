@@ -2,6 +2,7 @@ from import_obsidian import (
     convert_file_content,
     convert_links,
     map_frontmatter,
+    process_vault,
     slugify_filename,
 )
 
@@ -126,3 +127,28 @@ class TestConvertFileContent:
         text = "Some text\n\n---\n\nMore text"
         result = convert_file_content(text)
         assert result == text
+
+
+class TestProcessVault:
+    def test_files_outside_the_vault_are_not_copied(self, tmp_path, capsys) -> None:
+        outside = tmp_path / "private"
+        outside.mkdir()
+        (outside / "secret.md").write_text("PRIVATE", encoding="utf-8")
+        (outside / "secret.txt").write_text("PRIVATE", encoding="utf-8")
+        vault = tmp_path / "vault"
+        vault.mkdir()
+        (vault / "Real Note.md").write_text("note", encoding="utf-8")
+        (vault / "inside.md").symlink_to(vault / "Real Note.md")
+        (vault / "innocent.md").symlink_to(outside / "secret.md")
+        (vault / "attach.txt").symlink_to(outside / "secret.txt")
+        (vault / "folder").symlink_to(outside, target_is_directory=True)
+        out = tmp_path / "out"
+
+        count = process_vault(vault, out)
+
+        copied = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+        assert copied == ["inside.md", "real-note.md"]
+        assert count == 2
+        message = capsys.readouterr().err
+        assert "innocent.md" in message
+        assert "attach.txt" in message
