@@ -252,10 +252,11 @@ class ZettelkastenPlugin(BasePlugin):
                 use_directory_urls=False,
                 inclusion=page.inclusion,
             )
-            if page.src_dir is None:
-                # A plugin that ran earlier (e.g. a generated page) may have
-                # attached in-memory content with no file on disk; rebuilding
-                # the File above drops it unless we copy it across.
+            if page.src_dir is None or page.abs_src_path is None:
+                # A plugin that ran earlier may have generated this page, or have
+                # replaced the text of a file on disk (setting the content unsets
+                # abs_src_path). Rebuilding the File above drops that content
+                # unless we copy it across.
                 flat_file.content_bytes = page.content_bytes
 
             other = self._find_occupant(flat_file, dest_by_uri, required_dirs)

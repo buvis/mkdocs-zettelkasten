@@ -306,8 +306,20 @@ Body of the child note.
 """
 
 
+# Runs before the plugin and replaces the text of a file that exists on disk.
+_CONTENT_OVERRIDE_HOOK = """from mkdocs.plugins import event_priority
+
+
+@event_priority(100)
+def on_files(files, config):
+    page = files.get_file_from_path("foo.tpl.md")
+    page.content_string = "Body set by an earlier plugin."
+    return files
+"""
+
+
 def _build_collision_config(
-    docs_dir: Path, site_dir: Path, config_path: Path
+    docs_dir: Path, site_dir: Path, config_path: Path, hook: Path | None = None
 ) -> MkDocsConfig:
     yaml_text = f"""
 site_name: fixture
@@ -321,6 +333,8 @@ plugins:
   - zettelkasten:
       id_format: '{_PERMISSIVE_ID}'
 """
+    if hook is not None:
+        yaml_text += f"hooks: [{hook}]\n"
     return load_config(
         config_file=io.StringIO(yaml_text), config_file_path=str(config_path)
     )
@@ -405,8 +419,7 @@ class TestCollidingNoteOutputFlattening:
 
         with pytest.raises(Abort):
             build(config)
-        assert "foo.tpl.md" in caplog.text
-        assert "foo.tpl.html" in caplog.text
+        assert "between foo.tpl.md and foo.tpl.html at foo.tpl.html" in caplog.text
 
     def test_colliding_note_ancestor_directory_occupied_raises(
         self, tmp_path: Path, caplog: pytest.LogCaptureFixture
@@ -463,6 +476,26 @@ class TestCollidingNoteOutputFlattening:
         assert flattened.dest_uri == "foo.tpl.html"
         assert flattened.src_dir is None
         assert flattened.content_string == "Body supplied in memory, no file on disk.\n"
+
+    def test_colliding_note_keeps_content_override_of_disk_backed_file(
+        self, tmp_path: Path
+    ) -> None:
+        docs_dir = tmp_path / "docs"
+        docs_dir.mkdir()
+        (docs_dir / "foo.tpl").write_text(_COLLIDING_ASSET_BODY)
+        (docs_dir / "foo.tpl.md").write_text(_COLLIDING_NOTE)
+        hook = tmp_path / "override_hook.py"
+        hook.write_text(_CONTENT_OVERRIDE_HOOK)
+        site_dir = tmp_path / "site"
+        config = _build_collision_config(
+            docs_dir, site_dir, tmp_path / "mkdocs.yml", hook=hook
+        )
+
+        build(config)
+
+        html = (site_dir / "foo.tpl.html").read_text()
+        assert "Body set by an earlier plugin" in html
+        assert "Body of the colliding note" not in html
 
     def test_unrelated_note_directory_url_unaffected(self, tmp_path: Path) -> None:
         docs_dir = tmp_path / "docs"

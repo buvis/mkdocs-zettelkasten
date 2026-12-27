@@ -67,7 +67,6 @@ def _resolve_match(
 ) -> str:
     url = m.groupdict().get("url", "")
     raw_title = m.groupdict().get("title")
-    has_explicit_label = bool(raw_title)
     title = raw_title or url
 
     url_path, _, fragment = url.partition("#")
@@ -78,6 +77,12 @@ def _resolve_match(
 
     url_with_suffix = (
         url_path + file_suffix if not url_path.endswith(file_suffix) else url_path
+    )
+    # A wiki alias is always the author's choice. A Markdown link must have a label, so
+    # one that only repeats the target ([note](note.md)) stands for the zettel title.
+    has_explicit_label = bool(raw_title) and (
+        m.re is WIKI_LINK
+        or url_with_suffix not in (raw_title, f"{raw_title}{file_suffix}")
     )
 
     for f in files:
@@ -118,7 +123,15 @@ def adapt_page_links_to_zettels(
         return _resolve_match(m, page, config, files, zettel_lookup, file_suffix)
 
     def _process(text: str) -> str:
-        text = WIKI_LINK.sub(process_match, text)
-        return MD_LINK.sub(process_match, text)
+        # Resolve each link once. A resolved wiki link is itself a Markdown link, and a
+        # second pass could replace its alias with the zettel title.
+        parts: list[str] = []
+        pos = 0
+        for m in WIKI_LINK.finditer(text):
+            parts.append(MD_LINK.sub(process_match, text[pos : m.start()]))
+            parts.append(process_match(m))
+            pos = m.end()
+        parts.append(MD_LINK.sub(process_match, text[pos:]))
+        return "".join(parts)
 
     return process_outside_code_blocks(markdown, _process)

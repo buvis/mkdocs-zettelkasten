@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock
 
+import pytest
+
 from mkdocs_zettelkasten.plugin.adapters.page_links_to_zettels import (
     adapt_page_links_to_zettels,
 )
@@ -115,7 +117,10 @@ class TestAdaptPageLinksToZettels:
         )
         assert "[Note Title](https://example.com/note/)" in result
 
-    def test_md_link_label_equal_to_target_preserved(self) -> None:
+    @pytest.mark.parametrize(
+        "link", ["[note.md](note.md)", "[note](note.md)", "[note](note)"]
+    )
+    def test_md_link_substitutes_zettel_title(self, link: str) -> None:
         page, config = _make_context()
         f = _make_file("note.md", "note/")
         files = MagicMock()
@@ -125,10 +130,8 @@ class TestAdaptPageLinksToZettels:
         target.info.title = "Zettel Title"
         zettel_lookup = MagicMock(return_value=target)
 
-        result = adapt_page_links_to_zettels(
-            "[note.md](note.md)", page, config, files, zettel_lookup
-        )
-        assert "[note.md](https://example.com/note/)" in result
+        result = adapt_page_links_to_zettels(link, page, config, files, zettel_lookup)
+        assert result == "[Zettel Title](https://example.com/note/)"
 
     def test_wiki_link_alias_equal_to_target_preserved(self) -> None:
         page, config = _make_context()
@@ -177,3 +180,26 @@ class TestAdaptPageLinksToZettels:
             "see [[target|target.md]]", page, config, files, zettel_lookup
         )
         assert "[target.md](https://example.com/target/)" in result
+
+    def test_wiki_alias_equal_to_target_preserved_without_site_url(self) -> None:
+        # Without site_url the resolved link is "[target](target.md)", which must not
+        # be resolved a second time as a Markdown link that names its own target.
+        page, config = _make_context(site_url="")
+        page.file.src_uri = "current.md"
+        f = _make_file("target.md", "target/")
+        f.src_uri = "target.md"
+        files = MagicMock()
+        files.__iter__ = lambda self: iter([f])
+
+        target = MagicMock()
+        target.info.title = "Target Title"
+        zettel_lookup = MagicMock(return_value=target)
+
+        result = adapt_page_links_to_zettels(
+            "see [[target|target]] and [target](target.md)",
+            page,
+            config,
+            files,
+            zettel_lookup,
+        )
+        assert result == "see [target](target.md) and [Target Title](target.md)"
