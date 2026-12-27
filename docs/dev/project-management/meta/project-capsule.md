@@ -127,7 +127,7 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 - [x] 00040-fix-docs-v1 (1 review cycle) — docs-only: dropped dead manual-test path reference, added default-vs-opt-in feature table, corrected quick-start/release instructions in README.md and docs/20211122195311.md.
 - [x] 00050-extract-zettel-parser-v1 (1 review cycle) — moved parsing staticmethods from the `Zettel` entity into `services/zettel_parser.py` (`ZettelParser.build_meta` + 12 helpers); entity trimmed to 350 lines, byte-stable site build, deletion ledger updated.
 - [x] 00035-vault-compatibility-fixes-v1 (`prds/done/`): plugin fixes for real vaults. Closed 2026-12-27 by commit 13fd317.
-- [x] 00055-validate-frontmatter-types-v1 (1 review cycle) — frontmatter type validation hardened in `zettel_parser.py`/`tags_service.py`; malformed `tags:` no longer crashes the build. Other raw-`tags_metadata` consumers (`suggestion_service.py`, `graph_exporter.py`) still crash on malformed tags — deferred (hold stub candidate).
+- [x] 00055-validate-frontmatter-types-v1 (1 review cycle) — frontmatter type validation hardened in `zettel_parser.py`/`tags_service.py`; malformed `tags:` no longer crashes the build. The other tag consumers (suggestions, graph, page header) followed in commit 74dbf1d.
 - [x] 00060-adopt-composition-delete-facade-v1 (1 review cycle) — `zettel.info`/`zettel.rels` now expose the real dataclasses; the ~125-line flat passthrough is deleted, leaving the 16-property template contract (invariant 8 in AGENTS.md) as the only flat surface; byte-stable rendered output confirmed.
 - [x] 00070-single-config-source-v1 (2 review cycles) — `zk_config` is the single source of truth for plugin options; raw `config["extra"]` reads for `transclusion_strip_heading` removed, timezone-warning logging order preserved across the reorder (AGENTS.md invariant 1 → [HOLDS], deferred as a doc follow-up).
 - [x] 00080-extract-add-file-helper-v1 (1 review cycle) — consolidated the five near-identical "materialize a generated file and register it with mkdocs" copies into `plugin/utils/build_output.py`; `pipeline_context.py` now has no file I/O; byte-identical site build confirmed against the pre-change baseline.
@@ -137,7 +137,8 @@ Theme renders via Jinja2 templates. `content.html` builds file header with metad
 Observations: PRD 00015 also needed a plugin-level filter that drops
 MkDocs-EXCLUDED files at the top of `on_files`; `exclude_docs` alone left dev
 paths in `validation.html` and the search index. Review deferred scoping that
-filter to the demo (hold stub 00095).
+filter to the demo. Closed: commit 8a8c74a hides the files from the plugin services
+only (stub 00095), commit 480da7b does the same for drafts.
 - The [roadmap](../audit-results/roadmap.md) owns order. Vault compatibility
   and route correctness precede the attended release.
 - The local vault spike records synthetic fix directions and aggregate measurements.

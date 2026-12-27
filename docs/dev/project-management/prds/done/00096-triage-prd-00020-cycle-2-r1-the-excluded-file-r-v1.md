@@ -48,3 +48,8 @@ No implementation tasks until attended triage.
 ## Success Criteria
 
 - This file is no longer under `docs/dev/project-management/prds/hold/`.
+
+## Triage result
+
+Closed 2026-12-27 by commit 480da7b: `test_on_files_generated_page_wins_over_excluded_source`
+fails when the guard is removed.
