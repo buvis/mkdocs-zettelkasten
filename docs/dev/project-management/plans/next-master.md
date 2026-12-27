@@ -6,19 +6,20 @@ Scope: Release 0.7.0 and run BIM on it.
   00098: `[note](note.md)` shows the note title again; wiki aliases keep their label.
   00099: a flattened page keeps content that an earlier plugin set on a disk-backed file.
   Also close review-2 findings R1 (weak assert) and R4 (changelog), then retire 00035 and 00097-00099.
->>> - [ ] Fix the six QA findings that block 0.7.0
+- [x] Fix the six QA findings that block 0.7.0
   Source: `docs/dev/project-management/audit-results/agoge-2026-12-24.md`. Decided 2026-12-27: these six only.
-  - [ ] 1: draft notes leak into previews, backlinks, graph and tags
-  - [ ] 5: a non-list `tags:` value stops the build
-  - [ ] 7: HTML in title, heading, tags, type or maturity runs as script
-  - [ ] 14: an unknown `color_scheme` gives a missing stylesheet; list the 8 removed schemes
-  - [ ] 15: record the new `editor_branch` default as a breaking change
-  - [ ] 37: add Added, Changed and Removed to the changelog for everything since 0.6.1
-- [ ] Settle the QA report before the first push of `master`
+  - [x] 1: draft notes leak into previews, backlinks, graph and tags
+  - [x] 5: a non-list `tags:` value stops the build
+  - [x] 7: HTML in title, heading, tags, type or maturity runs as script
+  - [x] 14: an unknown `color_scheme` gives a missing stylesheet; list the 8 removed schemes
+  - [x] 15: record the new `editor_branch` default as a breaking change
+  - [x] 37: add Added, Changed and Removed to the changelog for everything since 0.6.1
+>>> - [ ] Settle the QA report before the first push of `master`
   The repo is public. The report (commit 2e1cfeb) is unpushed. `dev/bin/release` pushes `master` too.
 - [ ] Fix the sync builder stall in buvis/container-images and record the image digest
   `apps/mkdocs-git-sync/container-files/syncer/mkdocs/builder.py` reads all of stdout, then stderr.
   Inherit both streams, keep the exit code, add a bounded test whose child writes 1 MiB to stderr.
+  Fixed in the unpushed commit e5b7b0cd (image 0.6.1). A push to `master` there publishes the image.
 - [ ] Run attended PRD 00093 Phase 0: verify the candidate pair against the BIM vault
   Needs PRD 00035 in `prds/done/` and the image digest.
 - [ ] Run attended PRD 00094: release 0.7.0
@@ -28,7 +29,13 @@ Scope: Release 0.7.0 and run BIM on it.
 
 ## After the release
 
-- [ ] Add a regression test for the excluded-file restore guard (hold stub 00096)
+- [x] Add a regression test for the excluded-file restore guard (hold stub 00096)
+- [ ] Resolve links in the References section when site_url is not set
+  `- source:: [[b]]` renders `href="b.md"` (404): `page_ref.py` uses its own Markdown instance.
+  Found in review 2026-12-27. Sites with `site_url` are not affected; 0.6.1 failed without it.
+- [ ] Stop reporting a working [[note#section]] link as broken
+  `LinkResolver.resolve` looks up the link with its `#section`, so the target gets no backlink.
+  Found in review 2026-12-27. 0.6.1 reported the same links as broken.
 - [ ] Add an e2e test: `exclude_docs` with a link to an excluded page builds under `--strict`
   Follow-up of commit 8a8c74a; the unit test covers the Files invariant only.
 
