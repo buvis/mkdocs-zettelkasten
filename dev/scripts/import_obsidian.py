@@ -132,13 +132,14 @@ def convert_file_content(
 def process_vault(input_dir: Path, output_dir: Path) -> int:
     """Walk input_dir, convert .md files, copy everything else. Returns file count.
 
-    Skips a symlink that leaves the vault: its target could be a private file.
+    Skips hidden files (plugin settings can hold keys, .trash holds deleted notes) and a
+    symlink that leaves the vault: its target could be a private file.
     """
     count = 0
     vault = input_dir.resolve()
     for src in input_dir.rglob("*"):
         rel = src.relative_to(input_dir)
-        if src.is_dir():
+        if src.is_dir() or any(part.startswith(".") for part in rel.parts):
             continue
         if not src.resolve().is_relative_to(vault):
             print(f"Skipped, links outside the vault: {src}", file=sys.stderr)

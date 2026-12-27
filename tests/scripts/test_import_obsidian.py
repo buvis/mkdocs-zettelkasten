@@ -152,3 +152,14 @@ class TestProcessVault:
         message = capsys.readouterr().err
         assert "innocent.md" in message
         assert "attach.txt" in message
+
+    def test_hidden_files_are_not_copied(self, tmp_path) -> None:
+        vault = tmp_path / "vault"
+        for name in (".obsidian/plugins/sync/data.json", ".trash/old.md", "a.md"):
+            path = vault / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("text", encoding="utf-8")
+        out = tmp_path / "out"
+
+        assert process_vault(vault, out) == 1
+        assert [p.name for p in out.rglob("*")] == ["a.md"]
