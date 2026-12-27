@@ -48,3 +48,7 @@ No implementation tasks until attended triage.
 ## Success Criteria
 
 - This file is no longer under `docs/dev/project-management/prds/hold/`.
+
+## Triage result
+
+Closed 2026-12-27. Commit 8a8c74a already keeps excluded files in the shared collection and hides them from the plugin services only.

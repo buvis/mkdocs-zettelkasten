@@ -120,3 +120,9 @@ No dependencies - built first.
 
 - **Private data**: Fixtures are synthetic. Never copy a BIM note, path or log into the repo or public CI.
 - **URL compatibility**: Compare source-to-destination mappings and preserve existing asset bytes. Limit the fallback to the verified collision class.
+
+## Closure
+
+Closed 2026-12-27 after attended triage. Commit 13fd317 fixes the two findings that survived review cycle 2:
+R2 (stub 00098) and R3 (stub 00099). It also closes R1 (weak assert) and R4 (changelog).
+`make check` (641 tests), `make test-e2e` and `uv run mkdocs build --strict` passed on that commit.

@@ -48,3 +48,7 @@ No implementation tasks until attended triage.
 ## Success Criteria
 
 - This file is no longer under `docs/dev/project-management/prds/hold/`.
+
+## Triage result
+
+Closed 2026-12-27 by commit 13fd317, with a full-build regression test.
