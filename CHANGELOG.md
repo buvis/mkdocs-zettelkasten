@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **plugin**: keep `draft_docs` pages out of a build: their text, titles and tags no longer reach the tags page, backlinks, the graph, previews, suggestions or generated pages. `mkdocs serve` still shows them
 - **zettel store**: warn when two notes share a filename tail, so wiki links that resolve ambiguously are no longer silent
 - **features**: stop the build with a `PluginError` when an enabled feature depends on a disabled or missing feature, instead of silently running it against empty data
 - **plugin**: keep `exclude_docs` files in the MkDocs file collection, so MkDocs reports a link to an excluded page as excluded, not as missing

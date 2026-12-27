@@ -234,8 +234,9 @@ class TestZettelkastenPlugin:
             files.append(f)
         return Files(files)
 
-    def _run_on_files(self, tmp_path, levels):
+    def _run_on_files(self, tmp_path, levels, *, is_serve: bool = False):
         plugin = self._make_plugin()
+        plugin._is_serve = is_serve
         plugin.zk_config = MagicMock()
         plugin._active_features = []
         plugin.zettel_service.link_map = _EMPTY_LINK_MAP
@@ -282,7 +283,13 @@ class TestZettelkastenPlugin:
         for key in ("zs", "ts"):
             assert sorted(seen[key]) == ["a.md", "secret-notes.md"]
 
-    def test_on_files_keeps_not_in_nav_files(self, tmp_path) -> None:
+    @pytest.mark.parametrize(
+        ("is_serve", "expected"),
+        [(False, ["a.md", "orphan.md"]), (True, ["a.md", "orphan.md", "wip.md"])],
+    )
+    def test_on_files_shows_drafts_to_services_only_in_serve(
+        self, tmp_path, *, is_serve: bool, expected: list[str]
+    ) -> None:
         files, seen = self._run_on_files(
             tmp_path,
             {
@@ -291,10 +298,32 @@ class TestZettelkastenPlugin:
                 "wip.md": InclusionLevel.DRAFT,
                 "x.md": InclusionLevel.EXCLUDED,
             },
+            is_serve=is_serve,
         )
 
         assert sorted(files.src_uris) == ["a.md", "orphan.md", "wip.md", "x.md"]
-        assert sorted(seen["zs"]) == ["a.md", "orphan.md", "wip.md"]
+        assert sorted(seen["zs"]) == expected
+
+    def test_on_files_generated_page_wins_over_excluded_source(self, tmp_path) -> None:
+        plugin = self._make_plugin()
+        plugin.zk_config = MagicMock()
+        plugin._active_features = []
+        plugin.zettel_service.link_map = _EMPTY_LINK_MAP
+        files = self._make_files(tmp_path, {"tags.md": InclusionLevel.EXCLUDED})
+        generated = File("tags.md", str(tmp_path / "build"), str(tmp_path), True)
+        config = {"extra": {}, "site_dir": "/tmp", "use_directory_urls": False}
+
+        with (
+            patch.object(plugin.zettel_service, "process_files"),
+            patch.object(
+                plugin.tags_service,
+                "process_files",
+                side_effect=lambda passed, **_k: passed.append(generated),
+            ),
+        ):
+            plugin.on_files(files, config=cast("MkDocsConfig", config))
+
+        assert files.src_uris["tags.md"] is generated
 
     def test_on_files_sets_validation_count(self) -> None:
         plugin = self._make_plugin()

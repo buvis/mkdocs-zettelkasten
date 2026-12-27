@@ -156,11 +156,15 @@ class ZettelkastenPlugin(BasePlugin):
             return ZoneInfo("UTC")
 
     def on_files(self, files: Files, /, *, config: MkDocsConfig) -> None:
-        # MkDocs keeps exclude_docs matches in Files, and its link validation looks them
-        # up. Hide them from our services only, then put them back.
-        # Exactly EXCLUDED: is_excluded() also matches DRAFT, which serve still shows.
-        excluded = [f for f in files if f.inclusion is InclusionLevel.EXCLUDED]
-        for f in excluded:
+        # MkDocs keeps exclude_docs and draft_docs matches in Files, and its link
+        # validation looks them up. Hide what this run does not publish from our services
+        # only, then put it back: the services copy note text into other pages.
+        # Drafts are published by serve and left out of a build.
+        is_published = (
+            InclusionLevel.is_in_serve if self._is_serve else InclusionLevel.is_included
+        )
+        unpublished = [f for f in files if not is_published(f.inclusion)]
+        for f in unpublished:
             files.remove(f)
         try:
             self._resolve_output_collisions(files, config)
@@ -186,11 +190,11 @@ class ZettelkastenPlugin(BasePlugin):
                 f.export(self._ctx, files, config)
             RelationshipMaterializer.materialize_all(self._ctx)
         finally:
-            # A generated page (e.g. tags.md) may now occupy the src_uri of an
-            # excluded source hidden above; restoring that source would shadow
-            # the generated page, so skip any src_uri a generated file claimed.
+            # A generated page (e.g. tags.md) may now occupy the src_uri of a
+            # source hidden above; restoring that source would shadow the
+            # generated page, so skip any src_uri a generated file claimed.
             generated_uris = {f.src_uri for f in files}
-            for f in excluded:
+            for f in unpublished:
                 if f.src_uri not in generated_uris:
                     files.append(f)
         self.logger.info("Processed %d files in on_files hook.", len(files))
