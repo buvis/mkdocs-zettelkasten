@@ -7,19 +7,23 @@ Scope: Release 0.7.0 and run BIM on it.
   00099: a flattened page keeps content that an earlier plugin set on a disk-backed file.
   Also close review-2 findings R1 (weak assert) and R4 (changelog), then retire 00035 and 00097-00099.
 - [x] Fix the six QA findings that block 0.7.0
-  Source: `docs/dev/project-management/audit-results/agoge-2026-12-24.md`. Decided 2026-12-27: these six only.
+  Source: `docs/dev/project-management/audit-results/agoge-2026-12-24.md`. Decided 2026-12-27: these six, then also 16-19 (next step).
   - [x] 1: draft notes leak into previews, backlinks, graph and tags
   - [x] 5: a non-list `tags:` value stops the build
   - [x] 7: HTML in title, heading, tags, type or maturity runs as script
   - [x] 14: an unknown `color_scheme` gives a missing stylesheet; list the 8 removed schemes
   - [x] 15: record the new `editor_branch` default as a breaking change
   - [x] 37: add Added, Changed and Removed to the changelog for everything since 0.6.1
->>> - [ ] Settle the QA report before the first push of `master`
+- [x] Settle the QA report before the first push of `master`
   The repo is public. The report (commit 2e1cfeb) is unpushed. `dev/bin/release` pushes `master` too.
-- [ ] Fix the sync builder stall in buvis/container-images and record the image digest
+  Decided 2026-12-27: fix the open security findings 16-19, then publish the report with `master`.
+  Fixed: 16 (00a4fcf), 17 (e21af65), 18 (695969e), 19 (b22feb6, be063da), and 50 (9fd957b, same function as 19).
+>>> - [ ] Fix the sync builder stall in buvis/container-images and record the image digest
   `apps/mkdocs-git-sync/container-files/syncer/mkdocs/builder.py` reads all of stdout, then stderr.
   Inherit both streams, keep the exit code, add a bounded test whose child writes 1 MiB to stderr.
-  Fixed in the unpushed commit e5b7b0cd (image 0.6.1). A push to `master` there publishes the image.
+  Fixed in commit e5b7b0cd (image 0.6.1), pushed 2026-12-27. The Test run passed.
+  Open: the Release run 52114965677 must end, then record the digest of 0.6.1 here.
+  Then rerun Release 52085615976 (clara, #793) there: the push of e5b7b0cd cancelled it in the queue.
 - [ ] Run attended PRD 00093 Phase 0: verify the candidate pair against the BIM vault
   Needs PRD 00035 in `prds/done/` and the image digest.
 - [ ] Run attended PRD 00094: release 0.7.0
