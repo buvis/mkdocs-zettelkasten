@@ -139,10 +139,12 @@ def process_vault(input_dir: Path, output_dir: Path) -> int:
     vault = input_dir.resolve()
     for src in input_dir.rglob("*"):
         rel = src.relative_to(input_dir)
-        if src.is_dir() or any(part.startswith(".") for part in rel.parts):
+        if any(part.startswith(".") for part in rel.parts):
             continue
         if not src.resolve().is_relative_to(vault):
             print(f"Skipped, links outside the vault: {src}", file=sys.stderr)
+            continue
+        if src.is_dir():
             continue
 
         # Slugify each path component for .md files

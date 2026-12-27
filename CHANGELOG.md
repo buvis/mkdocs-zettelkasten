@@ -41,7 +41,7 @@
 - **theme**: show links and attribute lists in note titles, tags and types as text, also on the tags, outline, workflow and validation pages
 - **editor**: treat a filename with quotes or brackets as text in the editor settings and in the edit link
 - **editor**: clear the GitHub token from the input field after use, so that other scripts on the page cannot read it there
-- **import_obsidian**: skip links that lead out of the vault and name them, instead of copying the files behind them
+- **import_obsidian**: skip linked files and folders that lead out of the vault and name them, instead of copying the files behind them
 - **import_obsidian**: skip hidden files such as plugin settings and trashed notes, instead of copying them into the docs
 - **tags**: show the heading of a note whose `title` is empty, or that has no `title` and has punctuation in its filename
 - **tags**: check `tags` once for all pages, so a value that is not a list of text no longer stops the build or shows up letter by letter in the note header

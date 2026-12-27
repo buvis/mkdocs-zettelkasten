@@ -150,8 +150,9 @@ class TestProcessVault:
         assert copied == ["inside.md", "real-note.md"]
         assert count == 2
         message = capsys.readouterr().err
-        assert "innocent.md" in message
-        assert "attach.txt" in message
+        for name in ("innocent.md", "attach.txt", "folder"):
+            assert f"{vault / name}\n" in message
+        assert "inside.md" not in message
 
     def test_hidden_files_are_not_copied(self, tmp_path) -> None:
         vault = tmp_path / "vault"
