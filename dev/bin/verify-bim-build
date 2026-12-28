@@ -1,0 +1,275 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml"]
+# ///
+"""Build a vault snapshot with a candidate wheel and sync image, capped and offline.
+
+Usage: verify-bim-build CHECKOUT SNAPSHOT PLUGIN_WHEEL SYNC_IMAGE
+
+Prints aggregates only. The raw log stays in a temporary directory, kept on failure.
+BIM_HELMRELEASE and SYNC_CHART override where the rendered Helm values come from.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import yaml
+
+REPOS = Path.home() / "git/src/github.com/buvis"
+HELMRELEASE = REPOS / "clusters/cluster-home/operations/gtd/mkdocs-zettelkasten/helmrelease.yaml"
+CHART = REPOS / "helm-charts/charts/mkdocs-git-sync"
+MEMORY = 512 * 1024 * 1024
+TIMEOUT = 600
+
+HOOK = """\
+import json
+import os
+
+from mkdocs.plugins import event_priority
+
+
+@event_priority(-100)
+def on_files(files, *, config):
+    urls = {
+        f.src_uri: f.dest_uri for f in files if f.src_dir == config["docs_dir"]
+    }
+    with open(os.environ["URL_MAP"], "w") as out:
+        json.dump(urls, out)
+    if os.environ.get("MAP_ONLY"):
+        raise SystemExit(0)
+"""
+
+# Runs inside the container. The baseline map comes after the counters are read,
+# so it cannot change the measured peak.
+INSIDE = """\
+import json
+import os
+import subprocess
+import time
+from pathlib import Path
+
+cgroup = Path("/sys/fs/cgroup")
+out = Path("/out")
+build = (
+    "from run import setup_logging; from mkdocs.builder import MkDocsBuilder; "
+    "setup_logging(); MkDocsBuilder().build()"
+)
+started = time.monotonic()
+status = subprocess.run(
+    ["timeout", str(TIMEOUT), "python3", "-c", build],
+    cwd="/app",
+    env=os.environ | {"URL_MAP": "/out/candidate.json"},
+).returncode
+events = dict(line.split() for line in (cgroup / "memory.events").read_text().split("\\n") if line)
+result = {
+    "status": status,
+    "seconds": round(time.monotonic() - started),
+    "limit": (cgroup / "memory.max").read_text().strip(),
+    "swap": (cgroup / "memory.swap.max").read_text().strip(),
+    "peak": int((cgroup / "memory.peak").read_text()),
+    "oom_kills": int(events["oom_kill"]),
+}
+if status == 0:
+    site = Path("/app/site")
+    docs = Path("/app/source_repo") / os.environ["DOCS_DIR"]
+    new = json.loads((out / "candidate.json").read_text())
+    subprocess.run(
+        ["mkdocs", "build", "-f", "/verify/baseline.yml"],
+        env=os.environ | {"URL_MAP": "/out/baseline.json", "MAP_ONLY": "1"},
+        check=True,
+        capture_output=True,
+    )
+    old = json.loads((out / "baseline.json").read_text())
+    changed = [src for src in old if src in new and old[src] != new[src]]
+    flat = [
+        src for src in changed
+        if src.endswith(".tpl.md")
+        and new[src] == src.removesuffix(".md") + ".html"
+        and src.removesuffix(".md") in new
+    ]
+    assets = [src.removesuffix(".md") for src in flat]
+    result |= {
+        "pages": sum(1 for _ in site.rglob("*.html")),
+        "sources": len(old),
+        "missing": len(old.keys() - new.keys()),
+        "added": len(new.keys() - old.keys()),
+        "changed": len(changed),
+        "flat": len(flat),
+        "assets_kept": sum(
+            new[a] == a and (site / a).is_file()
+            and (site / a).read_bytes() == (docs / a).read_bytes()
+            for a in assets
+        ),
+        "unwritten": sum(not (site / dest).is_file() for dest in new.values()),
+    }
+(out / "result.json").write_text(json.dumps(result))
+"""
+
+
+def run(*cmd: str, **kwargs) -> str:
+    return subprocess.run(cmd, check=True, text=True, capture_output=True, **kwargs).stdout
+
+
+def render_values(work: Path) -> tuple[dict, str, str]:
+    release = yaml.safe_load(Path(os.environ.get("BIM_HELMRELEASE", HELMRELEASE)).read_text())
+    values = release["spec"]["values"]
+    (work / "values.yaml").write_text(yaml.safe_dump(values))
+    configmap = yaml.safe_load(
+        run(
+            "helm", "template", "bim", os.environ.get("SYNC_CHART", str(CHART)),
+            "--values", str(work / "values.yaml"),
+            "--show-only", "templates/configmap.yaml",
+        )
+    )["data"]
+    return values["config"], configmap["mkdocs.yml"], configmap["requirements.txt"]
+
+
+def build_image(work: Path, wheel: Path, image: str, requirements: str) -> str:
+    """Install the requirements now, because the verification run has no network."""
+    context = work / "image"
+    context.mkdir()
+    shutil.copy(wheel, context)
+    lines = [
+        f"/tmp/{wheel.name}" if line.startswith("mkdocs-zettelkasten") else line
+        for line in requirements.split()
+    ]
+    if f"/tmp/{wheel.name}" not in lines:
+        sys.exit("The rendered requirements do not name mkdocs-zettelkasten")
+    (context / "requirements.txt").write_text("\n".join(lines) + "\n")
+    (context / "Dockerfile").write_text(
+        f"FROM {image}\n"
+        f"COPY {wheel.name} requirements.txt /tmp/\n"
+        "RUN python3 -m pip install --user --force-reinstall --no-cache-dir -q "
+        "-r /tmp/requirements.txt\n"
+    )
+    run("docker", "build", "--quiet", "--iidfile", str(work / "image.id"), str(context))
+    return (work / "image.id").read_text()
+
+
+def verify(work: Path, checkout: Path, snapshot: str, wheel: Path, image: str) -> bool:
+    commit = run("git", "-C", str(checkout), "rev-parse", f"{snapshot}^{{commit}}").strip()
+    head = run("git", "-C", str(checkout), "rev-parse", "HEAD").strip()
+    if commit != head:
+        sys.exit(f"The checkout is at {head}, not at the snapshot {commit}")
+
+    config, mkdocs_yml, requirements = render_values(work)
+    # A clone holds the snapshot alone, without untracked or ignored files.
+    source = work / "source_repo"
+    run("git", "clone", "--quiet", "--no-hardlinks", str(checkout), str(source))
+    run("git", "-C", str(source), "checkout", "--quiet", "--detach", commit)
+    (source / ".build").mkdir(exist_ok=True)
+
+    inputs = work / "verify"
+    inputs.mkdir()
+    (inputs / "hook.py").write_text(HOOK)
+    (inputs / "inside.py").write_text(f"TIMEOUT = {TIMEOUT}\n{INSIDE}")
+    candidate = yaml.safe_load(mkdocs_yml) | {"hooks": ["/verify/hook.py"]}
+    (inputs / "mkdocs.yml").write_text(yaml.safe_dump(candidate, sort_keys=False))
+    baseline = candidate | {
+        "plugins": [p for p in candidate["plugins"] if p != "zettelkasten"],
+        # MkDocs cleans site_dir first, which would delete the pages under test.
+        "site_dir": "/tmp/baseline-site",
+    }
+    (inputs / "baseline.yml").write_text(yaml.safe_dump(baseline, sort_keys=False))
+    out = work / "out"
+    out.mkdir()
+    out.chmod(0o777)
+
+    derived = build_image(work, wheel, image, requirements)
+    log = work / "build.log"
+    name = f"verify-bim-{os.getpid()}"
+    started = time.monotonic()
+    with log.open("w") as stream:
+        try:
+            subprocess.run(
+                [
+                    "docker", "run", "--rm", "--name", name, "--network", "none",
+                    "--memory", str(MEMORY), "--memory-swap", str(MEMORY),
+                    "--mount", f"type=bind,src={source},dst=/app/source_repo,readonly",
+                    "--tmpfs", "/app/source_repo/.build:mode=1777",
+                    "--mount", f"type=bind,src={inputs},dst=/verify,readonly",
+                    "--mount",
+                    f"type=bind,src={inputs / 'mkdocs.yml'},dst=/app/config/mkdocs.yml,readonly",
+                    "--mount", f"type=bind,src={out},dst=/out",
+                    "-e", f"LOG_LEVEL={config['logLevel']}",
+                    "-e", f"DOCS_DIR={config['docsDir']}",
+                    "-e", "GIT_CONFIG_COUNT=1",
+                    "-e", "GIT_CONFIG_KEY_0=safe.directory",
+                    "-e", "GIT_CONFIG_VALUE_0=/app/source_repo",
+                    "--entrypoint", "python3", derived, "/verify/inside.py",
+                ],
+                stdout=stream,
+                stderr=subprocess.STDOUT,
+                timeout=TIMEOUT + 300,
+                check=False,
+            )
+        finally:
+            subprocess.run(["docker", "rm", "--force", name], capture_output=True, check=False)
+
+    if not (out / "result.json").is_file():
+        print(f"No result after {round(time.monotonic() - started)}s")
+        return False
+    result = json.loads((out / "result.json").read_text())
+    lines = log.read_text(errors="replace").splitlines()
+    warnings = sum(line.startswith(("WARNING", "[WARNING]")) for line in lines)
+    errors = sum(line.startswith(("ERROR", "[ERROR]")) for line in lines)
+
+    print(f"snapshot: {commit}")
+    print(f"exit status: {result['status']} in {result['seconds']}s (limit {TIMEOUT}s)")
+    print(
+        f"memory: peak {result['peak']} bytes, limit {result['limit']}, "
+        f"swap {result['swap']}, OOM kills {result['oom_kills']}"
+    )
+    print(f"diagnostics at LOG_LEVEL={config['logLevel']}: {warnings} warnings, {errors} errors")
+    if "pages" not in result:
+        return False
+    print(f"HTML pages: {result['pages']}")
+    print(
+        "URL map: {sources} sources, {changed} changed, {flat} expected flat companions, "
+        "{assets_kept} assets kept byte for byte, {missing} missing, {added} added, "
+        "{unwritten} destinations not written".format(**result)
+    )
+    return (
+        result["status"] == 0
+        and result["limit"] == str(MEMORY)
+        and result["swap"] == "0"
+        and result["oom_kills"] == 0
+        and warnings > 0
+        and result["changed"] == result["flat"] == result["assets_kept"] >= 1
+        and not (result["missing"] or result["added"] or result["unwritten"])
+    )
+
+
+def main() -> None:
+    if len(sys.argv) != 5:
+        sys.exit(__doc__)
+    checkout, snapshot, wheel, image = sys.argv[1:]
+    if "@sha256:" not in image:
+        sys.exit("Name the sync image by digest")
+    work = Path(tempfile.mkdtemp(prefix="verify-bim-")).resolve()
+    passed = False
+    try:
+        passed = verify(
+            work, Path(checkout).resolve(), snapshot, Path(wheel).resolve(), image
+        )
+    except subprocess.CalledProcessError as error:
+        (work / "error.log").write_text(f"{error.stdout}\n{error.stderr}")
+        print(f"{error.cmd[0]} {error.cmd[1]} failed with status {error.returncode}")
+    finally:
+        if passed:
+            shutil.rmtree(work)
+        else:
+            print(f"Logs kept in {work}")
+    print("PASS" if passed else "FAIL")
+    sys.exit(0 if passed else 1)
+
+
+if __name__ == "__main__":
+    main()
