@@ -13,6 +13,7 @@ BIM_HELMRELEASE and SYNC_CHART override where the rendered Helm values come from
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -217,7 +218,8 @@ def verify(work: Path, checkout: Path, snapshot: str, wheel: Path, image: str) -
         print(f"No result after {round(time.monotonic() - started)}s")
         return False
     result = json.loads((out / "result.json").read_text())
-    lines = log.read_text(errors="replace").splitlines()
+    # The plugin colours its lines, so the level is not the first character.
+    lines = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(errors="replace")).splitlines()
     warnings = sum(line.startswith(("WARNING", "[WARNING]")) for line in lines)
     errors = sum(line.startswith(("ERROR", "[ERROR]")) for line in lines)
 

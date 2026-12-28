@@ -52,8 +52,8 @@ Phase 0 result (2026-12-28): PASS.
 
 - Candidate pair: wheel `0.6.2.dev623` (`master` at `2ddbfe7`), image `sha256:0be1ebfbfd9c601de0db9f83551fdcfcb8c3a3ba2435cb076964748bc624c1f4`.
 - BIM snapshot: `b995eba8e64201a584fd17407e1f14a81ae0fbbe`.
-- Exit status 0 in 259 s. Peak memory 377917440 bytes of 536870912, swap 0, OOM kills 0.
-- At `LOG_LEVEL=warning`: 3847 warnings, 0 errors. HTML pages: 2541.
+- Exit status 0 in 201 s. Peak memory 427622400 bytes of 536870912, swap 0, OOM kills 0. Two earlier runs of the same pair peaked at 377917440 and 384356352 bytes.
+- At `LOG_LEVEL=warning`: 4770 warning lines, 644 error lines (none stops the build). HTML pages: 2541.
 - URL map: 2559 sources, 1 changed (the `.tpl.md` companion), its asset kept byte for byte, 0 missing, 0 added, 0 unwritten.
 - The previous release's map is MkDocs' own map under the same config: 0.6.1 does not rewrite source URLs and cannot build the vault.
 - The verifier mounts a clone of the snapshot read-only, not the checkout, so untracked files stay out.
