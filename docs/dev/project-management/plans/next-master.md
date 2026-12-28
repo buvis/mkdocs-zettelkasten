@@ -25,9 +25,9 @@ Scope: Release 0.7.0 and run BIM on it.
   Released as `buvis/mkdocs-git-sync:v0.6.1` (also `latest`), amd64 and arm64, digest:
   `sha256:0be1ebfbfd9c601de0db9f83551fdcfcb8c3a3ba2435cb076964748bc624c1f4`
   Open for the user: rerun Release 52085615976 (clara, #793) there. The push of e5b7b0cd cancelled it.
->>> - [ ] Run attended PRD 00093 Phase 0: verify the candidate pair against the BIM vault
+- [x] Run attended PRD 00093 Phase 0: verify the candidate pair against the BIM vault
   Needs PRD 00035 in `prds/done/` and the image digest.
-- [ ] Run attended PRD 00094: release 0.7.0
+>>> - [ ] Run attended PRD 00094: release 0.7.0
   Needs PRD 00093 Phase 0 to pass. Its release candidate step pushes `master`.
 - [ ] Run attended PRD 00093 Phase 1: pin the verified BIM deployment
   Needs the stable release.
