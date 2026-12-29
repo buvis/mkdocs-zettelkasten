@@ -29,13 +29,13 @@ Scope: Release 0.7.0 and run BIM on it.
   Needs PRD 00035 in `prds/done/` and the image digest.
 - [x] Run attended PRD 00094: release 0.7.0
   Needs PRD 00093 Phase 0 to pass. Its release candidate step pushes `master`.
->>> - [ ] Run attended PRD 00093 Phase 1: pin the verified BIM deployment
+- [x] Run attended PRD 00093 Phase 1: pin the verified BIM deployment
   Needs the stable release.
 
 ## After the release
 
 - [x] Add a regression test for the excluded-file restore guard (hold stub 00096)
-- [ ] Resolve links in the References section when site_url is not set
+>>> - [ ] Resolve links in the References section when site_url is not set
   `- source:: [[b]]` renders `href="b.md"` (404): `page_ref.py` uses its own Markdown instance.
   Found in review 2026-12-27. Sites with `site_url` are not affected; 0.6.1 failed without it.
 - [ ] Stop reporting a working [[note#section]] link as broken

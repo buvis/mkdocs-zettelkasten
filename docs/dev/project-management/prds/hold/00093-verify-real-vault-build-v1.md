@@ -59,8 +59,16 @@ Phase 0 result (2026-12-28): PASS.
 - The verifier mounts a clone of the snapshot read-only, not the checkout, so untracked files stay out.
 
 ### Phase 1: Core
-- [ ] Re-check the HelmRelease premise after the stable release and the image are published (depends on: Phase 0 and the stable release in PRD 00094) - Acceptance: the HelmRelease still owns the BIM deployment and its repository and requirements are the pins being promoted. If the premise changed, skip the pin edit and report it.
-- [ ] Pin and render the HelmRelease in buvis/clusters (depends on: the premise re-check) - Acceptance: `helm template` on the proposed values shows the verified image digest, the plugin version that PRD 00094 released, and a memory limit of 512Mi. Commit in buvis/clusters through its own workflow; the deployment workflow owns rollout.
+- [x] Re-check the HelmRelease premise after the stable release and the image are published (depends on: Phase 0 and the stable release in PRD 00094) - Acceptance: the HelmRelease still owns the BIM deployment and its repository and requirements are the pins being promoted. If the premise changed, skip the pin edit and report it.
+- [x] Pin and render the HelmRelease in buvis/clusters (depends on: the premise re-check) - Acceptance: `helm template` on the proposed values shows the verified image digest, the plugin version that PRD 00094 released, and a memory limit of 512Mi. Commit in buvis/clusters through its own workflow; the deployment workflow owns rollout.
+
+Phase 1 result (2026-12-29): DONE.
+
+- Premise held: `bim` HelmRelease in `gtd` still runs chart `mkdocs-git-sync` 0.3.0 with the pinned image and `requirements`. PyPI serves `mkdocs-zettelkasten` 0.7.0.
+- Pinned in buvis/clusters commit `65e31f8b1`: image `buvis/mkdocs-git-sync:v0.6.1@sha256:0be1ebfb...c624c1f4` (the verified digest), `mkdocs-zettelkasten==0.7.0`.
+- `helm template` shows both pins and a 512Mi limit.
+- The `v0.6.1` tag now points to another index digest (`sha256:212335fb...`). The pin uses the verified digest, which the registry still serves.
+- The 0.7.0 wheel itself was not re-run through the verifier; Phase 0 used the candidate build `0.6.2.dev623`.
 
 ## Success Criteria
 
