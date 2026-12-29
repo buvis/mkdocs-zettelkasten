@@ -27,9 +27,9 @@ Scope: Release 0.7.0 and run BIM on it.
   Open for the user: rerun Release 52085615976 (clara, #793) there. The push of e5b7b0cd cancelled it.
 - [x] Run attended PRD 00093 Phase 0: verify the candidate pair against the BIM vault
   Needs PRD 00035 in `prds/done/` and the image digest.
->>> - [ ] Run attended PRD 00094: release 0.7.0
+- [x] Run attended PRD 00094: release 0.7.0
   Needs PRD 00093 Phase 0 to pass. Its release candidate step pushes `master`.
-- [ ] Run attended PRD 00093 Phase 1: pin the verified BIM deployment
+>>> - [ ] Run attended PRD 00093 Phase 1: pin the verified BIM deployment
   Needs the stable release.
 
 ## After the release
