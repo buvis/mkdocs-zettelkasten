@@ -44,9 +44,19 @@ Part 1, before the stable release: build the candidate plugin wheel, take the ca
 ## Tasks
 
 ### Phase 0: Foundation
-- [ ] Check the preconditions - Acceptance: PRDs 00035 and 00036 are in `prds/done/`; the container-images stall fix is merged and `$SYNC_IMAGE` names its digest; `$BIM_CHECKOUT` is at `$BIM_SNAPSHOT` (`git -C "$BIM_CHECKOUT" rev-parse HEAD` prints the snapshot ref).
-- [ ] Build the candidate wheel from `master` - Acceptance: `uv build --wheel` writes one `dist/mkdocs_zettelkasten-*.whl`, and `$PLUGIN_WHEEL` points at it.
-- [ ] Write or update the verifier and run it on the candidate pair (depends on: the two tasks above) - Acceptance: `dev/bin/verify-bim-build "$BIM_CHECKOUT" "$BIM_SNAPSHOT" "$PLUGIN_WHEEL" "$SYNC_IMAGE"` exits 0 and prints the exit status, peak memory, OOM count, page count and the URL-map result. Paste only those aggregates into this PRD before the stable release.
+- [x] Check the preconditions - Acceptance: PRDs 00035 and 00036 are in `prds/done/`; the container-images stall fix is merged and `$SYNC_IMAGE` names its digest; `$BIM_CHECKOUT` is at `$BIM_SNAPSHOT` (`git -C "$BIM_CHECKOUT" rev-parse HEAD` prints the snapshot ref).
+- [x] Build the candidate wheel from `master` - Acceptance: `uv build --wheel` writes one `dist/mkdocs_zettelkasten-*.whl`, and `$PLUGIN_WHEEL` points at it.
+- [x] Write or update the verifier and run it on the candidate pair (depends on: the two tasks above) - Acceptance: `dev/bin/verify-bim-build "$BIM_CHECKOUT" "$BIM_SNAPSHOT" "$PLUGIN_WHEEL" "$SYNC_IMAGE"` exits 0 and prints the exit status, peak memory, OOM count, page count and the URL-map result. Paste only those aggregates into this PRD before the stable release.
+
+Phase 0 result (2026-12-28): PASS.
+
+- Candidate pair: wheel `0.6.2.dev623` (`master` at `2ddbfe7`), image `sha256:0be1ebfbfd9c601de0db9f83551fdcfcb8c3a3ba2435cb076964748bc624c1f4`.
+- BIM snapshot: `b995eba8e64201a584fd17407e1f14a81ae0fbbe`.
+- Exit status 0 in 201 s. Peak memory 427622400 bytes of 536870912, swap 0, OOM kills 0. Two earlier runs of the same pair peaked at 377917440 and 384356352 bytes.
+- At `LOG_LEVEL=warning`: 4770 warning lines, 644 error lines (none stops the build). HTML pages: 2541.
+- URL map: 2559 sources, 1 changed (the `.tpl.md` companion), its asset kept byte for byte, 0 missing, 0 added, 0 unwritten.
+- The previous release's map is MkDocs' own map under the same config: 0.6.1 does not rewrite source URLs and cannot build the vault.
+- The verifier mounts a clone of the snapshot read-only, not the checkout, so untracked files stay out.
 
 ### Phase 1: Core
 - [ ] Re-check the HelmRelease premise after the stable release and the image are published (depends on: Phase 0 and the stable release in PRD 00094) - Acceptance: the HelmRelease still owns the BIM deployment and its repository and requirements are the pins being promoted. If the premise changed, skip the pin edit and report it.
