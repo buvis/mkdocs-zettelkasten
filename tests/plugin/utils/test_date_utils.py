@@ -65,7 +65,7 @@ def test_convert_string_to_date_preserves_existing_timezone() -> None:
         "2024-04-23T12:34:56+00:00", tz=ZoneInfo("America/New_York")
     )
     assert result is not None
-    assert result.tzinfo == dt.timezone.utc
+    assert result.tzinfo == dt.UTC
 
 
 def test_convert_string_to_date_applies_tz_to_naive_iso() -> None:

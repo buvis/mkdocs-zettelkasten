@@ -20,7 +20,7 @@
 
 ### Changed
 
-- **deps**: use PyMdown Extensions 14 on Python 3.11.5 and newer, and keep support for older Python versions
+- **deps**: require Python 3.11.5 or newer and use PyMdown Extensions 14
 
 - **editor**: BREAKING: `editor_branch` is now `master` by default, it was `main`. Set `editor_branch: main` if the editor must keep saving to `main`
 - **notes**: BREAKING: a note is valid only when its ID is a number that matches `id_format`. The validation report lists the notes that are not

@@ -99,7 +99,7 @@ def test_custom_date_format(
 def test_uses_git_revision_date_when_tracked(tmp_path: Path) -> None:
     file_path = tmp_path / "test.md"
     file_path.write_text(ID_CONTENT)
-    git_date = dt.datetime(2025, 6, 15, 12, 0, 0, tzinfo=dt.timezone.utc)
+    git_date = dt.datetime(2025, 6, 15, 12, 0, 0, tzinfo=dt.UTC)
 
     with (
         patch(
