@@ -20,6 +20,8 @@
 
 ### Changed
 
+- **deps**: require Python 3.11.5 or newer and use PyMdown Extensions 14
+
 - **editor**: BREAKING: `editor_branch` is now `master` by default, it was `main`. Set `editor_branch: main` if the editor must keep saving to `main`
 - **notes**: BREAKING: a note is valid only when its ID is a number that matches `id_format`. The validation report lists the notes that are not
 - **notes**: report a note as invalid when its `title` is not text (`title: 2024`, write `title: "2024"`)

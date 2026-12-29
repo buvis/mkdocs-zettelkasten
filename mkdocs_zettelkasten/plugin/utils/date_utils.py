@@ -17,7 +17,7 @@ def _try_strptime_formats(string: str, tz: tzinfo) -> datetime | None:
     for fmt in _DATE_FORMATS:
         try:
             return datetime.strptime(string, fmt).replace(tzinfo=tz)
-        except ValueError:  # noqa: PERF203
+        except ValueError:
             continue
     return None
 
