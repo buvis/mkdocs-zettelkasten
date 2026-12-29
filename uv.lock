@@ -719,7 +719,7 @@ dependencies = [
     { name = "jinja2" },
     { name = "mkdocs" },
     { name = "pymdown-extensions", version = "12.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11.5'" },
-    { name = "pymdown-extensions", version = "13.1.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
+    { name = "pymdown-extensions", version = "14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
     { name = "pyyaml" },
     { name = "rjsmin" },
     { name = "tzlocal" },
@@ -741,7 +741,8 @@ requires-dist = [
     { name = "gitpython", specifier = ">=3.1,<4" },
     { name = "jinja2", specifier = ">=3.1,<4" },
     { name = "mkdocs", specifier = ">=1.6,<2" },
-    { name = "pymdown-extensions", specifier = ">=10,<14" },
+    { name = "pymdown-extensions", marker = "python_full_version < '3.11.5'", specifier = ">=10,<14" },
+    { name = "pymdown-extensions", marker = "python_full_version >= '3.11.5'", specifier = ">=14,<15" },
     { name = "pyyaml", specifier = ">=6,<7" },
     { name = "rjsmin", specifier = ">=1.2,<2" },
     { name = "tzlocal", specifier = ">=5,<6" },
@@ -866,7 +867,7 @@ wheels = [
 
 [[package]]
 name = "pymdown-extensions"
-version = "13.1.2"
+version = "14.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.11.5'",
@@ -875,9 +876,9 @@ dependencies = [
     { name = "markdown", version = "3.11.5", source = { registry = "https://pypi.org/simple" } },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fc/68/6da10ec6620ea74b621437f2d20df2e96f1c44dc3976c7136de4ebd0cc68/pymdown_extensions-13.1.2.tar.gz", hash = "sha256:724701395585d027fb18a6ad3377636570bac4f2917ed809f06cbc811d7e60bb", size = 902399, upload-time = "2026-11-20T18:44:39.775Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/bb/038ee0be2b985c5d7e81145d0c5212cd3ef3a3a17ba3e1c3c4618d9bf2d5/pymdown_extensions-14.1.tar.gz", hash = "sha256:631014f666999ef18724be596a808ed0e88a3b3d44c7fb160048ba031ce8dcbe", size = 960561, upload-time = "2026-12-28T15:30:05.925Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d4/4d/bef5fe206736149372215c13663d95eb13a377dca8bf95d4043afe088322/pymdown_extensions-13.1.2-py3-none-any.whl", hash = "sha256:20eec6babdadcdb47b5a91b3e69ff9f846d506e887125dcb027518c47d412693", size = 286286, upload-time = "2026-11-20T18:44:38.081Z" },
+    { url = "https://files.pythonhosted.org/packages/11/d5/db45efb6591e5a8c88c17b465df5de845c20341cfc3a706b2c00f7080324/pymdown_extensions-14.1-py3-none-any.whl", hash = "sha256:b2807d66b11fe7d0f870c0e1a599146c7aeec48799506b871968fcba508ce665", size = 302334, upload-time = "2026-12-28T15:30:04.225Z" },
 ]
 
 [[package]]
