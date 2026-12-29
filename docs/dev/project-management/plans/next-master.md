@@ -39,9 +39,21 @@ Scope: Release 0.7.0 and run BIM on it.
   `- source:: [[b]]` renders `href="b.md"` (404): `page_ref.py` uses its own Markdown instance.
   Found in review 2026-12-27. Sites with `site_url` are not affected; 0.6.1 failed without it.
 - [ ] Stop reporting a working [[note#section]] link as broken
+  run: session
+  parallel: links mkdocs_zettelkasten/plugin/services/link_resolver.py tests/plugin/services/test_link_resolver.py CHANGELOG.md
+  check: PYTEST_ADDOPTS= PYTHONDONTWRITEBYTECODE=1 uv run --isolated --frozen pytest -q -p no:cacheprovider --no-cov tests/plugin/services/test_link_resolver.py::TestLinkResolver::test_fragment_keeps_backlink tests/plugin/services/test_backlink_processor.py tests/plugin/test_page_urls.py
+  In `test_fragment_keeps_backlink`, prove that a link to a heading resolves to the note,
+  gives it a backlink and adds no broken link. Keep missing targets detectable.
+  Keep test, coverage and hook caches private to this worktree.
   `LinkResolver.resolve` looks up the link with its `#section`, so the target gets no backlink.
   Found in review 2026-12-27. 0.6.1 reported the same links as broken.
 - [ ] Add an e2e test: `exclude_docs` with a link to an excluded page builds under `--strict`
+  run: session
+  parallel: links tests/e2e/test_excluded_link.py
+  check: PYTEST_ADDOPTS= PYTHONDONTWRITEBYTECODE=1 uv run --isolated --frozen pytest -q -p no:cacheprovider --no-cov tests/e2e/test_excluded_link.py::test_strict_build_accepts_link_to_excluded_page
+  Build a small site in `tmp_path` with an ordinary Markdown link to an excluded page.
+  Assert that the strict build succeeds and the excluded page stays out of the output.
+  Keep test, coverage and hook caches private to this worktree.
   Follow-up of commit 8a8c74a; the unit test covers the Files invariant only.
 
 ## Done
