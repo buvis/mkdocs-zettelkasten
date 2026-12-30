@@ -35,7 +35,8 @@ Scope: Release 0.7.0 and run BIM on it.
 ## After the release
 
 - [x] Add a regression test for the excluded-file restore guard (hold stub 00096)
-- [ ] Check that BIM builds on 0.7.0 after the rollout
+- [ ] Check that BIM builds on 0.7.0 after the rollout (waiting for the user)
+  Wait check: ask: Run: kubectl -n gtd get hr bim. Ready must be True and https://bim.buvis.net must load a note page.
   Why: buvis/clusters commit 65e31f8b1 pinned 0.7.0 and image digest 0be1ebfb. The sandbox has no cluster access.
   Do: after Flux reconciles, confirm HelmRelease `bim` in namespace `gtd` is Ready and https://bim.buvis.net serves pages.
 >>> - [ ] Resolve links in the References section when site_url is not set
