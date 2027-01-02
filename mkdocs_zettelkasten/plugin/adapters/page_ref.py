@@ -3,11 +3,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from markdown import Markdown
+from mkdocs.structure.pages import _RelativePathTreeprocessor
 
 if TYPE_CHECKING:
     import re
 
     from mkdocs.config.defaults import MkDocsConfig
+    from mkdocs.structure.files import Files
     from mkdocs.structure.pages import Page
 
 import logging
@@ -71,6 +73,7 @@ def get_page_ref(
     markdown: str,
     page: Page,
     config: MkDocsConfig,
+    files: Files,
 ) -> tuple[str, str | None]:
     """Extract reference section from page markdown (frontmatter already stripped)."""
     if not page.meta.get("is_zettel"):
@@ -114,6 +117,12 @@ def get_page_ref(
     processor = Markdown(
         extensions=config["markdown_extensions"],
         extension_configs=config["mdx_configs"] or {},
+    )
+    # Page.render resolves source-relative links (the form links take without
+    # site_url) to page URLs. This section is rendered apart, so it needs the same
+    # MkDocs treeprocessor. Absolute links (with site_url) pass through it unchanged.
+    processor.treeprocessors.register(
+        _RelativePathTreeprocessor(page.file, files, config), "relpath", 0
     )
 
     logger.debug("Reference section found in %s", page.file.src_path)

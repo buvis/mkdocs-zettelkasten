@@ -111,7 +111,11 @@ def _write_fixture(docs_dir: Path) -> None:
 
 
 def _build_config(
-    tmp_path: Path, *, use_directory_urls: bool, site_url: str | None
+    tmp_path: Path,
+    *,
+    use_directory_urls: bool,
+    site_url: str | None,
+    theme: str = "mkdocs",
 ) -> MkDocsConfig:
     site_url_line = f"site_url: {site_url}\n" if site_url else ""
     yaml_text = f"""
@@ -121,7 +125,7 @@ site_dir: {tmp_path / "site"}
 use_directory_urls: {"true" if use_directory_urls else "false"}
 strict: true
 theme:
-  name: mkdocs
+  name: {theme}
 plugins:
   - zettelkasten
 """
@@ -317,6 +321,52 @@ class TestPageRenderingUsesResolvedUrls:
             assert ctx.url_by_rel_path[rel] == expected
             assert ctx.url_for(rel) == expected
         assert ctx.url_for("missing/note.md") == "missing/note/"
+
+
+_REF_SOURCE = """---
+id: 20261201000005
+date: 2026-12-01
+title: Ref Source
+---
+
+# Ref Source
+
+Body.
+
+---
+- source:: [[notes/nested|Ref Nested]]
+- see:: [[foo.tpl|Ref Colliding]]
+"""
+
+
+@pytest.mark.parametrize("config_case", _CONFIGS)
+def test_references_section_links_reach_intended_page(
+    config_case: tuple[bool, str | None], tmp_path: Path
+) -> None:
+    """The References section is rendered apart from the page body. Its links must
+    still reach the target page, also when site_url is not set."""
+    use_directory_urls, site_url = config_case
+    docs_dir = tmp_path / "docs"
+    _write_fixture(docs_dir)
+    (docs_dir / "notes" / "refs.md").write_text(_REF_SOURCE)
+    config = _build_config(
+        tmp_path,
+        use_directory_urls=use_directory_urls,
+        site_url=site_url,
+        theme="zettelkasten",
+    )
+    build(config)
+    built = (config, tmp_path / "site", use_directory_urls, site_url)
+    page_html = _read_page(
+        tmp_path / "site", "notes/refs.md", use_directory_urls=use_directory_urls
+    )
+    refs_html = page_html.split('<div class="file-ref-section">', 1)[1]
+    for label, target in (
+        ("Ref Nested", "notes/nested.md"),
+        ("Ref Colliding", "foo.tpl.md"),
+    ):
+        href = _href_for_label(refs_html, label)
+        _assert_reaches(built, href, "notes/refs.md", target, "")
 
 
 # Relationship fixture: foo.tpl.md is flattened to foo.tpl.html by the 00035

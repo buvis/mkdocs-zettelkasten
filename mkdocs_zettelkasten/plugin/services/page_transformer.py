@@ -94,7 +94,7 @@ def _resolve_links_and_navigation(
     )
     # Step 5 — requires: links resolved (step 4)
     processed_md, page.meta["ref"] = _run_adapter(
-        "get_page_ref", src, get_page_ref, markdown, page, config
+        "get_page_ref", src, get_page_ref, markdown, page, config, files
     )
     # Step 6 — no prerequisites; independent navigation lookup
     page.previous_page, page.next_page = _run_adapter(

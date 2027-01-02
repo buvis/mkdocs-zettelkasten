@@ -56,7 +56,8 @@
 - **plugin**: stop an excluded source file from overriding a generated page with the same path
 - **unlinked mentions**: stop a whitespace-only line inside a fenced code block from crashing or misaligning mention detection
 - **link adapter**: stop an unaliased wiki link or empty-label Markdown link from crashing link resolution
-- **link adapter**: build a site that does not set `site_url`, instead of crashing on the first link to a note. Links in the References section still need `site_url`
+- **link adapter**: build a site that does not set `site_url`, instead of crashing on the first link to a note
+- **references**: resolve links to notes in the References section of a site that does not set `site_url`, instead of linking to the Markdown file (404)
 - **link adapter**: keep a wiki link alias that equals its target (`[[note|note]]`), instead of replacing it with the zettel title
 - **plugin**: flatten a note's output URL when it collides with a same-named static asset's directory, instead of failing the build
 - **plugin**: point backlinks, MOC parents, sequence links, unlinked mentions, suggestions, `graph.json`, `previews.json` and `suggestions.json` at the real MkDocs page URL, so they reach flat-URL sites and flattened pages
