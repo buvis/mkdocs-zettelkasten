@@ -42,6 +42,8 @@ Scope: Release 0.7.0 and run BIM on it.
 >>> - [ ] Resolve links in the References section when site_url is not set
   `- source:: [[b]]` renders `href="b.md"` (404): `page_ref.py` uses its own Markdown instance.
   Found in review 2026-12-27. Sites with `site_url` are not affected; 0.6.1 failed without it.
+  Fixed in 3606f98: MkDocs relative-path treeprocessor on the References Markdown instance.
+  Test: `tests/plugin/test_page_urls.py::test_references_section_links_reach_intended_page` (failed 2/4 before).
 - [ ] Stop reporting a working [[note#section]] link as broken
   run: session
   parallel: links mkdocs_zettelkasten/plugin/services/link_resolver.py tests/plugin/services/test_link_resolver.py CHANGELOG.md
